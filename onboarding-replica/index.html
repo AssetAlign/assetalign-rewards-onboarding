@@ -670,9 +670,9 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            before anything else -- the hook and the rest of the paragraph
            are otherwise untouched (same phrasing preserved verbatim after
            its many rounds of revision, see the dev notes above). -->
-      <p id="s1IntroLine" style="font-size:13px;color:#1a1a1a;margin-bottom:6px;"><span id="s1EmployerName">Your employer</span> has made AssetAlign available to you. It’s one place for the financial decisions you already make: your car and home insurance, your mortgage, life insurance, your beneficiaries and your plan. Make them here, and you get rewarded for every one.</p>
-      <p style="font-size:12px;color:#1a1a1a;margin-bottom:4px;">Every decision earns Align Credits, each worth a real $1. And your credits don’t sit still: they’re invested, so they grow over time. Same decisions, rewards that compound. <span id="s1InfoLoadedNote">Your info's already loaded — take the next 2 minutes to get started.</span></p>
-      <p id="s1EmployerNote" style="font-size:11px;color:#aaa;margin-bottom:0;">Free to use and completely up to you, including whether you ever work with an advisor. Your employer never sees your information.</p>
+      <p id="s1IntroLine" style="font-size:13px;color:#1a1a1a;margin-bottom:6px;"><span id="s1EmployerName">Your employer</span> has made AssetAlign available to you. One place for the decisions you already make: your insurance, your mortgage, your plan.</p>
+      <p style="font-size:12px;color:#1a1a1a;margin-bottom:4px;">Every decision earns Align Credits, worth $1 each. And they're invested, so they grow. <span id="s1InfoLoadedNote">Your info's already loaded. This takes 2 minutes.</span></p>
+      <p id="s1EmployerNote" style="font-size:11px;color:#aaa;margin-bottom:0;">Free and completely optional. Your employer never sees your information.</p>
       <button class="btn-p" onclick="go(2)">Verify My Info &amp; Get Started →</button>
       <!-- SKUNKWORKS -- 2026-09-13, final word on this line's several
            rounds of back-and-forth: after briefly removing/restoring the
@@ -701,7 +701,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
     <div class="nav-row"><button class="back" onclick="go(1)">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
     <div class="card">
       <div id="s2Title" style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;">Confirm your details</div>
-      <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;">We've filled in what we already have on file. Let us know if anything looks off.</div>
+      <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;">We pulled in what we have. Fix anything that's off.</div>
       <!-- 2026-09-09 — DEMO MODE only (?demo=1), per Alex: broker-facing
            highlight of the census/HRIS auto-population, since this is the
            screen where that capability is actually visible. Hidden by
@@ -759,7 +759,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
       <div style="font-size:18px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">First things first —</div>
       <div style="font-size:14px;color:#1a1a1a;margin-bottom:4px;">What's the biggest financial focus for you right now?</div>
       <div style="font-size:12px;color:#666;margin-bottom:0.75rem;">Your #1 shapes everything we do for you.</div>
-      <div style="font-size:12px;color:#666;margin-bottom:0.6rem;">We've started these in the order that tends to matter most at your stage. <strong style="color:#1a3a5c;">⠿ Drag any card to reorder</strong> — your #1 spot is what shapes everything we do for you.</div>
+      <div style="font-size:12px;color:#666;margin-bottom:0.6rem;">Ordered for your stage. <strong style="color:#1a3a5c;">⠿ Drag to reorder.</strong></div>
       <div class="priority-grid" id="priGrid"></div>
       <button class="btn-p" onclick="selectPriority()">This looks right →</button>
     </div>
@@ -778,7 +778,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
         <div class="focus-body" id="focusBody">That's a meaningful goal — and one we're built to help you reach.</div>
       </div>
       <div style="font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">A dollar saved is a dollar working for you.</div>
-      <div style="font-size:13px;color:#666;line-height:1.6;">Small decisions matter greatly when the power of compounding is factored in. We're committed to stretching every dollar — your insurance rate, your mortgage, your monthly savings rate — and rewarding you for every one of those decisions. Nothing slips through.</div>
+      <div style="font-size:13px;color:#666;line-height:1.6;">Small decisions compound. Your insurance rate, your mortgage, your savings rate: we stretch every dollar, and reward every decision.</div>
       <button class="btn-p" onclick="go(6)" style="margin-top:1rem;">Next →</button>
     </div>
   </div>
@@ -821,10 +821,10 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            n===6 branch from the same selectedPriority/priorityLabels the
            rest of the file already uses (see goToTransition()) — real
            personalization, not generic copy. -->
-      <div style="font-size:14px;font-weight:500;color:#1a3a5c;text-align:center;margin-bottom:0.6rem;">Now that we know you want to <span id="s6GoalPhrase">reach your goal</span>, let's talk about how to get there. Every decision along the way adds up, and a plan is what ties them together.</div>
-      <div style="font-size:13px;color:#666;margin-bottom:1.1rem;line-height:1.6;">A plan looks different for everyone. Think of it less like a document and more like a decision-making engine — it tells you the right move at each fork in the road, so you avoid the decisions that can really set you back, and always gives you a real starting point. Most people don't have one, though — not because they don't care, but because no one's shown them where to start.</div>
+      <div style="font-size:14px;font-weight:500;color:#1a3a5c;text-align:center;margin-bottom:0.6rem;">You want to <span id="s6GoalPhrase">reach your goal</span>. Every decision along the way adds up. A plan ties them together.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:1.1rem;line-height:1.6;">Think of a plan as a decision engine: the right move at every fork in the road. Most people don't have one. Not because they don't care. No one showed them where to start.</div>
       <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">Meet your neighbor.</div>
-      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Same street. Same income. Same mortgage. Same expenses. Exact same financial situation — with one difference: a plan from a financial professional pointing them in the right direction.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Same street. Same income. Same mortgage. One difference: a plan.</div>
       <div class="neighbor-intro">
         <div class="neighbor-houses">
           <div class="house"><div style="font-size:36px;line-height:1;">🏠</div><div style="font-size:11px;font-weight:500;color:#c8a84b;margin-top:4px;">You</div><div style="font-size:10px;color:#aaa;">No plan</div></div>
@@ -858,7 +858,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            the very top of S7 instead -- see that screen's own dev note --
            so it's its own beat bridging out of the chart rather than one
            more thing stacked at the bottom of an already-dense screen. -->
-      <div style="font-size:15px;font-weight:500;color:#1a3a5c;text-align:center;margin:0.75rem 0 0.5rem;">The difference isn’t luck. It’s having a real plan — built by someone who knows what they’re doing.</div>
+      <div style="font-size:15px;font-weight:500;color:#1a3a5c;text-align:center;margin:0.75rem 0 0.5rem;">The difference isn’t luck. It’s a plan.</div>
       <button class="btn-p" onclick="go(7)">Get my plan →</button>
       <div class="hypothetical">* Hypothetical illustration only. Assumes $100,000 starting balance, 7% annual return without professional guidance and 10% with. Actual results will vary.</div>
       <div class="citation">Source: Kinniry et al., "Putting a Value on Your Value: Quantifying Vanguard Advisor's Alpha®," The Vanguard Group, updated 2024.</div>
@@ -904,7 +904,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            to match its real screen; initGiftMode()'s badge-text swap
            updated to match (see that function below). -->
       <div class="covered-row">
-        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">One of your options: a plan from an in-network advisor. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span> — through AssetAlign, it’s free to you, and every year you work together earns you Align Credits.</div>
+        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">One option: a plan from a vetted advisor. Normally <span class="price-strike">$2,500 – $3,500</span>. Through AssetAlign, it’s free, and every year together earns you credits.</div>
         <div style="font-size:30px;font-weight:700;color:#27500a;line-height:1;">$0</div>
         <div id="s7EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Free through AssetAlign</div>
         <div style="font-size:11px;color:#999;margin-top:10px;">No commitment to work with them beyond that.</div>
@@ -918,26 +918,26 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            advisor pitch is now the upfront centerpiece again, makes v3
            genuinely stronger than either version alone instead of a
            straight revert. -->
-      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Financial needs are highly personal — what's right for someone else might be wrong for you, so we don't just spit out a generic AI-generated plan. The growth chart you just saw is one real piece of what a dedicated, independent advisor brings instead. Here's the rest of what they actually do, day to day.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Every situation is different, so no generic AI plan. Here’s what a dedicated, independent advisor does.</div>
       <div class="expect-row">
         <div class="expect-num">1</div>
         <div>
           <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Coordinated decisions, not isolated ones</div>
-          <div style="font-size:12px;color:#666;line-height:1.5;">Your investments, insurance, taxes, and estate documents get tied together — so one decision doesn't quietly undercut another, like a beneficiary form that contradicts your will.</div>
+          <div style="font-size:12px;color:#666;line-height:1.5;">Investments, insurance, taxes and estate, tied together. No beneficiary form that contradicts your will.</div>
         </div>
       </div>
       <div class="expect-row">
         <div class="expect-num">2</div>
         <div>
           <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Tax-smart moves most people miss</div>
-          <div style="font-size:12px;color:#666;line-height:1.5;">Roth conversion timing, charitable giving, tax-loss harvesting — the kind of moves that are easy to miss on your own and hard to undo once a tax year closes.</div>
+          <div style="font-size:12px;color:#666;line-height:1.5;">Roth timing, charitable giving, tax-loss harvesting. Easy to miss, hard to undo.</div>
         </div>
       </div>
       <div class="expect-row">
         <div class="expect-num">3</div>
         <div>
           <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">A second set of eyes against costly mistakes</div>
-          <div style="font-size:12px;color:#666;line-height:1.5;">Panic-selling in a downturn, waiting too long on insurance, a mistitled account — the behavioral side of money is where a lot of real damage happens, quietly.</div>
+          <div style="font-size:12px;color:#666;line-height:1.5;">Panic-selling, waiting too long on insurance, a mistitled account. The quiet mistakes cost the most.</div>
         </div>
       </div>
       <div class="expect-row">
@@ -950,7 +950,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
                prices around from our partners") -- a real value-add this
                item was missing, not just a rewording of what was already
                here. -->
-          <div style="font-size:12px;color:#666;line-height:1.5;">Through the AssetAlign Marketplace, you get real, vetted partners for mortgage, insurance, and estate planning — and because of our collective member base, we negotiate the best rates with them on your behalf.</div>
+          <div style="font-size:12px;color:#666;line-height:1.5;">Vetted partners for mortgage, insurance and estate planning, all in one place.</div>
         </div>
       </div>
       <button class="btn-p" onclick="goTransition()">Get my plan →</button>
@@ -972,7 +972,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
         </svg>
         <span class="logo-text">Asset<span>Align</span></span>
       </div>
-      <div style="font-size:13px;color:#666;margin-bottom:2rem;">You've taken the first step. Here's where you are.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:2rem;">Step one, done.</div>
       <div style="text-align:left;margin-bottom:1.5rem;">
         <div class="next-step-row"><div class="nsd">✓</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Profile verified</div><div style="font-size:11px;color:#666;margin-top:1px;">Your info is confirmed and saved</div></div></div>
         <div class="next-step-row"><div class="nsd">✓</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Priority set</div><div style="font-size:11px;color:#666;margin-top:1px;" id="prioritySubLabel">Your #1 goal is locked in</div></div></div>
@@ -983,9 +983,9 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
              relationship -- the advisor is still the real mechanism (row
              4's own subtitle still says so), it's just no longer the
              headline this early. -->
-        <div class="next-step-row" style="border:2px solid #c8a84b;"><div class="nsa">3</div><div><div style="font-size:13px;font-weight:500;color:#1a3a5c;">A few quick questions</div><div style="font-size:11px;color:#666;margin-top:1px;">Help us build your plan — skip any you want</div></div></div>
-        <div class="next-step-row"><div class="nsu">4</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Get your plan</div><div style="font-size:11px;color:#666;margin-top:1px;">We'll match you with an advisor and set a time</div></div></div>
-        <div class="next-step-row"><div class="nsu">5</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Your dashboard</div><div style="font-size:11px;color:#666;margin-top:1px;">Personalized to your goal, earning Align Credits as you go</div></div></div>
+        <div class="next-step-row" style="border:2px solid #c8a84b;"><div class="nsa">3</div><div><div style="font-size:13px;font-weight:500;color:#1a3a5c;">A few quick questions</div><div style="font-size:11px;color:#666;margin-top:1px;">Skip any you want</div></div></div>
+        <div class="next-step-row"><div class="nsu">4</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Get your plan</div><div style="font-size:11px;color:#666;margin-top:1px;">Matched with a vetted advisor</div></div></div>
+        <div class="next-step-row"><div class="nsu">5</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Your dashboard</div><div style="font-size:11px;color:#666;margin-top:1px;">Where every decision earns credits</div></div></div>
       </div>
       <!-- SKUNKWORKS V3 -- 2026-09-29, per Alex: "do we need to have
            something explain Align Credits and what they can be used for"
@@ -1003,8 +1003,8 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
           <div style="font-size:16px;font-weight:500;color:#1a3a5c;">25 Align Credits</div>
         </div>
         <div style="border-top:1px solid #e4e2dc;margin-top:9px;padding-top:9px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#444;line-height:1.45;text-align:left;">
-          <div style="display:flex;gap:8px;"><span aria-hidden="true">💵</span><span><b style="color:#1a3a5c;">1 Align Credit = $1</b> toward services in the Align Marketplace.</span></div>
-          <div style="display:flex;gap:8px;"><span aria-hidden="true">⭐</span><span><b style="color:#1a3a5c;">Get rewarded</b> for things you're already doing, like making sure you're not overpaying for car insurance or reviewing your beneficiaries. Your credits are invested, so they grow over time, and every year you work with an advisor earns you more.</span></div>
+          <div style="display:flex;gap:8px;"><span aria-hidden="true">💵</span><span><b style="color:#1a3a5c;">1 Align Credit = $1</b>, toward anything in the Align Marketplace.</span></div>
+          <div style="display:flex;gap:8px;"><span aria-hidden="true">⭐</span><span><b style="color:#1a3a5c;">Get rewarded</b> for decisions you already make, like requoting car insurance. Invested, so they grow. An advisor earns you more every year.</span></div>
           <div style="display:flex;gap:8px;"><span aria-hidden="true">🏠</span><span><b style="color:#1a3a5c;">Use them on</b> insurance, tax prep, estate documents, even closing costs on a home.</span></div>
         </div>
       </div>
@@ -1032,7 +1032,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            advisor." Reworded to lead with what these answers build
            (your plan), with the advisor as the supporting mechanism
            rather than the headline. -->
-      <div style="font-size:12px;color:#666;margin-bottom:1.25rem;line-height:1.6;">These answers help build your plan, and every one becomes part of your Financial Passport — so you fill out the paperwork once instead of over and over. Skip any you prefer — you can always answer later.</div>
+      <div style="font-size:12px;color:#666;margin-bottom:1.25rem;line-height:1.6;">Answer once. Never fill out the same paperwork again. Skip anything.</div>
       <div id="qContainer"></div>
 
       <!-- 2026-09-06, per Alex: moved out of the advisor-match screen (S11)
@@ -1041,7 +1041,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            tucked into the result screen. -->
       <div style="background:#f5f5f3;border-radius:10px;padding:12px 14px;margin:0 0 1.25rem;">
         <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Do you have a location preference?</div>
-        <div style="font-size:11px;color:#666;margin-bottom:10px;">Most people are happy meeting virtually, and your first session is a virtual call either way — this is just about whether you'd also like someone local to you.</div>
+        <div style="font-size:11px;color:#666;margin-bottom:10px;">Your first session is virtual either way. This is just if you’d like someone local too.</div>
         <div class="filter-bar" style="margin-bottom:0;">
           <button class="filter-btn active" id="fmtVirtualBtn" onclick="selectMeetingFormat(false)">No preference</button>
           <button class="filter-btn" id="fmtInPersonBtn" onclick="selectMeetingFormat(true)">📍 Someone local</button>
@@ -1083,7 +1083,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
       <div style="text-align:center;padding:2rem 1rem 1rem;">
         <div class="spinner-ring" id="spinner"></div>
         <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:6px;" id="loadingTitle">Finding your match...</div>
-        <div style="font-size:13px;color:#666;" id="loadingSub">We're running your profile against our advisor network right now.</div>
+        <div style="font-size:13px;color:#666;" id="loadingSub">Checking your profile against our advisor network.</div>
       </div>
       <div class="calc-steps">
         <div class="calc-step"><div class="calc-icon ci-pending" id="ci1">1</div><span id="ct1" style="color:#aaa;">Reviewing your financial priorities</span></div>
@@ -1122,7 +1122,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            sales meeting to sign up for — added above the scheduling widget
            itself, same "soft-land" register as the rest of the advisor
            copy established earlier this session. -->
-      <div style="font-size:13px;color:#666;margin-bottom:1.25rem;line-height:1.6;">This is about getting your financial plan moving — nothing to sign, nothing to commit to. <span id="schedAdvisorFirst">Your advisor</span> already has your goals, so this takes just a few seconds.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:1.25rem;line-height:1.6;">Nothing to sign. Nothing to commit to. <span id="schedAdvisorFirst">Your advisor</span> already has your goals.</div>
 
       <!-- SKUNKWORKS — real off-ramp, 2026-09-11, per Alex: "is there a
            way we are going to let people skip the whole advisor thing?..
@@ -1141,7 +1141,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            specific, plus an explicit advisor_skipped=1 flag the dashboard
            uses to render an honest "not matched yet" state. -->
       <div style="background:#f7f9fc; border:1px solid #dde5ee; border-radius:10px; padding:14px 16px; margin-bottom:1.25rem; text-align:center;">
-        <div style="font-size:13px; color:#1a1a1a; font-weight:500; margin-bottom:6px;">Not ready for a full financial plan yet? That's completely fine.</div>
+        <div style="font-size:13px; color:#1a1a1a; font-weight:500; margin-bottom:6px;">Not ready for a plan? That's fine.</div>
         <button class="btn-ghost" style="width:auto; display:inline-block; padding:0; color:#1a3a5c; font-weight:700; text-decoration:underline;" onclick="skipAdvisorForNow()">See what else AssetAlign can do →</button>
       </div>
 
@@ -1168,21 +1168,21 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
           <div class="expect-num">1</div>
           <div>
             <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Your advisor reviews your profile</div>
-            <div style="font-size:12px;color:#666;line-height:1.5;">They've already seen your goals and priorities so you won't be starting from scratch.</div>
+            <div style="font-size:12px;color:#666;line-height:1.5;">They’ve seen your goals. No starting from scratch.</div>
           </div>
         </div>
         <div class="expect-row">
           <div class="expect-num">2</div>
           <div>
             <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">You walk through your financial picture together</div>
-            <div style="font-size:12px;color:#666;line-height:1.5;">No judgment, no pressure — just an honest conversation about where you are and where you want to go.</div>
+            <div style="font-size:12px;color:#666;line-height:1.5;">No judgment, no pressure. Where you are, where you want to go.</div>
           </div>
         </div>
         <div class="expect-row">
           <div class="expect-num">3</div>
           <div>
             <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">You leave with a clear next step</div>
-            <div style="font-size:12px;color:#666;line-height:1.5;">Your advisor will outline the first actions in your plan — and you'll earn your first Align Credits.</div>
+            <div style="font-size:12px;color:#666;line-height:1.5;">Your first actions, and your first Align Credits.</div>
           </div>
         </div>
       </div>
@@ -1236,7 +1236,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
         <span class="logo-text">Asset<span>Align</span></span>
       </div>
       <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;">You're all set.</div>
-      <div style="font-size:12px;color:#666;margin-bottom:1rem;">Your dashboard is calibrated around your #1 goal. Let's get to work.</div>
+      <div style="font-size:12px;color:#666;margin-bottom:1rem;">Your dashboard is built around your #1 goal.</div>
 
       <!-- Session confirmed — shown when arriving from Calendly booking -->
       <div id="dashScheduled" style="display:none;background:#f0f9f0;border:1.5px solid #3b6d11;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;">
@@ -1244,7 +1244,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
           <span style="font-size:20px;">✅</span>
           <div style="font-size:14px;font-weight:500;color:#27500a;">Session scheduled</div>
         </div>
-        <div style="font-size:13px;color:#3b6d11;line-height:1.6;">Your advisor has your profile. Look for a calendar invite in your inbox — and come ready to talk about your goals.</div>
+        <div style="font-size:13px;color:#3b6d11;line-height:1.6;">Look for a calendar invite. Your advisor already has your profile.</div>
       </div>
 
       <div id="dashServices" class="blur-area">
@@ -1258,7 +1258,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
           <div><div style="font-size:26px;font-weight:500;color:#1a3a5c;">25 Align Credits</div><div style="font-size:12px;color:#666;">Welcome bonus — you've earned it</div></div>
           <span class="badge-a">Align Credits</span>
         </div>
-        <div style="font-size:12px;color:#666;margin-top:8px;">Every smart financial move earns more. This is just the beginning.</div>
+        <div style="font-size:12px;color:#666;margin-top:8px;">Every decision earns more.</div>
       </div>
       <!-- Auto-redirect status — shown right before handoff to the live dashboard prototype -->
       <div id="dashRedirect" style="display:none;margin-top:1rem;text-align:center;font-size:12px;color:#888;">Opening your dashboard…</div>
@@ -1814,8 +1814,8 @@ function priorityOrderForAge(age){
   return ['retire','protect','invest','home','debt'];
 }
 const focusContent = {
-  debt:{icon:'💳',title:"Great. Let's tackle that debt.",body:"Carrying debt is one of the biggest drags on long-term wealth. We'll build your experience around eliminating it efficiently."},
-  home:{icon:'🏠',title:"Great. Let's focus on this goal.",body:"Let's make smart decisions now to put you in a good spot for when you're ready — and when you are, we have mortgage partners with great rates ready to help."},
+  debt:{icon:'💳',title:"Great. Let's tackle that debt.",body:"Debt is one of the biggest drags on wealth. We'll help you clear it."},
+  home:{icon:'🏠',title:"Great. Let's focus on this goal.",body:"Smart decisions now put you in a good spot. When you're ready, our mortgage partners are too."},
   invest:{icon:'📈',title:"Great. Let's grow your wealth.",body:"Building long-term wealth is about consistency and smart decisions."},
   retire:{icon:'🌅',title:"Great. Let's secure your retirement.",body:"Retirement readiness is built over time — and the best time to optimize is now."},
   protect:{icon:'🛡️',title:"Great. Let's protect what matters most.",body:"Making sure your family is covered is one of the most important financial decisions you can make."},
@@ -2208,7 +2208,7 @@ function renderPrimaryAdvisor(){
 
     <div style="background:#eef5fb;border:1px solid #d3e4f3;border-radius:10px;padding:12px 14px;margin:0 0 1rem;display:flex;gap:11px;align-items:flex-start;">
       <div style="font-size:20px;flex-shrink:0;line-height:1;">🤝</div>
-      <div style="font-size:13px;color:#1a3a5c;line-height:1.55;"><b>${a.name.split(' ')[0]} works with people in your exact situation</b> — right where you are now, with the same goals you just shared. This is exactly who they help, every single day.</div>
+      <div style="font-size:13px;color:#1a3a5c;line-height:1.55;"><b>${a.name.split(' ')[0]} works with people just like you.</b> Same stage, same goals.</div>
     </div>
 
     <div class="stat-row">
@@ -2238,7 +2238,7 @@ function renderPrimaryAdvisor(){
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:0.75rem;">
       <div style="border:2px solid #1a3a5c;border-radius:10px;padding:14px 16px;">
         <div style="font-size:13px;font-weight:600;color:#1a3a5c;margin-bottom:3px;">Get my plan now</div>
-        <div style="font-size:11.5px;color:#666;margin-bottom:10px;line-height:1.5;">Free to you through AssetAlign. No commitment beyond the conversation.</div>
+        <div style="font-size:11.5px;color:#666;margin-bottom:10px;line-height:1.5;">Free through AssetAlign. No commitment.</div>
         <!-- SKUNKWORKS V3 -- 2026-09-17, per Alex, feedback from testing:
              "let's take out any mention of 30 minutes.. let's just say
              plan.. when you attach time limits to it, you lose people."
@@ -2387,7 +2387,7 @@ function calcNetworkGap(){
   const value5yr = networkGapCreditsThroughYear(assets, 5);
   lastNetworkGapCredits = annualCredits;
   result.innerHTML = `<div style="background:#eaf3de;border-radius:8px;padding:12px 14px;margin-top:8px;">
-    <div style="font-size:13px;color:#27500a;line-height:1.5;">With an Align-matched advisor, that's about <b>${annualCredits.toLocaleString()} Align Credits back every year</b>. Every Align Credit is worth a real <b>$1</b>, and it’s invested so it grows — so that's <b>$${annualCredits.toLocaleString()}</b> of real value you're not getting today.</div>
+    <div style="font-size:13px;color:#27500a;line-height:1.5;">With an Align-matched advisor, that's about <b>${annualCredits.toLocaleString()} Align Credits back every year</b>. Every Align Credit is worth <b>$1</b>, and it’s invested so it grows — so that's <b>$${annualCredits.toLocaleString()}</b> of real value you're not getting today.</div>
     <div style="font-size:12px;color:#27500a;margin-top:8px;padding-top:8px;border-top:1px solid rgba(39,80,10,0.15);">Over 5 years, as those assets grow with a real plan behind them, that's about <b>$${value5yr.toLocaleString()}</b>.</div>
   </div>`;
 }
@@ -3281,14 +3281,14 @@ window.addEventListener('message', function(e){
 <div id="sPoints">
   <div class="sp-inner card">
     <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:10px;">You're almost there!</div>
-    <p class="sp-fomo">This is the exact spot where most people stop — they mean to come back, and the financial stress just stays. <b>The old you would’ve closed this tab. Not today.</b></p>
+    <p class="sp-fomo">This is where most people stop. <b>Not today.</b></p>
     <!-- SKUNKWORKS V3 -- 2026-09-17, per Alex: "it should be plan no
          advisor." Both lines led with matching/advisor language before
          the concept's really been introduced this early -- reframed
          around the plan, with the advisor kept only as the honest
          explanation of how that plan actually gets built. -->
-    <p class="sp-explain">Next, we’ll build your plan and find a time that works to walk through it — just a few seconds. The session itself happens later, whenever works for you.</p>
-    <p class="sp-match-note">Your plan comes from exactly the right advisor for your situation — not just anyone available.</p>
+    <p class="sp-explain">Next: pick a time to walk through your plan. Takes seconds.</p>
+    <p class="sp-match-note">Matched to your situation, not just whoever’s free.</p>
     <button class="sp-btn" onclick="continuePoints()">Find a time that works →</button>
     <!-- SKUNKWORKS V3 -- 2026-09-17, per Alex: real gap found while
          adding S9's own off-ramp -- S8's "Skip ahead to my plan"
