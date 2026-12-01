@@ -673,7 +673,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
       <p id="s1IntroLine" style="font-size:13px;color:#1a1a1a;margin-bottom:6px;"><span id="s1EmployerName">Your employer</span> has made AssetAlign available to you. One place for the decisions you already make: your insurance, your mortgage, your plan.</p>
       <p style="font-size:12px;color:#1a1a1a;margin-bottom:4px;">Every decision earns Align Credits, worth $1 each. And they're invested, so they grow. <span id="s1InfoLoadedNote">Your info's already loaded. This takes 2 minutes.</span></p>
       <p id="s1EmployerNote" style="font-size:11px;color:#aaa;margin-bottom:0;">Free and completely optional. Your employer never sees your information.</p>
-      <button class="btn-p" onclick="go(2)">Verify My Info &amp; Get Started →</button>
+      <button class="btn-p" onclick="go('1b')">See how it works →</button>
       <!-- SKUNKWORKS -- 2026-09-13, final word on this line's several
            rounds of back-and-forth: after briefly removing/restoring the
            78%-lose-sleep stat here (see earlier git history), Alex's real
@@ -697,8 +697,43 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
   <!-- ─────────────────────────────────────────────
        S2 — VERIFY INFO
   ───────────────────────────────────────────── -->
-  <div class="screen" id="s2">
+  <!-- NEW (Rewards Messaging): S1b — THE BIG PICTURE. Answers "what is AssetAlign?" for someone
+       arriving cold from the email, before we ask them to confirm anything. -->
+  <div class="screen" id="s1b">
     <div class="nav-row"><button class="back" onclick="go(1)">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px;">The big picture</div>
+      <div style="font-size:18px;font-weight:500;color:#1a1a1a;margin-bottom:12px;">What's the one thing they all have in common?</div>
+      <div style="background:#0D1F33;border-radius:14px;padding:10px;margin-bottom:12px;">
+        <svg viewBox="0 0 760 760" style="width:100%;height:auto;display:block;" role="img" aria-label="Six overlapping circles for mortgages, car insurance, home insurance, life insurance, investing and wealth management, all overlapping in the middle at You.">
+          <circle cx="380" cy="230" r="200" fill="#F5A623" fill-opacity=".3" stroke="#F5A623" stroke-width="3"/>
+          <circle cx="510" cy="305" r="200" fill="#4FB3BF" fill-opacity=".28" stroke="#4FB3BF" stroke-width="3"/>
+          <circle cx="510" cy="455" r="200" fill="#7FA7E0" fill-opacity=".28" stroke="#7FA7E0" stroke-width="3"/>
+          <circle cx="380" cy="530" r="200" fill="#D97A8A" fill-opacity=".28" stroke="#D97A8A" stroke-width="3"/>
+          <circle cx="250" cy="455" r="200" fill="#8BC48A" fill-opacity=".28" stroke="#8BC48A" stroke-width="3"/>
+          <circle cx="250" cy="305" r="200" fill="#C9843A" fill-opacity=".3" stroke="#C9843A" stroke-width="3"/>
+          <circle cx="380" cy="380" r="100" fill="#F8F5EF" stroke="#F5A623" stroke-width="6"/>
+          <g text-anchor="middle" fill="#F8F5EF" font-family="inherit">
+            <text x="380" y="110" font-size="40" font-weight="700">Mortgages</text><text x="380" y="152" font-size="34">$2.1T a year</text>
+            <text x="605" y="235" font-size="40" font-weight="700">Car insurance</text><text x="605" y="277" font-size="34">$359B a year</text>
+            <text x="605" y="500" font-size="40" font-weight="700">Home insurance</text><text x="605" y="542" font-size="34">$170B a year</text>
+            <text x="380" y="630" font-size="40" font-weight="700">Life insurance</text><text x="380" y="672" font-size="34">$200B+ a year</text>
+            <text x="155" y="500" font-size="40" font-weight="700">Investing</text><text x="155" y="542" font-size="34">$49.1T saved</text>
+            <text x="155" y="235" font-size="40" font-weight="700">Wealth mgmt</text><text x="155" y="277" font-size="34">$36.6T managed</text>
+            <text x="380" y="400" font-size="60" font-weight="700" fill="#0D1F33">You</text>
+          </g>
+        </svg>
+      </div>
+      <div style="font-size:30px;font-weight:700;color:#1a3a5c;line-height:1.1;margin-bottom:8px;">You.</div>
+      <div style="font-size:13px;color:#444;line-height:1.6;margin-bottom:8px;">These industries earn from your decisions your whole life. With AssetAlign, you finally share in that value, and it grows.</div>
+      <div style="font-size:13px;color:#1a3a5c;font-weight:500;line-height:1.6;">We're not one of these circles. We bring vetted partners and advisors to you, and reward you for choosing well.</div>
+      <button class="btn-p" onclick="go(2)">Verify My Info &amp; Get Started →</button>
+      <div class="citation">US figures. Sources: MBA (2025 mortgage originations); S&amp;P Global (2024 auto, home and life premiums); ICI (retirement assets, end of 2025); Cerulli (retail client assets, 2025).</div>
+    </div>
+  </div>
+
+  <div class="screen" id="s2">
+    <div class="nav-row"><button class="back" onclick="go('1b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
     <div class="card">
       <div id="s2Title" style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;">Confirm your details</div>
       <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;">We pulled in what we have. Fix anything that's off.</div>
@@ -1859,7 +1894,7 @@ const allQuestions = {
   ]
 };
 const sectionMap = {
-  1:'Section 1 — Setup', 2:'Section 1 — Setup', 3:'Section 1 — Setup',
+  1:'Section 1 — Setup', '1b':'Section 1 — Setup', 2:'Section 1 — Setup', 3:'Section 1 — Setup',
   4:'Section 1 — Setup', 5:'Section 1 — Setup', 6:'Section 1 — Setup',
   7:'Section 1 — Setup', 8:'Section 1 complete', 9:'Section 2 — Questions',
   10:'Section 3 — Matching', 11:'Section 3 — Your Match',
@@ -1882,10 +1917,11 @@ function go(n, fromPopState){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const target = document.getElementById('s'+n);
   if(target) target.classList.add('active');
+  const pn = (n==='1b') ? 1 : n;
   document.querySelectorAll('.ps').forEach((p,i)=>{
     p.classList.remove('done','active');
-    if(i<n-1) p.classList.add('done');
-    else if(i===n-1) p.classList.add('active');
+    if(i<pn-1) p.classList.add('done');
+    else if(i===pn-1) p.classList.add('active');
   });
   document.getElementById('plabel').textContent = sectionMap[n]||'';
   if(n===3) buildGrid();
