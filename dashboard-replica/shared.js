@@ -71,8 +71,8 @@ const AA_SESSION_KEY = 'aa_session';
 // and write localStorage (survives closing the tab/browser) instead of
 // sessionStorage, and aaResetSessionOnReload() no longer wipes it on
 // refresh -- the entire point of a real, ongoing session.
-const AA_PERSISTENT_MODE_KEY = 'aa_persistent_mode';
-const AA_PERSISTENT_SESSION_KEY = 'aa_persistent_session';
+const AA_PERSISTENT_MODE_KEY = 'aa_rw_persistent_mode';
+const AA_PERSISTENT_SESSION_KEY = 'aa_rw_persistent_session';
 function aaIsPersistentMode() {
   try {
     const params = new URLSearchParams(window.location.search);
