@@ -2041,7 +2041,7 @@
              other place this exact box appears) -- turned the price-
              strike/badge combo into an actual sentence that says the
              contrast outright. -->
-        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">A plan from a vetted, independent fiduciary turns that picture into your actual game plan. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span> — through AssetAlign, it’s free to you.</div>
+        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">A plan from a vetted, independent fiduciary turns that picture into your actual game plan. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span> — through AssetAlign, it’s free.</div>
         <div style="font-size:30px;font-weight:700;color:#27500a;line-height:1;">$0</div>
         <div id="s6EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Free through AssetAlign</div>
       </div>
@@ -2581,15 +2581,15 @@
            fix as the tutCredits tutorial step -- this is the same
            underlying message duplicated in the real "How Align Credits
            Work" card, so it needed the same correction for consistency. -->
-      <div class="egs-text"><div class="egs-title">Earn</div><div class="egs-sub">Hit milestones — connecting information, plan reviews, and more — and earn Align Credits.</div></div>
+      <div class="egs-text"><div class="egs-title">Earn</div><div class="egs-sub">Make the decisions you already make. Earn Align Credits.</div></div>
     </div>
     <div class="egs-row">
       <div class="egs-icon">📈</div>
-      <div class="egs-text"><div class="egs-title">Grow</div><div class="egs-sub">Your Align Credits are invested, so they compound every year you leave them in place.</div></div>
+      <div class="egs-text"><div class="egs-title">Grow</div><div class="egs-sub">Invested, so they compound every year you leave them.</div></div>
     </div>
     <div class="egs-row">
       <div class="egs-icon">🛍️</div>
-      <div class="egs-text"><div class="egs-title">Spend</div><div class="egs-sub">Use them anywhere in the Marketplace — insurance, estate planning, mortgage, and more.</div></div>
+      <div class="egs-text"><div class="egs-title">Spend</div><div class="egs-sub">Use them on insurance, estate planning, your mortgage and more.</div></div>
     </div>
   </div>
 
@@ -2922,7 +2922,7 @@
         <div class="vesting-card-icon">🎯</div>
         <div class="vesting-card-title">Spend</div>
         <div class="vesting-body">
-          <p>Use Align Credits anywhere in the Align Marketplace — insurance, estate planning, tax prep, or straight toward your down payment. Every Align Credit is a real $1 in value, and until you use them, your credits stay invested and keep growing.</p>
+          <p>Use Align Credits anywhere in the Align Marketplace — insurance, estate planning, tax prep, or straight toward your down payment. 1 credit = $1, and it stays invested until you use it.</p>
         </div>
       </div>
 
@@ -5679,7 +5679,7 @@
       // token here for consistency -- showTutStep() below now resolves
       // it against session.advisor_name, same field that modal uses.
       title: 'Welcome to your home base.',
-      body: "Look for a meeting invite from {{advisorName}}. In the meantime, this is where you make your financial decisions, and get rewarded for them. Here's a one-minute tour.",
+      body: "Look for an invite from {{advisorName}}. Meanwhile: this is where you make your financial decisions, and get rewarded for them.",
       bodyMobile: "Look for an invite from {{advisorName}}. Meanwhile, here's a one-minute tour.",
       // SKUNKWORKS — real off-ramp, 2026-09-11: the default body above
       // assumes a booked advisor session, which isn't honest for someone
@@ -5717,7 +5717,7 @@
       id: 'tutGoal',
       icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><polyline points="4,20 10,13 15,16 22,8" stroke="#0D3B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="18,8 22,8 22,12" stroke="#0D3B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="22" x2="24" y2="22" stroke="#F4D35E" stroke-width="2" stroke-linecap="round"/></svg>`,
       title: 'Your goal, front and center.',
-      body: "Everything here moves you toward the goal you picked. This bar shows how far you've come.",
+      body: "Everything here moves you toward your goal. This bar tracks your progress.",
       // SKUNKWORKS — real off-ramp, 2026-09-11: same reasoning as
       // tutCredits' bodyAdvisorSkipped above.
       bodyAdvisorSkipped: "Everything here moves you toward the goal you picked. Match with an advisor anytime to build a full plan around it.",
@@ -5740,7 +5740,7 @@
       // default expectation. Swapped for the actual first milestone in
       // the new flow (connecting information -- i.e. My Financial Life).
       title: 'Your Align Credits.',
-      body: "You earn them for decisions you already make, like checking your insurance rate or updating your beneficiaries. Each one is worth $1, and they're invested, so they grow over time.",
+      body: "Earned for decisions you already make. Worth $1 each. Invested, so they grow.",
       cta: 'See what\'s next →',
       skip: null,
       noArrow: true, // this target and the card sit almost back-to-back — no clean angle for an arrow here, dropped rather than kept fighting it
@@ -5768,7 +5768,7 @@
       // own dev note) -- dropped "schedule sessions" and the advisor-AUM
       // claim, since neither concept exists for the reader yet at this
       // point in the flow.
-      body: "Most take just a couple of minutes: check your car insurance rate, add your financial favorites, or review your beneficiaries.",
+      body: "Most take two minutes: check your car insurance rate, add your favorites, review your beneficiaries.",
       bodyMobile: "Check your car insurance rate, add your financial favorites, or review your beneficiaries.",
       cta: 'Good to know →',
       skip: null
@@ -5827,7 +5827,7 @@
       // just say something like, we get credits from airlines and hotels..
       // why not while you engage with financial solutions too?" — same
       // loyalty-points analogy, no real company named.
-      body: "Car, home, life, estate, tax and more, in one place. We do the legwork, then connect you with the right partner. Your Align Credits help cover the cost.",
+      body: "Car, home, life, estate, tax and more. We do the legwork. Your credits help cover the cost.",
       bodyMobile: "Car, home, life, estate, tax and more. We do the legwork, and your Align Credits help cover the cost.",
       // SKUNKWORKS V2 -- 2026-09-15, per Alex: "let's not let them
       // actually explore the marketplace" -- "See it for real" implied a
@@ -5965,7 +5965,7 @@
     // "favorites bar" analogy directly instead of a caveat after the
     // fact.
     title: "Your financial favorites.",
-    body: "Shortcuts to where you already bank, invest and insure. No logins and no linking, just one place to find them.",
+    body: "Shortcuts to where you bank, invest and insure. No logins. No linking.",
     bodyMobile: "Shortcuts to where you bank, invest and insure. No logins, no linking.",
     // 1Rivet, per Alex: "account" made people think they had to connect one.
     cta: 'Add my first favorite →',
@@ -6038,7 +6038,7 @@
     // so it can apply to all insurance." Genuinely broadened the
     // mechanism this points at (see RATE_WATCH_CATEGORIES' own dev note),
     // not just this wording.
-    body: "Tell us who insures you, and we'll flag rate hikes in your state before they hit. No bank account needed.",
+    body: "Tell us who insures you. We'll flag rate hikes before they hit.",
     bodyMobile: "Tell us who insures you, and we'll flag rate hikes. No bank account needed.",
     cta: 'Good to know →',
     skip: null,
