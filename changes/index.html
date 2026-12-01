@@ -19,7 +19,7 @@ td.w,p.w{font-weight:700;color:var(--navy);width:22%}td.o{background:var(--redbg
 <div class="stats"><div><b>60</b>text swaps</div><div><b>1</b>calculation update (5 small code edits)</div><div><b>1</b>new screen (static, existing styles)</div></div>
 <div class="links"><a href="../onboarding-replica/">Open the prototype →</a><a class="alt" href="https://assetalign-1rivet.netlify.app/onboarding-replica/">Compare: 1Rivet as-is</a></div>
 <h2>New screen: "What is AssetAlign?"</h2>
-<p class="lead">One static screen between Welcome and Confirm details, so someone arriving cold from the email understands what AssetAlign is before we ask them anything. It uses only the flow's existing card, button and citation styles plus one inline diagram. Content: eyebrow "What is AssetAlign?" · question "What's the one thing they all have in common?" · six-circle diagram (Mortgages $2.1T a year, Car insurance $359B, Home insurance $170B, Life insurance $200B+, Investing $49.1T saved, Wealth mgmt $36.6T managed, "You" in the middle) · "You." · "These industries earn from your decisions your whole life. With AssetAlign, you finally share in that value, and it grows." · "We're not one of these circles. We bring vetted partners and advisors to you, and reward you for choosing well." · button "Verify My Info &amp; Get Started →" · source line. Welcome's button becomes "Get started →", and Welcome's second paragraph becomes a three-step How it works (Decide / Earn / Grow) in the existing numbered-row style (see Text swaps).</p>
+<p class="lead">One static screen between Welcome and Confirm details, so someone arriving cold from the email understands what AssetAlign is before we ask them anything. It uses only the flow's existing card, button and citation styles plus one inline diagram. Content: eyebrow "What is AssetAlign?" · question "What's the one thing they all have in common?" · six-circle diagram (Mortgages, Car insurance, Home insurance, Life insurance, Investing, Wealth mgmt; "You" in the middle; no dollar figures) · "You." · "These industries earn from your decisions your whole life. With AssetAlign, you finally share in that value, and it grows." · "We're not one of these circles. We bring vetted partners and advisors to you, and reward you for choosing well." · button "Verify My Info &amp; Get Started →". Welcome's button becomes "Get started →", and Welcome's second paragraph becomes a three-step How it works (Decide / Earn / Grow) in the existing numbered-row style (see Text swaps).</p>
 <div class="code"><p class="w">Screen 1 · Welcome · button now opens the new screen</p><pre class="o">&lt;button class="btn-p" onclick="go(2)"&gt;Verify My Info &amp;amp; Get Started →&lt;/button&gt;</pre><pre class="n">&lt;button class="btn-p" onclick="go('1b')"&gt;Get started →&lt;/button&gt;</pre></div><div class="code"><p class="w">Screen 2 · Confirm details · Back now returns to the new screen</p><pre class="o">&lt;div class="nav-row"&gt;&lt;button class="back" onclick="go(1)"&gt;← Back&lt;/button&gt;</pre><pre class="n">&lt;div class="nav-row"&gt;&lt;button class="back" onclick="go('1b')"&gt;← Back&lt;/button&gt;</pre></div><div class="code"><p class="w">NEW Screen 1b · The big picture (inserted before Confirm details)</p><pre class="o">&lt;div class="screen" id="s2"&gt;</pre><pre class="n">&lt;!-- NEW (Rewards Messaging): S1b — THE BIG PICTURE. Answers "what is AssetAlign?" for someone
        arriving cold from the email, before we ask them to confirm anything. --&gt;
   &lt;div class="screen" id="s1b"&gt;
@@ -37,12 +37,12 @@ td.w,p.w{font-weight:700;color:var(--navy);width:22%}td.o{background:var(--redbg
           &lt;circle cx="250" cy="305" r="200" fill="#C9843A" fill-opacity=".3" stroke="#C9843A" stroke-width="3"/&gt;
           &lt;circle cx="380" cy="380" r="100" fill="#F8F5EF" stroke="#F5A623" stroke-width="6"/&gt;
           &lt;g text-anchor="middle" fill="#F8F5EF" font-family="inherit"&gt;
-            &lt;text x="380" y="110" font-size="40" font-weight="700"&gt;Mortgages&lt;/text&gt;&lt;text x="380" y="152" font-size="34"&gt;$2.1T a year&lt;/text&gt;
-            &lt;text x="605" y="235" font-size="40" font-weight="700"&gt;Car insurance&lt;/text&gt;&lt;text x="605" y="277" font-size="34"&gt;$359B a year&lt;/text&gt;
-            &lt;text x="605" y="500" font-size="40" font-weight="700"&gt;Home insurance&lt;/text&gt;&lt;text x="605" y="542" font-size="34"&gt;$170B a year&lt;/text&gt;
-            &lt;text x="380" y="630" font-size="40" font-weight="700"&gt;Life insurance&lt;/text&gt;&lt;text x="380" y="672" font-size="34"&gt;$200B+ a year&lt;/text&gt;
-            &lt;text x="155" y="500" font-size="40" font-weight="700"&gt;Investing&lt;/text&gt;&lt;text x="155" y="542" font-size="34"&gt;$49.1T saved&lt;/text&gt;
-            &lt;text x="155" y="235" font-size="40" font-weight="700"&gt;Wealth mgmt&lt;/text&gt;&lt;text x="155" y="277" font-size="34"&gt;$36.6T managed&lt;/text&gt;
+            &lt;text x="380" y="140" font-size="44" font-weight="700"&gt;Mortgages&lt;/text&gt;
+            &lt;text x="605" y="262" font-size="40" font-weight="700"&gt;Car insurance&lt;/text&gt;
+            &lt;text x="600" y="527" font-size="40" font-weight="700"&gt;Home insurance&lt;/text&gt;
+            &lt;text x="380" y="655" font-size="44" font-weight="700"&gt;Life insurance&lt;/text&gt;
+            &lt;text x="155" y="527" font-size="44" font-weight="700"&gt;Investing&lt;/text&gt;
+            &lt;text x="160" y="262" font-size="40" font-weight="700"&gt;Wealth mgmt&lt;/text&gt;
             &lt;text x="380" y="400" font-size="60" font-weight="700" fill="#0D1F33"&gt;You&lt;/text&gt;
           &lt;/g&gt;
         &lt;/svg&gt;
@@ -51,7 +51,6 @@ td.w,p.w{font-weight:700;color:var(--navy);width:22%}td.o{background:var(--redbg
       &lt;div style="font-size:13px;color:#444;line-height:1.6;margin-bottom:8px;"&gt;These industries earn from your decisions your whole life. With AssetAlign, you finally share in that value, and it grows.&lt;/div&gt;
       &lt;div style="font-size:13px;color:#1a3a5c;font-weight:500;line-height:1.6;margin-bottom:14px;"&gt;We're not one of these circles. We bring vetted partners and advisors to you, and reward you for choosing well.&lt;/div&gt;
       &lt;button class="btn-p" onclick="go(2)"&gt;Verify My Info &amp;amp; Get Started →&lt;/button&gt;
-      &lt;div class="citation"&gt;US figures. Sources: MBA (2025 mortgage originations); S&amp;amp;P Global (2024 auto, home and life premiums); ICI (retirement assets, end of 2025); Cerulli (retail client assets, 2025).&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 
