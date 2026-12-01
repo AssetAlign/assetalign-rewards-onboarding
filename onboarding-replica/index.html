@@ -62,8 +62,8 @@
 function aaIsPersistentMode(){
   try{
     var p=new URLSearchParams(window.location.search);
-    if(p.get('alex')==='1'){localStorage.setItem('aa_persistent_mode','1');}
-    return localStorage.getItem('aa_persistent_mode')==='1';
+    if(p.get('alex')==='1'){localStorage.setItem('aa_rw_persistent_mode','1');}
+    return localStorage.getItem('aa_rw_persistent_mode')==='1';
   }catch(e){return false;}
 }
 // Called eagerly, not just from inside buildBaseHandoffParams() at the very
@@ -104,7 +104,7 @@ aaIsPersistentMode();
   if(!aaIsPersistentMode()) return;
   if(new URLSearchParams(window.location.search).get('rematch') === '1') return;
   try{
-    var existing = JSON.parse(localStorage.getItem('aa_persistent_session') || 'null');
+    var existing = JSON.parse(localStorage.getItem('aa_rw_persistent_session') || 'null');
     if(existing && existing.goalKnown){
       window.location.replace('../dashboard-replica/?alex=1');
     }
