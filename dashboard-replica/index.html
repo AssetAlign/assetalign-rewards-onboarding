@@ -2041,9 +2041,9 @@
              other place this exact box appears) -- turned the price-
              strike/badge combo into an actual sentence that says the
              contrast outright. -->
-        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">A plan from a vetted, independent fiduciary turns that picture into your actual game plan. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span> — through AssetAlign, it’s free.</div>
+        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">A plan from a vetted, independent fiduciary turns that picture into your actual game plan. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span> — through AssetAlign, it’s at zero cost to you.</div>
         <div style="font-size:30px;font-weight:700;color:#27500a;line-height:1;">$0</div>
-        <div id="s6EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Free through AssetAlign</div>
+        <div id="s6EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Zero cost through AssetAlign</div>
       </div>
       <div class="hypothetical">* Hypothetical illustration only. Assumes $100,000 starting balance, 7% annual return without professional guidance and 10% with. Actual results will vary.</div>
       <div class="citation">Source: Kinniry et al., "Putting a Value on Your Value: Quantifying Vanguard Advisor's Alpha®," The Vanguard Group, updated 2024.</div>
@@ -2756,7 +2756,7 @@
       <div class="cp-hero-line">Know someone who could use a <em>plan of their own</em>?</div>
       <div class="cp-goal-payoff" style="margin-top:6px;">
         <span style="font-size:16px;">💌</span>
-        Send a friend or family member a complimentary plan — no employer required, no cost to them.
+        Send a friend or family member a complimentary plan, at zero cost to them.
       </div>
       <div class="exchange-hero-cta">
         <div class="exchange-hero-cta-label">Send the Gift</div>
@@ -5278,7 +5278,7 @@
     const session = aaLoadSession();
     if (!session.advisor_skipped || session.advisorIntroShown) return;
     const badge = document.getElementById('s6EmployerBadge');
-    if (badge) badge.textContent = 'Free through AssetAlign';
+    if (badge) badge.textContent = 'Zero cost through AssetAlign';
     document.getElementById('advisorIntroModal').classList.add('show');
     // Ported chart only needs building the first time this modal shows
     // (it's a once-per-session popup, gated above) -- buildChart() itself
