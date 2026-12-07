@@ -670,9 +670,9 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            before anything else -- the hook and the rest of the paragraph
            are otherwise untouched (same phrasing preserved verbatim after
            its many rounds of revision, see the dev notes above). -->
-      <p id="s1IntroLine" style="font-size:13px;color:#1a1a1a;margin-bottom:6px;">Make every financial decision rewarding. Same decisions, same providers: your insurance, your mortgage, your plan. <span id="s1EmployerName">Your employer</span> has made AssetAlign available to you, free.</p>
-      <div style="font-size:11px;font-weight:500;color:#999;letter-spacing:0.08em;text-transform:uppercase;margin:14px 0 0.25rem;">How it works</div><div class="expect-row"><div class="expect-num">1</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Decide</div><div style="font-size:12px;color:#666;line-height:1.5;">Shop your car insurance, check your mortgage rate, review your beneficiaries.</div></div></div><div class="expect-row"><div class="expect-num">2</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Earn</div><div style="font-size:12px;color:#666;line-height:1.5;">Every decision earns Align Credits, worth $1 each.</div></div></div><div class="expect-row"><div class="expect-num">3</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Grow</div><div style="font-size:12px;color:#666;line-height:1.5;">Your credits are invested, so they grow over time.</div></div></div><p style="font-size:12px;color:#1a1a1a;margin-bottom:4px;"><span id="s1InfoLoadedNote">Your info's already loaded. This takes 2 minutes.</span></p>
-      <p id="s1EmployerNote" style="font-size:11px;color:#aaa;margin-bottom:0;">Free and completely optional. Your employer never sees your information.</p>
+      <div style="font-size:16px;font-weight:600;color:#1a3a5c;margin-bottom:4px;">You make 10+ money decisions a year.</div><div style="font-size:12px;color:#666;margin-bottom:10px;">Insurance renewals. Open enrollment. Your 401(k). Taxes.</div><p id="s1IntroLine" style="font-size:13px;color:#1a1a1a;margin-bottom:6px;">Now they earn rewards. Same decisions, same providers, at zero cost to you.</p>
+      <div style="font-size:11px;font-weight:500;color:#999;letter-spacing:0.08em;text-transform:uppercase;margin:14px 0 0.25rem;">How it works</div><div class="expect-row"><div class="expect-num">1</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Decide</div><div style="font-size:12px;color:#666;line-height:1.5;">Make the decisions you already make, here.</div></div></div><div class="expect-row"><div class="expect-num">2</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Earn</div><div style="font-size:12px;color:#666;line-height:1.5;">Each one earns Align Credits, worth $1 each.</div></div></div><div class="expect-row"><div class="expect-num">3</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Grow</div><div style="font-size:12px;color:#666;line-height:1.5;">Your credits are invested and grow over time.</div></div></div><p style="font-size:12px;color:#1a1a1a;margin-bottom:4px;"><span id="s1InfoLoadedNote">Your info's already loaded. This takes 2 minutes.</span></p>
+      <p id="s1EmployerNote" style="font-size:11px;color:#aaa;margin-bottom:0;">Zero cost. Completely optional. Your information is shared only with your OK.</p>
       <button class="btn-p" onclick="go('1b')">Get started →</button>
       <!-- SKUNKWORKS -- 2026-09-13, final word on this line's several
            rounds of back-and-forth: after briefly removing/restoring the
@@ -735,7 +735,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
     <div class="nav-row"><button class="back" onclick="go('1b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
     <div class="card">
       <div id="s2Title" style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;">Confirm your details</div>
-      <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;">We pulled in what we have. Fix anything that's off.</div>
+      <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;"><span id="s2SourceName">Your employer</span> shared these details so you don't have to type them. Fix anything that's off.</div>
       <!-- 2026-09-09 — DEMO MODE only (?demo=1), per Alex: broker-facing
            highlight of the census/HRIS auto-population, since this is the
            screen where that capability is actually visible. Hidden by
@@ -938,9 +938,9 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            to match its real screen; initGiftMode()'s badge-text swap
            updated to match (see that function below). -->
       <div class="covered-row">
-        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">One option: a plan from a vetted advisor. Normally <span class="price-strike">$2,500 – $3,500</span>. Through AssetAlign, it’s free, and every year together earns you credits.</div>
+        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">One option: a plan from a vetted advisor. Normally <span class="price-strike">$2,500 – $3,500</span>. Through AssetAlign, it’s at zero cost to you, and every year together earns you credits.</div>
         <div style="font-size:30px;font-weight:700;color:#27500a;line-height:1;">$0</div>
-        <div id="s7EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Free through AssetAlign</div>
+        <div id="s7EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Zero cost through AssetAlign</div>
         <div style="font-size:11px;color:#999;margin-top:10px;">No commitment to work with them beyond that.</div>
       </div>
       <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">It's not just about the numbers.</div>
@@ -1486,6 +1486,8 @@ const urlParams = new URLSearchParams(window.location.search);
 // path outside the employer/Finch flow — prototype-only here, same as the
 // rest of this file's Finch integration.
 const isGift = urlParams.get('gift') === '1';
+const isDirect = urlParams.get('direct') === '1'; // direct-to-member link
+const isIndependent = isGift || isDirect; // no employer data either way
 
 // 2026-09-09 — DEMO MODE, for broker/prospect walkthroughs (per Alex): a
 // ?demo=1 link swaps the top prototype pill for an explicit "DEMO — no real
@@ -1580,7 +1582,7 @@ function initFromFinch(){
     const s2note = document.getElementById('s2DemoNote');
     if (s2note) s2note.style.display = 'block';
   }
-  if (isGift) { initGiftMode(); return; }
+  if (isIndependent) { initGiftMode(); return; }
   const p = finchProfile;
 
   // Employer display name — prefer URL param so email link can override
@@ -1601,7 +1603,7 @@ function initFromFinch(){
   if(schedEmailEl) schedEmailEl.textContent = displayEmail;
 
   // S1: inject employer name into welcome copy
-  const s1el = document.getElementById('s1EmployerName');
+  const s1el = document.getElementById('s2SourceName');
   if(s1el) s1el.textContent = employerDisplay;
 
   // Calculate years at company from start_date
@@ -1646,10 +1648,10 @@ function initFromFinch(){
 function initGiftMode(){
   const displayFrom = giftFromName || 'A friend';
 
-  const s1intro = document.getElementById('s1IntroLine');
-  if (s1intro) s1intro.innerHTML = '<strong>' + displayFrom + '</strong> thought you\'d want this too — a complimentary financial plan, no employer required.';
-  const s1note = document.getElementById('s1EmployerNote');
-  if (s1note) s1note.textContent = 'This is completely free, with no obligation to work with an advisor. Nothing here is shared with anyone but you.';
+  const s1intro = isGift && document.getElementById('s1IntroLine');
+  if (s1intro) s1intro.innerHTML = '<strong>' + displayFrom + '</strong> thought you\'d want this too — a complimentary financial plan.';
+  const s1note = isGift && document.getElementById('s1EmployerNote');
+  if (s1note) s1note.textContent = 'Zero cost to you, with no obligation to work with an advisor. Nothing here is shared with anyone but you.';
   const s1infoNote = document.getElementById('s1InfoLoadedNote');
   if (s1infoNote) s1infoNote.textContent = 'It takes about 3 minutes to get started.';
   const s1citation = document.getElementById('s1Citation');
@@ -1687,9 +1689,9 @@ function initGiftMode(){
   document.getElementById('s2WrongBtn').style.display = 'none';
   document.getElementById('s2SaveBtn').style.display = 'block';
 
-  const s7Badge = document.getElementById('s7EmployerBadge');
+  const s7Badge = isGift && document.getElementById('s7EmployerBadge');
   if (s7Badge) s7Badge.textContent = 'Covered by your gift invitation';
-  const s12Badge = document.getElementById('s12EmployerBadge');
+  const s12Badge = isGift && document.getElementById('s12EmployerBadge');
   if (s12Badge) s12Badge.textContent = 'No charge, no commitment — from your gift invitation';
 }
 
@@ -2273,7 +2275,7 @@ function renderPrimaryAdvisor(){
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:0.75rem;">
       <div style="border:2px solid #1a3a5c;border-radius:10px;padding:14px 16px;">
         <div style="font-size:13px;font-weight:600;color:#1a3a5c;margin-bottom:3px;">Get my plan now</div>
-        <div style="font-size:11.5px;color:#666;margin-bottom:10px;line-height:1.5;">Free through AssetAlign. No commitment.</div>
+        <div style="font-size:11.5px;color:#666;margin-bottom:10px;line-height:1.5;">Zero cost through AssetAlign. No commitment.</div>
         <!-- SKUNKWORKS V3 -- 2026-09-17, per Alex, feedback from testing:
              "let's take out any mention of 30 minutes.. let's just say
              plan.. when you attach time limits to it, you lose people."
@@ -2374,7 +2376,7 @@ function emailAdvisorInvite(name){
     : '';
   const subject = encodeURIComponent('Joining the AssetAlign Align Network');
   const body = encodeURIComponent(
-    `Hi ${name},\n\nI get access to a financial-wellness benefit through my employer called AssetAlign, and I'd love to keep working with you through it — but you're not yet in their Align Network of vetted advisors.\n\n${creditsLine}Would you be open to applying? It's a straightforward vetting process, and it would let me use my Align Credits with you instead of switching advisors.\n\nYou can apply here: https://assetalign-advisor-profile.netlify.app/\n\nThanks,\n`
+    `Hi ${name},\n\nI use a platform called AssetAlign, and I'd love to keep working with you through it — but you're not yet in their Align Network of vetted advisors.\n\n${creditsLine}Would you be open to applying? It's a straightforward vetting process, and it would let me use my Align Credits with you instead of switching advisors.\n\nYou can apply here: https://assetalign-advisor-profile.netlify.app/\n\nThanks,\n`
   );
   window.location.href = `mailto:?subject=${subject}&body=${body}`;
 }
@@ -3107,7 +3109,7 @@ function buildBaseHandoffParams(){
   // all in gift mode — an independent/gift enrollee has no real employer
   // relationship (see isGift's own dev note), so the dashboard falls back
   // to its own generic "your employer" text rather than showing a fake one.
-  const employerDisplay = !isGift && (liveFieldVal('f_employer') || urlParams.get('employer_name') || finchProfile.employer_name);
+  const employerDisplay = !isIndependent && (liveFieldVal('f_employer') || urlParams.get('employer_name') || finchProfile.employer_name);
   // Age (not raw DOB) — enough for the "drivers your age" stat hook on the
   // Zebra nudge without passing full birthdate through a URL. Same
   // computeAge() S3's priority ordering already uses — one source of truth.
@@ -3141,7 +3143,7 @@ function buildBaseHandoffParams(){
   // all — forward that so the dashboard can avoid the one tutorial line
   // that otherwise wrongly credits "your employer" (see shared.js's
   // aaResolveSession(), which reads this back in).
-  if(isGift) handoffParams.set('independent', '1');
+  if(isIndependent) handoffParams.set('independent', '1');
   if(employerDisplay) handoffParams.set('employer_name', employerDisplay);
   // 2026-09-09 — Financial Passport schema expansion, per Alex: "we want
   // all information... anytime we can store data... we need it all."
@@ -3149,7 +3151,7 @@ function buildBaseHandoffParams(){
   // anywhere past it — same real Finch fields as employer_name above, just
   // never carried through. Recomputed here rather than reading module vars
   // from initFromFinch() (those are function-scoped) — same exact formula.
-  if(!isGift){
+  if(!isIndependent){
     // SKUNKWORKS -- real fix, 2026-09-13: same liveFieldVal()/f_retirementValue
     // pattern as firstName/employerDisplay above -- prefer a real S2
     // correction over the mock Finch computation.
