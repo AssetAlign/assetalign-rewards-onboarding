@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AssetAlign: review with notes</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #e9ebee; display: grid; grid-template-rows: auto 1fr; }
+header { background: #0D1F33; color: #F8F5EF; padding: 10px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 15px; font-weight: 600; }
+header .tabs { display: flex; gap: 6px; }
+header button { font: inherit; font-size: 12.5px; border: 1px solid #3a5470; background: transparent; color: #F8F5EF; border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+header button.on { background: #F5A623; border-color: #F5A623; color: #0D1F33; font-weight: 600; }
+header .hint { font-size: 12px; color: #a9b7c6; margin-left: auto; }
+main { display: grid; grid-template-columns: minmax(0,1fr) 340px; min-height: 0; }
+iframe { width: 100%; height: 100%; border: 0; background: #f5f5f3; }
+aside { background: #fff; border-left: 1px solid #d9dde3; display: flex; flex-direction: column; min-height: 0; }
+.where { padding: 12px 14px; border-bottom: 1px solid #eef0f3; }
+.where small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c8a84b; }
+.where b { font-size: 15px; color: #1a3a5c; }
+.add { padding: 12px 14px; border-bottom: 1px solid #eef0f3; }
+textarea { width: 100%; min-height: 86px; resize: vertical; font: inherit; font-size: 13.5px; border: 1px solid #cfd5dc; border-radius: 8px; padding: 8px 10px; }
+textarea:focus { outline: 2px solid #c8a84b; border-color: transparent; }
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.btn { flex: 1; font: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 8px; cursor: pointer; border: 1.5px solid #1a3a5c; background: #1a3a5c; color: #fff; }
+.btn.o { background: #fff; color: #1a3a5c; }
+.btn.done { background: #16a34a; border-color: #16a34a; color: #fff; }
+.tip { font-size: 11.5px; color: #8a97a8; margin-top: 6px; }
+.list { flex: 1; overflow: auto; padding: 8px 14px 14px; }
+.grp { margin-top: 10px; }
+.grp h3 { font-size: 12px; color: #1a3a5c; margin-bottom: 4px; }
+.note { position: relative; font-size: 13px; line-height: 1.5; background: #f7f8fa; border-radius: 8px; padding: 7px 26px 7px 10px; margin-bottom: 6px; white-space: pre-wrap; }
+.note button { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: #a0a9b5; cursor: pointer; font-size: 14px; }
+.empty { font-size: 12.5px; color: #8a97a8; margin-top: 10px; line-height: 1.5; }
+.foot { padding: 10px 14px; border-top: 1px solid #eef0f3; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 300px; } aside { border-left: 0; border-top: 1px solid #d9dde3; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Review with notes</h1>
+  <div class="tabs" id="tabs"></div>
+  <span class="hint">Click through like a real member. Notes tag themselves to the screen you're on.</span>
+</header>
+<main>
+  <iframe id="f" title="AssetAlign experience"></iframe>
+  <aside>
+    <div class="where"><small>You're on</small><b id="where">…</b></div>
+    <div class="add">
+      <textarea id="txt" placeholder="Type a thought about this screen… (Ctrl+Enter to save)"></textarea>
+      <div class="row"><button class="btn" id="save">Save note</button></div>
+      <div class="tip">Notes save in this browser, so you can close the tab and come back.</div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="foot"><div class="row"><button class="btn o" id="copy">Copy all notes</button><button class="btn o" id="clear">Clear</button></div><div class="tip">When you're done, Copy all notes and paste them to Claude.</div></div>
+  </aside>
+</main>
+<script>
+const FLOWS = [
+  ['onb','Onboarding (employer link)','../onboarding-replica/'],
+  ['direct','Onboarding (direct link)','../onboarding-replica/?direct=1'],
+  ['mock','How it works + branching mockup','../branching/'],
+  ['dash','Dashboard','../dashboard-replica/'],
+];
+const NAMES = { s1:'Welcome', s1b:'What is AssetAlign?', s2:'Confirm details', s3:'First things first (goals)', s4:'Great, let’s focus', s6:'Your first decisions', s7:'Your own financial advisor', s7b:'Meet your neighbor', s8:'Section 1 complete', s9:'Quick questions', s10:'Matching', s11:'Your match', s12:'Schedule', s13:'All advisors', s14:'All set' };
+const KEY = 'aa_rw_review_notes';
+const f = document.getElementById('f');
+let flow = 'onb';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) { return []; } };
+const store = n => localStorage.setItem(KEY, JSON.stringify(n));
+
+function where(){
+  const fl = FLOWS.find(x => x[0] === flow)[1];
+  try {
+    const w = f.contentWindow, path = w.location.pathname, hash = (w.location.hash || '').replace('#','');
+    if (/onboarding-replica/.test(path)) return (NAMES[hash] || 'Welcome') + ' · ' + fl;
+    if (/branching/.test(path)) {
+      const st = w.eval('step'); const map = { decide:'Step 1 · Decide', earn:'Step 2 · Earn', grow:'Step 3 · Grow', pick:'What’s on your plate?', branch:'Branch question', plan:'Your decision plan', advisor:'Your advisor ($0)', done:'End of mockup' };
+      return (map[st] || st) + ' · Mockup';
+    }
+    if (/marketplace/.test(path)) return 'Marketplace';
+    if (/vault/.test(path)) return 'Vault';
+    if (/dashboard-replica/.test(path)) return 'Dashboard';
+    return path;
+  } catch(e) { return fl; }
+}
+function tick(){ document.getElementById('where').textContent = where(); }
+setInterval(tick, 500);
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = FLOWS.map(([k,n]) => '<button class="' + (k===flow?'on':'') + '" data-k="' + k + '">' + n + '</button>').join('');
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => open(b.dataset.k));
+}
+function open(k){ flow = k; f.src = FLOWS.find(x => x[0] === k)[2]; renderTabs(); }
+
+function renderList(){
+  const notes = load(), el = document.getElementById('list');
+  if (!notes.length) { el.innerHTML = '<div class="empty">No notes yet. Go screen by screen and jot whatever you feel, even half-thoughts.</div>'; return; }
+  const groups = []; notes.forEach((n,i) => { let g = groups.find(x => x.s === n.s); if (!g) { g = { s: n.s, items: [] }; groups.push(g); } g.items.push([n,i]); });
+  el.innerHTML = groups.map(g => '<div class="grp"><h3>' + g.s + '</h3>' + g.items.map(([n,i]) => '<div class="note">' + n.t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '<button title="Delete" data-i="' + i + '">×</button></div>').join('') + '</div>').join('');
+  el.querySelectorAll('.note button').forEach(b => b.onclick = () => { const n = load(); n.splice(+b.dataset.i, 1); store(n); renderList(); });
+}
+function save(){
+  const t = document.getElementById('txt'); const v = t.value.trim(); if (!v) return;
+  const n = load(); n.push({ s: where(), t: v, at: new Date().toISOString() }); store(n); t.value = ''; renderList();
+}
+document.getElementById('save').onclick = save;
+document.getElementById('txt').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } });
+document.getElementById('copy').onclick = async e => {
+  const notes = load(); if (!notes.length) return;
+  const groups = []; notes.forEach(n => { let g = groups.find(x => x.s === n.s); if (!g) { g = { s: n.s, items: [] }; groups.push(g); } g.items.push(n.t); });
+  const text = 'Review notes\n\n' + groups.map(g => g.s + '\n' + g.items.map(t => '- ' + t).join('\n')).join('\n\n');
+  try { await navigator.clipboard.writeText(text); } catch(err) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  e.target.textContent = 'Copied'; e.target.classList.add('done'); setTimeout(() => { e.target.textContent = 'Copy all notes'; e.target.classList.remove('done'); }, 1800);
+};
+let armed = false;
+document.getElementById('clear').onclick = e => {
+  if (!load().length) return;
+  if (!armed) { armed = true; e.target.textContent = 'Click again to clear'; setTimeout(() => { armed = false; e.target.textContent = 'Clear'; }, 2500); return; }
+  store([]); armed = false; e.target.textContent = 'Clear'; renderList();
+};
+open('onb'); renderList();
+</script>
+</body>
+</html>
