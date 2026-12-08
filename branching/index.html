@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AssetAlign: branching onboarding mockup</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; }
+.top { background: #0D1F33; color: #F8F5EF; padding: 14px 20px; }
+.top h1 { font-size: 17px; font-weight: 600; }
+.top p { font-size: 12.5px; color: #c9d3de; margin-top: 3px; line-height: 1.5; }
+.wrap { display: grid; grid-template-columns: minmax(0,1fr) 440px; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 20px 16px 60px; align-items: start; }
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .map { order: 2; } }
+
+/* flow map */
+.map { background: #fff; border: 1px solid #e3e7ec; border-radius: 12px; padding: 18px 18px 8px; }
+.map h2 { font-size: 15px; color: #1a3a5c; margin-bottom: 4px; }
+.map .sub { font-size: 12.5px; color: #6b7c93; margin-bottom: 12px; line-height: 1.5; }
+.spine { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; margin-bottom: 14px; }
+.spine span { background: #eef0f3; color: #4b5563; border-radius: 99px; padding: 3px 10px; }
+.spine span.on { background: #1a3a5c; color: #fff; }
+.spine span.new { outline: 1.5px solid #c8a84b; }
+.spine i { color: #b0b8c4; font-style: normal; }
+.branch { border: 1px solid #eef0f3; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; transition: all .2s; opacity: .55; }
+.branch.picked { opacity: 1; border-color: #c8a84b; background: #fffdf6; }
+.branch-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #1a3a5c; }
+.branch-q { font-size: 11.5px; color: #6b7c93; margin: 4px 0 6px 28px; }
+.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; margin-left: 28px; }
+.path { font-size: 11.5px; border-left: 2px solid #e3e7ec; padding: 2px 0 2px 8px; color: #3c4d63; }
+.path b { display: block; color: #1a1a1a; font-weight: 600; margin-bottom: 2px; }
+.path.on { border-left-color: #c8a84b; }
+.path ul { list-style: none; }
+.path li { line-height: 1.45; }
+.tag { font-size: 9.5px; font-weight: 700; border-radius: 99px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+.tag.earn { background: #eaf3de; color: #27500a; }
+.tag.use { background: #e8eef5; color: #1a3a5c; }
+.tag.soon { background: #f3f4f6; color: #6b7280; }
+
+/* phone */
+.phone { position: sticky; top: 16px; }
+.card { background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 1.6rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); min-height: 520px; }
+.nav { display: flex; justify-content: space-between; font-size: 12px; color: #999; margin-bottom: 10px; }
+.nav button { background: none; border: none; color: #999; cursor: pointer; font: inherit; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #c8a84b; margin-bottom: 6px; }
+.h { font-size: 18px; font-weight: 500; margin-bottom: 6px; line-height: 1.3; }
+.p { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 14px; }
+.chips { display: flex; flex-direction: column; gap: 8px; }
+.chip { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; padding: 11px 12px; border: 1px solid #e4e2dc; background: #fff; border-radius: 10px; cursor: pointer; font: inherit; font-size: 13.5px; color: #1a1a1a; }
+.chip:hover { border-color: #c8a84b; }
+.chip.sel { border: 2px solid #1a3a5c; background: #f3f6fa; padding: 10px 11px; }
+.chip .ic { font-size: 18px; width: 24px; text-align: center; }
+.chip .ck { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+.chip.sel .ck { background: #1a3a5c; border-color: #1a3a5c; }
+.chip small { display: block; font-size: 11.5px; color: #888; margin-top: 1px; }
+.btn { display: block; width: 100%; padding: 11px; background: #1a3a5c; color: #fff; border: none; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 14px; }
+.btn:disabled { background: #b8c2ce; cursor: default; }
+.btn-ghost { display: block; width: 100%; background: none; border: none; color: #999; font: inherit; font-size: 13px; cursor: pointer; margin-top: 6px; padding: 6px; }
+.row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 0.5px solid #eee; }
+.row:last-child { border-bottom: none; }
+.num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.row .t { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.row .d { font-size: 12px; color: #666; line-height: 1.5; }
+.row .tag { align-self: center; font-size: 10.5px; padding: 2px 8px; margin-left: auto; }
+.prog { display: flex; gap: 4px; margin-bottom: 14px; }
+.prog div { flex: 1; height: 3px; border-radius: 2px; background: #e4e2dc; }
+.prog div.on { background: #c8a84b; }
+.covered { background: #f5f5f3; border-radius: 8px; padding: 16px; text-align: center; margin: 10px 0 4px; }
+.strike { text-decoration: line-through; color: #999; }
+.note { font-size: 11.5px; color: #999; margin-top: 10px; line-height: 1.5; }
+.tally { background: #f5f5f3; border-radius: 8px; padding: 10px 14px; font-size: 12.5px; color: #444; margin-top: 10px; }
+.tally b { color: #1a3a5c; }
+.stepbadge { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#c8a84b; margin-bottom:6px; }
+.dots { display:flex; gap:6px; margin-bottom:14px; } .dots span { flex:1; height:3px; border-radius:2px; background:#e4e2dc; } .dots span.on { background:#1a3a5c; }
+.choice { display:block; width:100%; text-align:left; border:1px solid #e4e2dc; background:#fff; border-radius:10px; padding:12px; margin-top:8px; cursor:pointer; font:inherit; }
+.choice:hover { border-color:#c8a84b; } .choice b { display:block; font-size:13.5px; color:#1a1a1a; } .choice span { font-size:12px; color:#777; }
+.choice.good { border:2px solid #1a3a5c; background:#f3f6fa; }
+.renewal { background:#f5f5f3; border-radius:10px; padding:12px 14px; display:flex; gap:12px; align-items:center; margin-bottom:6px; }
+.renewal .big { font-size:26px; }
+.burst { text-align:center; padding:18px 0 6px; }
+.burst .plus { font-size:44px; font-weight:800; color:#27500a; animation: pop .6s ease-out; }
+.burst .bal { font-size:13px; color:#666; margin-top:6px; }
+.burst .bal b { color:#1a3a5c; font-size:18px; }
+@keyframes pop { 0%{transform:scale(.4);opacity:0} 70%{transform:scale(1.15);opacity:1} 100%{transform:scale(1)} }
+.earnlist { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } .earnlist span { font-size:11.5px; background:#eaf3de; color:#27500a; border-radius:99px; padding:3px 9px; }
+.growbox { background:#0D1F33; color:#F8F5EF; border-radius:12px; padding:16px; text-align:center; margin:4px 0 10px; }
+.growbox .val { font-size:34px; font-weight:700; color:#F5A623; } .growbox .lbl { font-size:12px; color:#c9d3de; }
+.growbox canvas { width:100%; height:90px; display:block; margin-top:10px; }
+input[type=range] { width:100%; accent-color:#c8a84b; }
+.toggle { display:flex; align-items:center; gap:8px; font-size:12.5px; color:#444; margin-top:8px; cursor:pointer; }
+.fine { font-size:10.5px; color:#999; line-height:1.5; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Onboarding mockup: how it works + branching</h1>
+  <p>Members first try the platform: Decide (requote a renewal), Earn (credits land), Grow (watch them compound). Then, instead of ranking five goals, they pick the decisions on their plate this year. Each pick opens one short branch question, and the answers build their personal decision plan. Click through on the right; the map on the left lights up the path you take. Mockup only: it doesn't change the onboarding build.</p>
+</div>
+<div class="wrap">
+  <section class="map">
+    <h2>The branching strategy</h2>
+    <div class="sub">Where it sits in the flow, then every branch. Everything listed exists in the product today, except the one marked coming soon.</div>
+    <div class="spine" id="spine"></div>
+    <div id="branches"></div>
+  </section>
+  <section class="phone"><div class="card" id="card"></div></section>
+</div>
+<script>
+// Everything here maps to something real in the product today:
+// The Zebra auto requote, home-coverage review, PolicyGenius life quote review,
+// beneficiary audit (all earn credits), GoodTrust will (credits apply),
+// advisor plan, My Financial Life (track accounts), mortgage partners, refi rate check.
+// Mortgage partner and rate check carry no credit tag: no reward for using a settlement service (RESPA).
+const D = {
+  advisorPlan:   ['Build your plan with your advisor','Your decisions, tied together by someone who knows your full picture.','earn'],
+  downPayment:   ['Build your down payment plan with your advisor','How much, how fast, and what you can comfortably afford.','earn'],
+  payoffPlan:    ['Build your payoff plan with your advisor','Which balance first, and how fast.','earn'],
+  retirePlan:    ['Build your retirement plan with your advisor','When you can retire, and what it takes.','earn'],
+  autoQuote:     ['Requote your car insurance','Compare quotes in about 3 minutes. Earn credits whether you switch or not.','earn'],
+  homeownersQ:   ['Shop your homeowners insurance','Your lender will need it before closing.','earn'],
+  homeReview:    ['Review your home coverage','Are you insured for what it would cost to rebuild?','earn'],
+  mortgage:      ['Meet a vetted mortgage partner','When you’re ready to see what you qualify for.',''],
+  rateCheck:     ['Check your mortgage rate','See how your rate compares to today’s.',''],
+  lifeQuote:     ['Check your life insurance','See what coverage costs for the people who count on you.','earn'],
+  beneficiaries: ['Review your beneficiaries','Make sure every account goes where you intend.','earn'],
+  will:          ['Get your will in place','Put your credits toward it.','use'],
+  track:         ['Track every account in one place','Your bank, cards, loans and 401(k), on one screen.',''],
+  taxes:         ['Tax prep','Coming soon. We’ll let you know when it’s live.','soon'],
+  checkup:       ['Do your Financial Checkup','A short walk through your insurance, beneficiaries and accounts. We’ll spot what you’re missing.','earn'],
+};
+const TOPICS = [
+  {id:'auto', ic:'🚗', name:'My car insurance', sub:'Renewal coming up, or just paying too much', q:'When does it renew?',
+    opts:[['Within 3 months',['autoQuote']],['Later this year',['autoQuote']],['Not sure',['autoQuote']]]},
+  {id:'home', ic:'🏠', name:'Buying or owning a home', sub:'Down payment, mortgage, home insurance', q:'Where are you?',
+    opts:[['Buying in the next year',['downPayment','homeownersQ','mortgage']],['Buying someday',['downPayment','track']],['I own a home',['homeReview','rateCheck']]]},
+  {id:'family', ic:'👶', name:'A family change', sub:'Getting married, a new baby', q:'What’s changing?',
+    opts:[['Getting married',['beneficiaries','lifeQuote','will']],['New baby',['lifeQuote','will','beneficiaries']],['Something else',['beneficiaries','advisorPlan']]]},
+  {id:'retire', ic:'🌅', name:'Retirement', sub:'Am I on track?', q:'Are you saving for it now?',
+    opts:[['Yes',['retirePlan','beneficiaries']],['Not yet',['retirePlan','track']]]},
+  {id:'debt', ic:'💳', name:'Paying down debt', sub:'Cards, loans, car payment', q:'What’s the biggest one?',
+    opts:[['Credit cards',['payoffPlan','track']],['Student loans',['payoffPlan','track']],['Car loan',['payoffPlan','autoQuote']]]},
+  {id:'estate', ic:'📜', name:'Getting a will in place', sub:'Or updating an old one', q:'Do you have one today?',
+    opts:[['No',['will','beneficiaries']],['Yes, but it’s old',['will','beneficiaries']]]},
+  {id:'taxes', ic:'🧾', name:'Filing taxes', sub:'Tax prep, refunds', q:null, opts:[['',['taxes']]]},
+  {id:'unsure', ic:'🧭', name:'Not sure. Show me what I’m missing.', sub:'We’ll walk you through it', q:null, opts:[['',['checkup']]]},
+];
+const T = Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+let picked = [], answers = {}, step = 'decide', bi = 0, years = 25, withAdv = false, renewed = false;
+// Same assumptions as the dashboard's renderCreditProjection(): 25 welcome credits,
+// 100 credits/yr from decisions, credits grow 8%/yr; advisor relationship adds
+// 1% x 37.5% x 25% of AUM per year on a $250K default growing 7%/yr. Hypothetical.
+function creditValue(y, adv){ let t=25; for(let i=1;i<=y;i++){ t = t*1.08 + 100 + (adv ? 250000*Math.pow(1.07,i)*0.01*0.375*0.25 : 0); } return Math.round(t); }
+
+function tag(k){ return k==='earn'?'<span class="tag earn">Earns credits</span>':k==='use'?'<span class="tag use">Use credits</span>':k==='soon'?'<span class="tag soon">Coming soon</span>':''; }
+
+function renderMap(){
+  const stages = [['welcome','Welcome'],['what','What is AssetAlign?'],['confirm','Confirm details'],['decide','1 Decide',1],['earn','2 Earn',1],['grow','3 Grow',1],['pick','What’s on your plate?',1],['branch','One question per pick',1],['plan','Your decision plan',1],['advisor','Your advisor ($0)'],['neighbor','Meet your neighbor'],['done','Questions → match → dashboard']];
+  const cur = step==='branch'?'branch':step;
+  document.getElementById('spine').innerHTML = stages.map(([k,n,isNew])=>'<span class="'+(k===cur?'on ':'')+(isNew?'new':'')+'">'+n+'</span>').join('<i>›</i>');
+  document.getElementById('branches').innerHTML = TOPICS.map(t=>{
+    const on = picked.includes(t.id);
+    const paths = t.opts.map(([lab,keys],i)=>'<div class="path'+(on && answers[t.id]===i?' on':'')+'">'+(lab?'<b>'+lab+'</b>':'')+'<ul>'+keys.map(k=>'<li>'+D[k][0]+tag(D[k][2])+'</li>').join('')+'</ul></div>').join('');
+    return '<div class="branch'+(on?' picked':'')+'"><div class="branch-h"><span>'+t.ic+'</span>'+t.name+'</div>'+(t.q?'<div class="branch-q">Asks: “'+t.q+'”</div>':'<div class="branch-q">No question, goes straight to the plan</div>')+'<div class="paths">'+paths+'</div></div>';
+  }).join('');
+}
+
+function planKeys(){
+  const out = [];
+  picked.forEach(id=>{ const t=T[id]; const i = t.q ? (answers[id] ?? 0) : 0; t.opts[i][1].forEach(k=>{ if(!out.includes(k)) out.push(k); }); });
+  // advisor plan shows up once, first, whichever variant came in first
+  const adv = out.filter(k=>['advisorPlan','downPayment','payoffPlan','retirePlan'].includes(k));
+  const rest = out.filter(k=>!adv.includes(k));
+  return [...adv.slice(0,1), ...rest];
+}
+
+function render(){
+  const c = document.getElementById('card');
+  const branchTopics = picked.filter(id=>T[id].q);
+  const dots = n=>'<div class="dots">'+[1,2,3].map(i=>'<span class="'+(i<=n?'on':'')+'"></span>').join('')+'</div>';
+  if(step==='decide'){
+    c.innerHTML = '<div class="nav"><button>← Back</button><span>How it works</span></div>'+dots(1)+
+      '<div class="stepbadge">Step 1 · Decide</div><div class="h">Make the decisions you already make, here.</div>'+
+      '<div class="p">Try one. Say your car insurance renews next month.</div>'+
+      '<div class="renewal"><div class="big">🚗</div><div><div style="font-size:13px;font-weight:600;">Car insurance renewal</div><div style="font-size:12px;color:#777;">Due next month</div></div></div>'+
+      '<button class="choice" onclick="go(\'earn\')"><b>Requote it on AssetAlign</b><span>Compare quotes in about 3 minutes. Switch only if it’s better.</span></button>'+
+      '<button class="choice" onclick="renewed=true;render()" style="opacity:.75"><b>Just renew it</b><span>What most people do every year.</span></button>'+
+      (renewed?'<div class="tally" style="margin-top:12px;">That’s what most people do, and it earns nothing. Same decision, same few minutes: requote it here and it pays you back.</div>':'');
+  } else if(step==='earn'){
+    c.innerHTML = '<div class="nav"><button onclick="go(\'decide\')">← Back</button><span>How it works</span></div>'+dots(2)+
+      '<div class="stepbadge">Step 2 · Earn</div><div class="h">That decision just earned you Align Credits.</div>'+
+      '<div class="burst"><div class="plus">+10</div><div class="bal">Your balance: <b>35</b> Align Credits</div></div>'+
+      '<div class="p" style="margin-bottom:4px;">Whether you switch or not. You earn for making the decision, and you keep earning on the ones that come next:</div>'+
+      '<div class="earnlist"><span>Insurance requotes</span><span>Beneficiary reviews</span><span>Your plan with an advisor</span><span>Your yearly Financial Checkup</span></div>'+
+      '<button class="btn" onclick="go(\'grow\')">Next →</button>';
+  } else if(step==='grow'){
+    const v = creditValue(years, withAdv);
+    c.innerHTML = '<div class="nav"><button onclick="go(\'earn\')">← Back</button><span>How it works</span></div>'+dots(3)+
+      '<div class="stepbadge">Step 3 · Grow</div><div class="h">Your credits are invested, so they grow.</div>'+
+      '<div class="p" style="margin-bottom:8px;">Unlike points that sit there, your credits keep working. Spend them on insurance, tax prep or estate documents, or let them build.</div>'+
+      '<div class="growbox"><div class="lbl" id="gLbl">If you earn 100 credits a year, in '+years+' year'+(years>1?'s':'')+'</div><div class="val" id="gVal">$'+v.toLocaleString()+'</div><canvas id="growChart" width="380" height="90"></canvas></div>'+
+      '<input type="range" min="1" max="25" value="'+years+'" oninput="years=+this.value;updateGrow()">'+
+      '<label class="toggle"><input type="checkbox" '+(withAdv?'checked':'')+' onchange="withAdv=this.checked;render()"> Include working with your advisor</label>'+
+      '<div class="fine">Hypothetical illustration. Assumes 25 welcome credits, 100 credits earned a year, credits growing 8% a year; the advisor option adds credits on a $250,000 managed account growing 7% a year. Actual results will vary.</div>'+
+      '<button class="btn" onclick="go(\'pick\')">Now, what’s on your plate? →</button>';
+    drawGrow();
+  } else if(step==='pick'){
+    c.innerHTML = '<div class="nav"><button onclick="go(\'grow\')">← Back</button><span>Section 1 — Setup</span></div>'+
+      '<div class="eyebrow">This year</div><div class="h">What’s on your plate?</div>'+
+      '<div class="p">Pick everything that applies. We’ll turn it into your decision plan, and you’ll earn Align Credits as you go.</div>'+
+      '<div class="chips">'+TOPICS.map(t=>'<button class="chip'+(picked.includes(t.id)?' sel':'')+'" onclick="toggle(\''+t.id+'\')"><span class="ic">'+t.ic+'</span><span>'+t.name+'<small>'+t.sub+'</small></span><span class="ck">✓</span></button>').join('')+'</div>'+
+      '<button class="btn" '+(picked.length?'':'disabled')+' onclick="next()">Next →</button>';
+  } else if(step==='branch'){
+    const t = T[branchTopics[bi]];
+    c.innerHTML = '<div class="nav"><button onclick="back()">← Back</button><span>'+(bi+1)+' of '+branchTopics.length+'</span></div>'+
+      '<div class="prog">'+branchTopics.map((_,i)=>'<div class="'+(i<=bi?'on':'')+'"></div>').join('')+'</div>'+
+      '<div class="eyebrow">'+t.ic+' '+t.name+'</div><div class="h">'+t.q+'</div><div class="p">One tap. It tells us which decisions matter for you.</div>'+
+      '<div class="chips">'+t.opts.map(([lab],i)=>'<button class="chip'+(answers[t.id]===i?' sel':'')+'" onclick="answer(\''+t.id+'\','+i+')"><span>'+lab+'</span><span class="ck">✓</span></button>').join('')+'</div>';
+  } else if(step==='plan'){
+    const keys = planKeys(); const earns = keys.filter(k=>D[k][2]==='earn').length;
+    c.innerHTML = '<div class="nav"><button onclick="back()">← Back</button><span>Section 1 — Setup</span></div>'+
+      '<div class="eyebrow">Your decision plan</div><div class="h">Here’s what to tackle, in order.</div>'+
+      '<div class="p">Built from what you told us. Change it anytime on your dashboard.</div>'+
+      keys.map((k,i)=>'<div class="row"><div class="num">'+(i+1)+'</div><div><div class="t">'+D[k][0]+'</div><div class="d">'+D[k][1]+'</div></div>'+tag(D[k][2])+'</div>').join('')+
+      '<div class="tally"><b>'+earns+' of '+keys.length+'</b> earn Align Credits. Your credits are invested and grow over time.</div>'+
+      '<button class="btn" onclick="go(\'advisor\')">Next →</button>';
+  } else if(step==='advisor'){
+    c.innerHTML = '<div class="nav"><button onclick="go(\'plan\')">← Back</button><span>Section 1 — Setup</span></div>'+
+      '<div class="covered"><div class="eyebrow">Included with AssetAlign</div><div class="h">Your own financial advisor.</div>'+
+      '<div style="font-size:13px;color:#444;">A plan from a vetted advisor normally costs <span class="strike">$2,500 – $3,500</span>.</div>'+
+      '<div style="font-size:30px;font-weight:700;color:#27500a;margin-top:8px;">$0</div>'+
+      '<div style="display:inline-block;background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;">Made available through Acme Corporation</div></div>'+
+      '<div class="p" style="margin-top:12px;">Your advisor ties every decision on your plan together, so nothing works against anything else.</div>'+
+      '<button class="btn" onclick="go(\'done\')">Next →</button>';
+  } else {
+    c.innerHTML = '<div class="eyebrow">End of mockup</div><div class="h">From here, the current flow picks up.</div>'+
+      '<div class="p">Meet your neighbor → Section 1 complete → quick questions → advisor match → dashboard. The dashboard opens with this person’s decision plan instead of a single goal card.</div>'+
+      '<button class="btn" onclick="reset()">Start over and try other picks</button>';
+  }
+  renderMap();
+}
+function updateGrow(){ document.getElementById('gLbl').textContent='If you earn 100 credits a year, in '+years+' year'+(years>1?'s':''); document.getElementById('gVal').textContent='$'+creditValue(years,withAdv).toLocaleString(); drawGrow(); }
+function drawGrow(){
+  const cv=document.getElementById('growChart'); if(!cv) return; const x=cv.getContext('2d'); const W=cv.width,H=cv.height;
+  const pts=[]; for(let i=0;i<=25;i++) pts.push(creditValue(i,withAdv)); const max=creditValue(25,withAdv);
+  x.clearRect(0,0,W,H); x.strokeStyle='rgba(248,245,239,.15)'; x.beginPath(); x.moveTo(0,H-1); x.lineTo(W,H-1); x.stroke();
+  x.fillStyle='rgba(245,166,35,.18)'; x.strokeStyle='#F5A623'; x.lineWidth=2.5; x.beginPath();
+  pts.slice(0,years+1).forEach((v,i)=>{ const px=i/25*W, py=H-4-(v/max)*(H-10); i?x.lineTo(px,py):x.moveTo(px,py); }); x.stroke();
+  const lx=years/25*W, ly=H-4-(pts[years]/max)*(H-10); x.fillStyle='#F5A623'; x.beginPath(); x.arc(lx,ly,4,0,7); x.fill();
+}
+function toggle(id){ const i=picked.indexOf(id); if(i>=0) picked.splice(i,1); else picked.push(id); render(); }
+function next(){ const b=picked.filter(id=>T[id].q); bi=0; step = b.length ? 'branch' : 'plan'; render(); }
+function answer(id,i){ answers[id]=i; render(); const b=picked.filter(x=>T[x].q); setTimeout(()=>{ if(bi<b.length-1){ bi++; } else { step='plan'; } render(); },220); }
+function back(){ const b=picked.filter(id=>T[id].q); if(step==='plan'){ if(b.length){ step='branch'; bi=b.length-1; } else step='pick'; } else if(step==='branch'){ if(bi>0) bi--; else step='pick'; } render(); }
+function go(s){ step=s; render(); }
+function reset(){ picked=[]; answers={}; step='decide'; bi=0; render(); }
+render();
+</script>
+</body>
+</html>
