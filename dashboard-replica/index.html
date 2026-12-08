@@ -2229,7 +2229,7 @@
             <div class="goal-step-label-item" id="goalLabel4">Grow</div>
           </div>
           <div class="goal-track-callout" id="goalTrackCallout" onclick="document.getElementById('nudgeTodo').scrollIntoView({behavior:'smooth', block:'center'})">
-            <b>Make your first decision →</b> <span id="goalNextStep">It's right below, and it earns Align Credits.</span>
+            <b>Make your first decision →</b> <span id="goalNextStep">It's just ahead, and it earns Align Credits.</span>
           </div>
 
 
@@ -3316,10 +3316,10 @@
     const calloutLabel = callout.querySelector('b');
     if (engaged) {
       if (calloutLabel) calloutLabel.textContent = 'Your credits are growing →';
-      nextStep.textContent = "Every decision you make adds to them. See what's next below.";
+      nextStep.textContent = "Every decision you make adds to them. There's more just ahead.";
     } else {
       if (calloutLabel) calloutLabel.textContent = 'Make your first decision →';
-      nextStep.textContent = "It's right below, and it earns Align Credits.";
+      nextStep.textContent = "It's just ahead, and it earns Align Credits.";
     }
     callout.onclick = function () {
       const el = document.getElementById('nudgeTodo');
