@@ -2736,8 +2736,8 @@
     return Object.assign({ apikey: NUDGE_SUPABASE_KEY, Authorization: 'Bearer ' + NUDGE_SUPABASE_KEY, 'Content-Type': 'application/json' }, extra || {});
   }
   let sbCurrentPicks = [];
-  const DEPT_GOAL_PRIMARY = { home: 'mortgage', debt: 'debt', protect: 'life', retire: 'advisor', invest: 'advisor' };
-  const DEPT_GOAL_SECONDARY = { home: 'debt', protect: 'estate', retire: 'life', invest: 'estate' };
+  const DEPT_GOAL_PRIMARY = { own: 'insurance', home: 'mortgage', debt: 'debt', protect: 'life', retire: 'advisor', invest: 'advisor' };
+  const DEPT_GOAL_SECONDARY = { own: 'mortgage', home: 'debt', protect: 'estate', retire: 'life', invest: 'estate' };
   const DEPT_BASE_ORDER = { insurance: 1, life: 2, estate: 3, tax: 4, mortgage: 5, debt: 6, advisor: 7 };
   // 2026-09-07, per Alex: "make assumptions on age and what not." Real age
   // (not a guess) already flows in via onboarding's computeAge() -> ?age=
@@ -2752,11 +2752,11 @@
   // outrank an inferred one.
   function ageDeptBoosts(age) {
     const n = (age === undefined || age === null || age === '' || isNaN(age)) ? null : Number(age);
-    const goalOrder = n === null ? ['home', 'debt', 'invest', 'protect', 'retire']
-      : n < 30 ? ['debt', 'home', 'invest', 'protect', 'retire']
-      : n < 45 ? ['home', 'debt', 'invest', 'protect', 'retire']
-      : n < 60 ? ['invest', 'retire', 'protect', 'home', 'debt']
-      : ['retire', 'protect', 'invest', 'home', 'debt'];
+    const goalOrder = n === null ? ['home', 'debt', 'own', 'invest', 'protect', 'retire']
+      : n < 30 ? ['debt', 'home', 'invest', 'protect', 'retire', 'own']
+      : n < 45 ? ['home', 'debt', 'own', 'invest', 'protect', 'retire']
+      : n < 60 ? ['invest', 'retire', 'own', 'protect', 'home', 'debt']
+      : ['retire', 'protect', 'own', 'invest', 'home', 'debt'];
     const boosts = {};
     goalOrder.forEach(function (goal, i) {
       const weight = (goalOrder.length - i) * 3; // 15, 12, 9, 6, 3
@@ -2865,7 +2865,7 @@
     { dept: 'debt', isReal: false, icon: '💳', title: 'Debt Paydown Boost', sub: 'Debt · AssetAlign', action: function () { aaShowDemoStop('in the real product, this connects to a live debt-payoff tool that applies your Align Credits directly.'); } },
     { dept: 'advisor', isReal: false, icon: '🤝', title: 'Bonus 1:1 Advisor Session', sub: 'Advisor · AssetAlign', action: function () { aaShowDemoStop("in the real product, this books an extra session directly on your matched advisor's real calendar."); } },
   ];
-  const GOAL_PHRASE = { home: 'buying a home', debt: 'paying down debt', invest: 'growing your investments', protect: 'protecting your family', retire: 'retirement' };
+  const GOAL_PHRASE = { own: 'making the most of your home', home: 'buying a home', debt: 'paying down debt', invest: 'growing your investments', protect: 'protecting your family', retire: 'retirement' };
 
   // 2026-09-04, per Alex: "the thing that amazon does and says.. overall
   // pick? ... show the reason, and maybe we have the reason, Kevin has
