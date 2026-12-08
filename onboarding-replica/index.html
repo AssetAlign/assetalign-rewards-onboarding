@@ -1020,8 +1020,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
              4's own subtitle still says so), it's just no longer the
              headline this early. -->
         <div class="next-step-row" style="border:2px solid #c8a84b;"><div class="nsa">3</div><div><div style="font-size:13px;font-weight:500;color:#1a3a5c;">A few quick questions</div><div style="font-size:11px;color:#666;margin-top:1px;">Skip any you want</div></div></div>
-        <div class="next-step-row"><div class="nsu">4</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Get your plan</div><div style="font-size:11px;color:#666;margin-top:1px;">Matched with a vetted advisor</div></div></div>
-        <div class="next-step-row"><div class="nsu">5</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Your dashboard</div><div style="font-size:11px;color:#666;margin-top:1px;">Where every decision earns credits</div></div></div>
+        <div class="next-step-row"><div class="nsu">4</div><div><div style="font-size:13px;font-weight:500;color:#1a1a1a;">Your dashboard</div><div style="font-size:11px;color:#666;margin-top:1px;">Where every decision earns credits</div></div></div>
       </div>
       <!-- SKUNKWORKS V3 -- 2026-09-29, per Alex: "do we need to have
            something explain Align Credits and what they can be used for"
@@ -1046,7 +1045,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
         </div>
       </div>
       <button class="btn-p" onclick="buildAndGoQuestions()">Answer a few quick questions →</button>
-      <button class="btn-ghost" onclick="showPoints()">Skip ahead to my plan</button>
+      <button class="btn-ghost" onclick="skipAdvisorForNow()">Skip to my dashboard</button>
     </div>
   </div>
 
@@ -1080,7 +1079,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            the advisor part yet." Location preference and the schedule /
            dashboard-first pair removed; one Continue button. Location
            preference defaults to "no preference" (inPersonPreferred=false). -->
-      <button class="btn-p" onclick="showPoints()">Continue →</button>
+      <button class="btn-p" onclick="skipAdvisorForNow()">Continue →</button>
     </div>
   </div>
 
