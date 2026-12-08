@@ -202,7 +202,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
 .pri-icon.home{background:#e6f1fb;} .pri-icon.retire{background:#eaf3de;} .pri-icon.debt{background:#faeeda;} .pri-icon.invest{background:#eeedfe;} .pri-icon.protect{background:#faece7;}
 .pri-body { flex: 1; min-width: 0; }
 .pri-title { font-size: 14px; font-weight: 500; color: #1a1a1a; margin-bottom: 2px; }
-.pri-sub { font-size: 12px; color: #666; }
+.pri-sub { font-size: 12px; color: #666; font-style: italic; line-height: 1.45; margin-top: 2px; }
 .pri-rank { width: 24px; height: 24px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 /* 2026-09-08, per Alex: multiple testers didn't realize the priority list
    was drag-to-reorder — the only cue was a `cursor:grab` (invisible until
@@ -1862,11 +1862,11 @@ let bookedMeetingTimeLabel = null;
 const priorityLabels = {debt:'Pay down debt',home:'Buy a home',invest:'Build wealth',retire:'Retire comfortably',protect:'Protect my family'};
 const goalMatchLabels = {home:'home buying',debt:'debt elimination',invest:'wealth building',retire:'retirement planning',protect:'family protection'};
 const allPriorities = [
-  {id:'debt',icon:'💳',cls:'debt',title:'Pay down debt',sub:'Student loans, credit cards, car loans'},
-  {id:'home',icon:'🏠',cls:'home',title:'Buy a home',sub:'Save for a down payment, get mortgage-ready'},
-  {id:'invest',icon:'📈',cls:'invest',title:'Build wealth',sub:'Invest, grow savings, diversify'},
-  {id:'retire',icon:'🌅',cls:'retire',title:'Retire comfortably',sub:'Max contributions, plan your timeline'},
-  {id:'protect',icon:'🛡️',cls:'protect',title:'Protect my family',sub:'Insurance, estate planning, peace of mind'},
+  {id:'debt',icon:'💳',cls:'debt',title:'Pay down debt',sub:'“I’ve got balances I want gone, and I’m not sure which to tackle first.”'},
+  {id:'home',icon:'🏠',cls:'home',title:'Buy a home',sub:'“We’re renting now and want a place of our own in the next few years.”'},
+  {id:'invest',icon:'📈',cls:'invest',title:'Build wealth',sub:'“I’m doing okay. I just want my money working harder than it is.”'},
+  {id:'retire',icon:'🌅',cls:'retire',title:'Retire comfortably',sub:'“I want to know I’ll actually have enough, and when I can stop.”'},
+  {id:'protect',icon:'🛡️',cls:'protect',title:'Protect my family',sub:'“People count on me. I want to know they’d be okay.”'},
 ];
 
 // 2026-09-05, per Alex: "someone 55 might have something different from
