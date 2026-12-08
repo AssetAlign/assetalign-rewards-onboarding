@@ -69,7 +69,7 @@
 <script>
 const SCREENS = [
   [1,'Welcome'],['1b','What is AssetAlign?',true],[2,'Confirm details'],[3,'Your goals'],[4,'Your situation'],
-  [6,'Meet your neighbor'],[7,'What a plan does'],[8,'Your options'],[9,'Match setup'],[10,'Your match'],
+  [6,'Your first decisions'],[7,'Your advisor'],['7b','Meet your neighbor'],[8,'Section 1 complete'],[9,'Match setup'],[10,'Your match'],
   [11,'Choose advisor'],[12,'Schedule'],[13,'All advisors'],[14,'All set'],['dash','Dashboard']
 ];
 const fB = document.getElementById('fBefore'), fA = document.getElementById('fAfter');
@@ -94,6 +94,7 @@ function show(f, id){
   const w = win(f); if(!w) return;
   if(f === fB) ov.classList.toggle('show', id === '1b');
   if(f === fB && id === '1b') return;        // no such screen in the dev build
+  if(f === fB && id === '7b') id = 6;         // neighbor chart is S6 in the dev build
   busy = true;
   try { w.go(id); } catch(e){}
   busy = false;
