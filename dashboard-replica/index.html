@@ -2350,10 +2350,6 @@
              not two different UI systems. -->
         <div class="nudge-mini-checklist">
           <div class="checklist-row">
-            <div class="checklist-check done">✓</div>
-            <div><div class="checklist-label">Financial advice</div><div class="checklist-sub">Advisor matched</div></div>
-          </div>
-          <div class="checklist-row">
             <div class="checklist-check active">→</div>
             <div><div class="checklist-label">Car insurance</div><div class="checklist-sub">Your next step</div></div>
           </div>
@@ -3239,7 +3235,7 @@
       // SKUNKWORKS V2 -- 2026-09-15: added ?rematch=1, same as
       // advisorCardBody's button above -- drops straight into matching
       // instead of restarting onboarding from S1.
-      { label: 'Schedule with advisor', pts: '+25', done: !!session.meeting_date, dest: session.advisor_skipped ? "window.location.href=aaExternalHref('../onboarding-replica/?rematch=1')" : undefined },
+      // REWARDS MESSAGING 2026-12-08, per Alex: "Schedule with advisor +25" row taken out.
       // SKUNKWORKS V3 -- 2026-09-17: added `key` to the 3 other real,
       // genuinely-completable rows (Review quotes/Complete plan review
       // excluded -- see prepareForMeeting()'s own dev note on why) so
@@ -3410,7 +3406,7 @@
     // hardcoded done — honest before the off-ramp existed, since
     // advisor-matching was mandatory. Now reflects session.advisor_skipped.
     const items = [
-      { label: 'Financial advice', done: !session.advisor_skipped, doneSub: 'Advisor matched', pendingSub: 'Not matched yet', key: 'advice' },
+      // REWARDS MESSAGING 2026-12-08, per Alex: "Financial advice" item taken out of the strip.
       { label: 'Car insurance', done: dashboardProgress.autoInsuranceDone, doneSub: 'Details submitted', pendingSub: 'Your next step', key: 'insurance' },
       { label: 'Life insurance', done: false, doneSub: '', pendingSub: 'Not started', key: 'life',
         tooltip: "Now's a good time — the younger and healthier you are, the cheaper it locks in. Most people underestimate the real cost by 7–12x. Nearly 100 million Americans have little or no coverage. Get a real quote from our partners, 100% online, in minutes." },
@@ -3473,7 +3469,8 @@
     // SKUNKWORKS — real off-ramp, 2026-09-11: only ever shown when the
     // real session flag is set — see the card's own dev note above for why.
     const exploreCard = document.getElementById('exploreOnYourOwnCard');
-    if (exploreCard) exploreCard.style.display = session.advisor_skipped ? 'block' : 'none';
+    // REWARDS MESSAGING 2026-12-08, per Alex: "No advisor yet?" card taken out, always hidden.
+    if (exploreCard) exploreCard.style.display = 'none';
 
     aaPaintNav(session);
     document.getElementById('dashWelcomeName').textContent = session.name + '.';
@@ -5206,7 +5203,6 @@
     card.innerHTML = `
       <div class="nudge-eyebrow">✓ Your Progress</div>
       <div class="nudge-title" style="margin-bottom:14px;">Nice work.</div>
-      ${checklistRowHtml('Financial advice', true, 'Advisor matched', '', 'advice')}
       ${checklistRowHtml('Car insurance', dashboardProgress.autoInsuranceDone, 'Details submitted', 'Not started', 'insurance')}
       ${checklistRowHtml('Life insurance', false, '', 'Not started', 'life')}
       ${checklistRowHtml('Estate planning', dashboardProgress.estatePlanningDone, 'Documents started', 'Not started', 'estate')}
