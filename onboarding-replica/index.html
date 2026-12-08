@@ -1076,38 +1076,11 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            and into the questions section — it's an input that shapes the
            match, so it belongs with the other matching questions, not
            tucked into the result screen. -->
-      <div style="background:#f5f5f3;border-radius:10px;padding:12px 14px;margin:0 0 1.25rem;">
-        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">Do you have a location preference?</div>
-        <div style="font-size:11px;color:#666;margin-bottom:10px;">Your first session is virtual either way. This is just if you’d like someone local too.</div>
-        <div class="filter-bar" style="margin-bottom:0;">
-          <button class="filter-btn active" id="fmtVirtualBtn" onclick="selectMeetingFormat(false)">No preference</button>
-          <button class="filter-btn" id="fmtInPersonBtn" onclick="selectMeetingFormat(true)">📍 Someone local</button>
-        </div>
-      </div>
-
-      <!-- SKUNKWORKS V3 -- 2026-09-17, per Alex: "we need the off ramp
-           before we show them the introduction.. because people see the
-           picture and then they think oh shoot im locked into this
-           thing." Real gap: "Skip all" used to call showPoints() too --
-           the exact same destination as the primary button, just
-           skipping the questions, not skipping matching at all. Someone
-           who wanted out before ever seeing a real advisor's photo (S11)
-           had no way to do that from here -- the only real off-ramp
-           lived a screen later, after the picture (S11's two-path
-           choice) or later still (S12). This is now a genuine, honest
-           choice at the actual point of no return, before any of the
-           FOMO modal/testimonial/matching-animation cascade even starts. -->
-      <button class="btn-p" onclick="showPoints()">Schedule my planning session →</button>
-      <!-- SKUNKWORKS V3 -- 2026-09-17, per Alex: "remember the off ramp
-           button should be not just white." .btn-ghost renders as
-           transparent/#999 text -- effectively invisible against this
-           card, which undercuts the whole point of this being a genuine,
-           equally-legitimate choice (see the dev note above: "a real,
-           honest choice at the actual point of no return"). Switched to
-           .btn-o, the same bordered secondary-button treatment S12's own
-           off-ramp already uses ("Save my plan for later ->" below) --
-           real visual weight, not a de-emphasized dismiss link. -->
-      <button class="btn-o" onclick="skipAdvisorForNow()">Fill out my dashboard first →</button>
+      <!-- 2026-12-08, per Alex: "after these are set, we aren't pushing them towards
+           the advisor part yet." Location preference and the schedule /
+           dashboard-first pair removed; one Continue button. Location
+           preference defaults to "no preference" (inPersonPreferred=false). -->
+      <button class="btn-p" onclick="showPoints()">Continue →</button>
     </div>
   </div>
 
