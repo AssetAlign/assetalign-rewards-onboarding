@@ -1999,7 +1999,9 @@ function go(n, fromPopState){
     else if(i===pn-1) p.classList.add('active');
   });
   document.getElementById('plabel').textContent = sectionMap[n]||'';
-  if(n===3) buildGrid();
+  // 12/8: keep the member's own drag order when they come back to S3, instead of rebuilding to the age default.
+  if(n===3 && !priUserOrdered) buildGrid();
+  if(n===4) paintFocus();
   if(n===6){
     setTimeout(buildChart,300);
     // SKUNKWORKS, 2026-09-12 — real personalization for the new "now that
@@ -2695,7 +2697,8 @@ function buildGrid(){
     grid.appendChild(el);
   });
 }
-function updateRanks(){ document.querySelectorAll('#priGrid .pri-rank').forEach((r,i)=>r.textContent=i+1); }
+let priUserOrdered = false;
+function updateRanks(){ priUserOrdered = true; document.querySelectorAll('#priGrid .pri-rank').forEach((r,i)=>r.textContent=i+1); }
 // 2026-09-08, per Alex, real iPhone testing: "it doesn't let me grab and
 // drag when picking what's important to me" — native HTML5 drag-and-drop
 // (draggable=true / dragstart / drop, used above for desktop mouse users)
@@ -2715,12 +2718,21 @@ function movePriCard(btn, dir){
   else grid.insertBefore(sibling, card);
   updateRanks();
 }
-function selectPriority(){
-  selectedPriority = document.querySelector('#priGrid .pri-card').dataset.id;
+// 2026-12-08, per Alex ("i just changed the order but the message after didn't change"):
+// the focus screen only refreshed when "This looks right" was clicked, so reaching S4 via
+// the browser's Back/Forward (or a trackpad swipe) showed the previous goal's message.
+// paintFocus() now also runs from go(4), so it always reflects the current #1 card.
+function paintFocus(){
+  const top = document.querySelector('#priGrid .pri-card');
+  if(top) selectedPriority = top.dataset.id;
   const f = focusContent[selectedPriority];
+  if(!f) return;
   document.getElementById('focusIcon').textContent = f.icon;
   document.getElementById('focusTitle').textContent = f.title;
   document.getElementById('focusBody').textContent = f.body;
+}
+function selectPriority(){
+  paintFocus();
   go(4);
 }
 
