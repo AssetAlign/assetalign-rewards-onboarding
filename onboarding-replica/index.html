@@ -733,12 +733,60 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
       <div style="font-size:30px;font-weight:700;color:#1a3a5c;line-height:1.1;margin-bottom:8px;">You.</div>
       <div style="font-size:13px;color:#444;line-height:1.6;margin-bottom:8px;">You make decisions with every one of them, year after year. Different providers, different companies, all competing for your business. Spread out like this, each decision is just a cost.</div>
       <div style="font-size:13px;color:#1a3a5c;font-weight:500;line-height:1.6;margin-bottom:14px;"><b>AssetAlign brings them together in one place.</b> The same decisions now earn Align Credits, invested for you, so what used to be just a cost can start working for you.</div>
-      <button class="btn-p" onclick="go(2)">Verify My Info &amp; Get Started →</button>
+      <button class="btn-p" onclick="go('4b')">Next →</button>
+    </div>
+  </div>
+
+  <!-- REWARDS MESSAGING 2026-12-08, per Alex: "we really need to introduce the
+       platform better before we jump into [the neighbor chart]... paint the
+       picture how we work, how we reinvest our revenue into your account that
+       grows." New screen s4b (like s1b). 12/8: moved to right after s1b so the platform story is told in one stretch before Confirm details.
+       COMPLIANCE: copy deliberately says partners pay AssetAlign and AssetAlign
+       rewards the DECISION. It does not say members get a share of an insurance
+       commission or mortgage fee (state anti-rebating laws, RESPA). -->
+  <div class="screen" id="s4b">
+    <div class="nav-row"><button class="back" onclick="go('1b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px;">How AssetAlign works</div>
+      <div style="font-size:18px;font-weight:500;color:#1a1a1a;margin-bottom:6px;line-height:1.3;">Our mission: accelerate your financial growth.</div>
+      <div style="font-size:13px;color:#666;line-height:1.6;margin-bottom:16px;">We do it by rewarding the decisions you already make. Here's how.</div>
+        <div style="display:flex;gap:12px;align-items:stretch;">
+          <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:40px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:#1a3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">✓</div>
+            <div style="flex:1;width:2px;background:#e4e2dc;min-height:14px;margin:4px 0;"></div>
+          </div>
+          <div style="padding:4px 0 14px;">
+            <div style="font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px;">You make a decision</div>
+            <div style="font-size:12.5px;color:#666;line-height:1.5;">Requote your insurance, review your beneficiaries, build your plan. You earn for taking the action, whether or not you buy anything.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:stretch;">
+          <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:40px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:#1a3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">↻</div>
+            <div style="flex:1;width:2px;background:#e4e2dc;min-height:14px;margin:4px 0;"></div>
+          </div>
+          <div style="padding:4px 0 14px;">
+            <div style="font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px;">We reinvest it in you</div>
+            <div style="font-size:12.5px;color:#666;line-height:1.5;">Our vetted partners find the right people more efficiently through AssetAlign. That lets us put a share of what we earn back into your account as Align Credits, invested for you.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:stretch;">
+          <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:40px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:#c8a84b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">📈</div>
+            
+          </div>
+          <div style="padding:4px 0 0;">
+            <div style="font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px;">Your credits can grow</div>
+            <div style="font-size:12.5px;color:#666;line-height:1.5;">Use them when you need them, or give them a chance to grow.</div>
+          </div>
+        </div>
+      <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px;margin-top:16px;font-size:12.5px;color:#1a3a5c;line-height:1.5;"><b>More money for you, from decisions you already make.</b> Same decisions, same providers. You just get something back.</div>
+      <button class="btn-p" onclick="go(2)" style="margin-top:1rem;">Verify My Info &amp; Get Started →</button>
     </div>
   </div>
 
   <div class="screen" id="s2">
-    <div class="nav-row"><button class="back" onclick="go('1b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
+    <div class="nav-row"><button class="back" onclick="go('4b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
     <div class="card">
       <div id="s2Title" style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;">Confirm your details</div>
       <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;"><span id="s2SourceName">Your employer</span> shared these details so you don't have to type them. Fix anything that's off.</div>
@@ -821,7 +869,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
       </div>
       <div style="font-size:14px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">A dollar saved is a dollar working for you.</div>
       <div style="font-size:13px;color:#666;line-height:1.6;">Small decisions matter greatly when the power of compounding is factored in. We're committed to stretching every dollar — your insurance rate, your mortgage, your monthly savings rate. Nothing slips through.</div>
-      <button class="btn-p" onclick="go('4b')" style="margin-top:1rem;">Next →</button>
+      <button class="btn-p" onclick="go(6)" style="margin-top:1rem;">Next →</button>
     </div>
   </div>
 
@@ -835,56 +883,8 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
        outright, not just made unreachable — see git history for
        that copy if it's ever wanted back.
   ───────────────────────────────────────────── -->
-  <!-- REWARDS MESSAGING 2026-12-08, per Alex: "we really need to introduce the
-       platform better before we jump into [the neighbor chart]... paint the
-       picture how we work, how we reinvest our revenue into your account that
-       grows." New screen s4b (like s1b), between the focus screen and S6.
-       COMPLIANCE: copy deliberately says partners pay AssetAlign and AssetAlign
-       rewards the DECISION. It does not say members get a share of an insurance
-       commission or mortgage fee (state anti-rebating laws, RESPA). -->
-  <div class="screen" id="s4b">
-    <div class="nav-row"><button class="back" onclick="go(4)">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
-    <div class="card">
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px;">How AssetAlign works</div>
-      <div style="font-size:18px;font-weight:500;color:#1a1a1a;margin-bottom:6px;line-height:1.3;">Our mission: accelerate your financial growth.</div>
-      <div style="font-size:13px;color:#666;line-height:1.6;margin-bottom:16px;">We do it by rewarding the decisions you already make. Here's how.</div>
-        <div style="display:flex;gap:12px;align-items:stretch;">
-          <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:40px;">
-            <div style="width:40px;height:40px;border-radius:50%;background:#1a3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">✓</div>
-            <div style="flex:1;width:2px;background:#e4e2dc;min-height:14px;margin:4px 0;"></div>
-          </div>
-          <div style="padding:4px 0 14px;">
-            <div style="font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px;">You make a decision</div>
-            <div style="font-size:12.5px;color:#666;line-height:1.5;">Requote your insurance, review your beneficiaries, build your plan. You earn for taking the action, whether or not you buy anything.</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:12px;align-items:stretch;">
-          <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:40px;">
-            <div style="width:40px;height:40px;border-radius:50%;background:#1a3a5c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">↻</div>
-            <div style="flex:1;width:2px;background:#e4e2dc;min-height:14px;margin:4px 0;"></div>
-          </div>
-          <div style="padding:4px 0 14px;">
-            <div style="font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px;">We reinvest it in you</div>
-            <div style="font-size:12.5px;color:#666;line-height:1.5;">Our vetted partners find the right people more efficiently through AssetAlign. That lets us put a share of what we earn back into your account as Align Credits, invested for you.</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:12px;align-items:stretch;">
-          <div style="display:flex;flex-direction:column;align-items:center;flex:none;width:40px;">
-            <div style="width:40px;height:40px;border-radius:50%;background:#c8a84b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">📈</div>
-            
-          </div>
-          <div style="padding:4px 0 0;">
-            <div style="font-size:13.5px;font-weight:600;color:#1a1a1a;margin-bottom:2px;">Your credits can grow</div>
-            <div style="font-size:12.5px;color:#666;line-height:1.5;">Use them when you need them, or give them a chance to grow.</div>
-          </div>
-        </div>
-      <div style="background:#f5f5f3;border-radius:8px;padding:10px 14px;margin-top:16px;font-size:12.5px;color:#1a3a5c;line-height:1.5;"><b>More money for you, from decisions you already make.</b> Same decisions, same providers. You just get something back.</div>
-      <button class="btn-p" onclick="go(6)" style="margin-top:1rem;">Next →</button>
-    </div>
-  </div>
-
   <div class="screen" id="s6">
-    <div class="nav-row"><button class="back" onclick="go('4b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
+    <div class="nav-row"><button class="back" onclick="go(4)">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
     <div class="card">
       <!-- SKUNKWORKS -- messaging test, 2026-09-13, per Alex: "i really meant
            i want the 78 [stat] off of the neighbor slide" -- removed the
@@ -1950,7 +1950,7 @@ function go(n, fromPopState){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const target = document.getElementById('s'+n);
   if(target) target.classList.add('active');
-  const pn = (n==='1b') ? 1 : (n==='4b') ? 4 : n;
+  const pn = (n==='1b' || n==='4b') ? 1 : n;
   document.querySelectorAll('.ps').forEach((p,i)=>{
     p.classList.remove('done','active');
     if(i<pn-1) p.classList.add('done');
