@@ -860,18 +860,42 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
            n===6 branch from the same selectedPriority/priorityLabels the
            rest of the file already uses (see goToTransition()) — real
            personalization, not generic copy. -->
-      <!-- REWARDS MESSAGING 2026-12-07, per Alex: the neighbor chart was built for
-           "the plan is the main thing." Now the decision engine leads, so this
-           screen turns their goal into 3 concrete decisions (rendered from
-           goalDecisions[selectedPriority] in go()'s n===6 branch). Rewards are
-           tied to the ACTION (requote, review), never to buying a product or
-           using a mortgage partner (RESPA). -->
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px;">Your first decisions</div>
-      <div style="font-size:18px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">You want to <span id="s6GoalPhrase">reach your goal</span>. It comes down to a few decisions.</div>
-      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Here's where to start. Most of them earn Align Credits.</div>
-      <div id="s6Decisions"></div>
-      <div style="font-size:13px;color:#1a3a5c;font-weight:500;line-height:1.6;margin:0.75rem 0 0;">We'll walk you through each one, step by step.</div>
-      <button class="btn-p" onclick="go(7)" style="margin-top:1rem;">Next →</button>
+      <!-- REWARDS MESSAGING 2026-12-08, per Alex: back to the 1Rivet neighbor screen
+           ("stick with the left side graphic and phrasing"), shortened, mixing
+           "having a plan matters" with "here's the difference." -->
+      <div style="font-size:14px;font-weight:500;color:#1a3a5c;text-align:center;margin-bottom:0.6rem;">Now that we know you want to <span id="s6GoalPhrase">reach your goal</span>, here's what makes the difference: a plan.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:1.1rem;line-height:1.6;">Think of it as a decision engine: the right move at every fork in the road. Most people don't have one. Not because they don't care, but because no one showed them where to start.</div>
+      <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">Meet your neighbor.</div>
+      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Same street. Same income. Same mortgage. One difference: a plan from a financial professional.</div>
+      <div class="neighbor-intro">
+        <div class="neighbor-houses">
+          <div class="house"><div style="font-size:36px;line-height:1;">🏠</div><div style="font-size:11px;font-weight:500;color:#c8a84b;margin-top:4px;">You</div><div style="font-size:10px;color:#aaa;">No plan</div></div>
+          <div style="font-size:11px;color:#aaa;padding-bottom:12px;">vs</div>
+          <div class="house"><div style="font-size:36px;line-height:1;position:relative;display:inline-block;">🏠<span style="position:absolute;bottom:-4px;right:-10px;font-size:12px;background:#fff;border-radius:50%;border:1.5px solid #c8a84b;width:20px;height:20px;display:flex;align-items:center;justify-content:center;">🧑‍💼</span></div><div style="font-size:11px;font-weight:500;color:#1a3a5c;margin-top:4px;">Your neighbor</div><div style="font-size:10px;color:#aaa;">Has a plan</div></div>
+        </div>
+        <div style="font-size:12px;color:#666;text-align:center;">Starting with the same $100,000. Fast forward 25 years.</div>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1a3a5c;"></div>Your neighbor (with a plan)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c8a84b;"></div>You (without a plan)</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="growthChart"></canvas>
+        <div class="click-popup" id="clickPopup">
+          <div class="click-popup-num">Only 7 clicks</div>
+          <div class="click-popup-label">stand between you and a plan.</div>
+          <div class="click-popup-question">What would your future self say?</div>
+          <div class="click-popup-tail"></div>
+        </div>
+      </div>
+      <div class="gap-badge">
+        <div style="font-size:13px;color:#3b6d11;font-weight:500;">That gap is <span id="diffDisplay">—</span>.</div>
+        <div style="font-size:12px;color:#3b6d11;margin-top:3px;">Closing it starts with the next 5 minutes — right here.</div>
+      </div>
+      <div style="font-size:15px;font-weight:500;color:#1a3a5c;text-align:center;margin:0.75rem 0 0.5rem;">The difference isn’t luck. It’s a plan.</div>
+      <button class="btn-p" onclick="go(7)">Get my plan →</button>
+      <div class="hypothetical">* Hypothetical illustration only. Assumes $100,000 starting balance, 7% annual return without professional guidance and 10% with. Actual results will vary.</div>
+      <div class="citation">Source: Kinniry et al., "Putting a Value on Your Value: Quantifying Vanguard Advisor's Alpha®," The Vanguard Group, updated 2024.</div>
     </div>
   </div>
 
@@ -965,56 +989,13 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
           <div style="font-size:12px;color:#666;line-height:1.5;">Vetted partners for mortgage, insurance and estate planning, all in one place.</div>
         </div>
       </div>
-      <button class="btn-p" onclick="go('7b')">Next →</button>
+      <button class="btn-p" onclick="goTransition()">Get my plan →</button>
       <div class="citation">Sources: estate and tax coordination practices per CFP Board and NAPFA member guidance.</div>
     </div>
   </div>
 
 
-  <!-- REWARDS MESSAGING 2026-12-07, per Alex ("i am assuming we want to add the
-       screen we took out somewhere"): the neighbor chart, unchanged, now comes
-       AFTER the advisor is introduced as an included perk, as the proof of why
-       it's worth using. Screen id s7b (like s1b) so nothing renumbers. -->
-  <div class="screen" id="s7b">
-    <div class="nav-row"><button class="back" onclick="go(7)">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
-    <div class="card">
-      <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px;">Why it's worth it</div>
-      <div style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:6px;">Meet your neighbor.</div>
-      <div style="font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6;">Same street. Same income. Same mortgage. One difference: a plan.</div>
-      <div class="neighbor-intro">
-        <div class="neighbor-houses">
-          <div class="house"><div style="font-size:36px;line-height:1;">🏠</div><div style="font-size:11px;font-weight:500;color:#c8a84b;margin-top:4px;">You</div><div style="font-size:10px;color:#aaa;">No plan</div></div>
-          <div style="font-size:11px;color:#aaa;padding-bottom:12px;">vs</div>
-          <div class="house"><div style="font-size:36px;line-height:1;position:relative;display:inline-block;">🏠<span style="position:absolute;bottom:-4px;right:-10px;font-size:12px;background:#fff;border-radius:50%;border:1.5px solid #c8a84b;width:20px;height:20px;display:flex;align-items:center;justify-content:center;">🧑‍💼</span></div><div style="font-size:11px;font-weight:500;color:#1a3a5c;margin-top:4px;">Your neighbor</div><div style="font-size:10px;color:#aaa;">Has a plan</div></div>
-        </div>
-        <div style="font-size:12px;color:#666;text-align:center;">Starting with the same $100,000. Fast forward 25 years.</div>
-      </div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#1a3a5c;"></div>Your neighbor (with a plan)</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#c8a84b;"></div>You (without a plan)</div>
-      </div>
-      <div class="chart-wrap">
-        <canvas id="growthChart"></canvas>
-        <div class="click-popup" id="clickPopup">
-          <div class="click-popup-num">Only 7 clicks</div>
-          <div class="click-popup-label">stand between you and a plan.</div>
-          <div class="click-popup-question">What would your future self say?</div>
-          <div class="click-popup-tail"></div>
-        </div>
-      </div>
-      <div class="gap-badge">
-        <div style="font-size:13px;color:#3b6d11;font-weight:500;">That gap is <span id="diffDisplay">—</span>.</div>
-        <div style="font-size:12px;color:#3b6d11;margin-top:3px;">Closing it starts with the next 5 minutes — right here.</div>
-      </div>
-      <div style="font-size:15px;font-weight:500;color:#1a3a5c;text-align:center;margin:0.75rem 0 0.5rem;">The difference isn’t luck. It’s a plan.</div>
-      <button class="btn-p" onclick="goTransition()">Get my plan →</button>
-      <div class="hypothetical">* Hypothetical illustration only. Assumes $100,000 starting balance, 7% annual return without professional guidance and 10% with. Actual results will vary.</div>
-      <div class="citation">Source: Kinniry et al., "Putting a Value on Your Value: Quantifying Vanguard Advisor's Alpha®," The Vanguard Group, updated 2024.</div>
-    </div>
-  </div>
-
-
-  <!-- ─────────────────────────────────────────────
+    <!-- ─────────────────────────────────────────────
        S8 — TRANSITION / SECTION 1 COMPLETE
   ───────────────────────────────────────────── -->
   <div class="screen" id="s8">
@@ -1921,7 +1902,7 @@ const allQuestions = {
   ]
 };
 const sectionMap = {
-  1:'Section 1 — Setup', '1b':'Section 1 — Setup', '7b':'Section 1 — Setup', 2:'Section 1 — Setup', 3:'Section 1 — Setup',
+  1:'Section 1 — Setup', '1b':'Section 1 — Setup', 2:'Section 1 — Setup', 3:'Section 1 — Setup',
   4:'Section 1 — Setup', 5:'Section 1 — Setup', 6:'Section 1 — Setup',
   7:'Section 1 — Setup', 8:'Section 1 complete', 9:'Section 2 — Questions',
   10:'Section 3 — Matching', 11:'Section 3 — Your Match',
@@ -1944,7 +1925,7 @@ function go(n, fromPopState){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const target = document.getElementById('s'+n);
   if(target) target.classList.add('active');
-  const pn = (n==='1b') ? 1 : (n==='7b') ? 7 : n;
+  const pn = (n==='1b') ? 1 : n;
   document.querySelectorAll('.ps').forEach((p,i)=>{
     p.classList.remove('done','active');
     if(i<pn-1) p.classList.add('done');
@@ -1952,14 +1933,13 @@ function go(n, fromPopState){
   });
   document.getElementById('plabel').textContent = sectionMap[n]||'';
   if(n===3) buildGrid();
-  if(n==='7b') setTimeout(buildChart,300);
   if(n===6){
+    setTimeout(buildChart,300);
     // SKUNKWORKS, 2026-09-12 — real personalization for the new "now that
     // we know your goal" opening line, same priorityLabels/selectedPriority
     // goToTransition() already uses. Lowercases the first letter since
     // priorityLabels are written as standalone sentence-case labels
     // ("Buy a home"), not mid-sentence phrases.
-    renderGoalDecisions();
     const goalPhraseEl = document.getElementById('s6GoalPhrase');
     if(goalPhraseEl){
       const label = priorityLabels[selectedPriority] || 'reach your goal';
@@ -1986,23 +1966,6 @@ window.addEventListener('popstate', function(e){
 // page was open before this one.
 history.replaceState({screen:1}, '', '#s1');
 
-// REWARDS MESSAGING 2026-12-07: 3 starter decisions per goal for S6.
-const goalDecisions = {
-  // Only things that exist in the product today: Zebra auto requote, home-coverage
-  // review, PolicyGenius life quote review, beneficiary audit (all earn credits),
-  // GoodTrust will (credits apply to it), advisor plan, mortgage partners.
-  // Mortgage partner gets NO credit pill: no reward for using a settlement service (RESPA).
-  home:[['Build your down payment plan with an advisor','How much, how fast, and what you can comfortably afford.','earn'],['Shop your homeowners insurance','Your lender will need it before closing. Compare quotes here.','earn'],['Meet a vetted mortgage partner','When you’re ready to see what you qualify for.','']],
-  debt:[['Build your payoff plan with an advisor','Which balance first, and how fast.','earn'],['Requote your car insurance','A lower premium means more toward your balances each month.','earn'],['Track every account in one place','Your cards, loans and bank, all on one screen.','']],
-  invest:[['Build your plan with an advisor','Where to invest next, and how much.','earn'],['Track every account in one place','Your 401(k), brokerage and bank, all on one screen.',''],['Review your beneficiaries','Make sure every account goes where you intend.','earn']],
-  retire:[['Build your retirement plan with an advisor','When you can retire, and what it takes.','earn'],['Review your beneficiaries','Make sure every account goes where you intend.','earn'],['Get your will in place','Put your credits toward it.','use']],
-  protect:[['Review your beneficiaries','Make sure every account goes where you intend.','earn'],['Check your life insurance','See what coverage costs for the people who count on you.','earn'],['Get your will in place','Put your credits toward it.','use']],
-};
-function renderGoalDecisions(){
-  const el = document.getElementById('s6Decisions'); if(!el) return;
-  const list = goalDecisions[selectedPriority] || goalDecisions.home;
-  el.innerHTML = list.map((d,i)=>'<div class="expect-row"><div class="expect-num">'+(i+1)+'</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;">'+d[0]+'</div><div style="font-size:12px;color:#666;line-height:1.5;">'+d[1]+'</div></div>'+(d[2]?'<div style="font-size:10.5px;font-weight:600;color:'+(d[2]==='earn'?'#27500a;background:#eaf3de':'#1a3a5c;background:#e8eef5')+';border-radius:99px;padding:2px 8px;white-space:nowrap;align-self:center;">'+(d[2]==='earn'?'Earns credits':'Use credits')+'</div>':'')+'</div>').join('');
-}
 function goTransition(){
   document.getElementById('prioritySubLabel').textContent = priorityLabels[selectedPriority]+' — locked in';
   go(8);
@@ -2808,7 +2771,7 @@ function fmt(v){ return v>=1000000?'$'+(v/1000000).toFixed(2)+'M':'$'+Math.round
 let clickPopupObserved = false;
 function initClickPopup(){
   if(clickPopupObserved) return;
-  const wrap = document.querySelector('#s7b .chart-wrap');
+  const wrap = document.querySelector('#s6 .chart-wrap');
   const popup = document.getElementById('clickPopup');
   if(!wrap || !popup || !('IntersectionObserver' in window)) return;
   clickPopupObserved = true;
