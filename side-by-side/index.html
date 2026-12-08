@@ -56,7 +56,7 @@
     <div class="label">Before <span class="tag">Dev team's 1Rivet build</span></div>
     <div class="frame">
       <iframe id="fBefore" title="Before: dev team's build" src="before/onboarding-replica/"></iframe>
-      <div class="overlay" id="ovNew"><div><b>New screen</b><span>This screen doesn't exist in the dev team's build. It introduces AssetAlign to someone arriving cold, before we ask them to confirm anything.</span></div></div>
+      <div class="overlay" id="ovNew"><div><b>New screen</b><span>This screen doesn't exist in the dev team's build. It's new in the rewards version.</span></div></div>
     </div>
   </div>
   <div class="pane after">
@@ -68,7 +68,7 @@
 </main>
 <script>
 const SCREENS = [
-  [1,'Welcome'],['1b','What is AssetAlign?',true],[2,'Confirm details'],[3,'Your goals'],[4,'Your situation'],
+  [1,'Welcome'],['1b','What is AssetAlign?',true],[2,'Confirm details'],[3,'Your goals'],[4,'Your situation'],['4b','How AssetAlign works',true],
   [6,'Meet your neighbor'],[7,'Your advisor'],[8,'Section 1 complete'],[9,'Match setup'],[10,'Your match'],
   [11,'Choose advisor'],[12,'Schedule'],[13,'All advisors'],[14,'All set'],['dash','Dashboard']
 ];
@@ -92,8 +92,8 @@ function isOnboarding(f){ const w = win(f); return w && typeof w.go === 'functio
 // Show the same screen in one frame without echoing back to the other.
 function show(f, id){
   const w = win(f); if(!w) return;
-  if(f === fB) ov.classList.toggle('show', id === '1b');
-  if(f === fB && id === '1b') return;        // no such screen in the dev build
+  if(f === fB) ov.classList.toggle('show', id === '1b' || id === '4b');
+  if(f === fB && (id === '1b' || id === '4b')) return;        // no such screen in the dev build
   busy = true;
   try { w.go(id); } catch(e){}
   busy = false;
