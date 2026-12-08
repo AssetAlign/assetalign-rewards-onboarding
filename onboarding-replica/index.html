@@ -186,6 +186,17 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
 .field label { font-size: 12px; color: #666; display: block; margin-bottom: 3px; }
 .fval { font-size: 14px; font-weight: 500; color: #1a1a1a; background: #f5f5f3; border-radius: 8px; padding: 8px 10px; border: 0.5px solid rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: space-between; }
 .fval-input { width: 100%; font-family: inherit; font-size: 14px; font-weight: 500; color: #1a1a1a; background: #fff; border-radius: 8px; padding: 8px 10px; border: 1.5px solid #1a3a5c; box-sizing: border-box; }
+/* 2026-12-08, per Alex: "add in some color" on Confirm details. Scoped to #s2. */
+#s2 .s2-head { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+#s2 .s2-badge { flex:none; width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#1a3a5c,#2d5a86); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(26,58,92,.18); }
+#s2 .s2-grp { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin:14px 0 8px; }
+#s2 .s2-grp::after { content:""; flex:1; height:1px; background:#ece8de; }
+#s2 .s2-grp.you { color:#2d5a86; } #s2 .s2-grp.work { color:#b07a1e; }
+#s2 .field label { color:#5b6b7d; }
+#s2 .field.you .fval { background:#f2f6fb; border:0; border-left:3px solid #2d5a86; }
+#s2 .field.work .fval { background:#fcf7ec; border:0; border-left:3px solid #c8a84b; }
+#s2 .fval::after { content:"✓"; font-size:12px; font-weight:700; color:#2f6b12; background:#e4f1d8; width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; flex:none; margin-left:8px; }
+#s2 .fval-input + *, #s2 .fval:empty::after { content:none; }
 .fval-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(26,58,92,0.12); }
 .badge-g { background: #eaf3de; color: #3b6d11; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; }
 .badge-a { background: #faeeda; color: #854f0b; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; }
@@ -199,7 +210,7 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
 .pri-card.dragging { opacity: 0.5; }
 .pri-card.drag-over { border-color: #1a3a5c; background: #f0f6fc; }
 .pri-icon { width: 52px; height: 52px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-.pri-icon.home{background:#e6f1fb;} .pri-icon.retire{background:#eaf3de;} .pri-icon.debt{background:#faeeda;} .pri-icon.invest{background:#eeedfe;} .pri-icon.protect{background:#faece7;}
+.pri-icon.home{background:#e6f1fb;} .pri-icon.own{background:#e3f4f1;} .pri-icon.retire{background:#eaf3de;} .pri-icon.debt{background:#faeeda;} .pri-icon.invest{background:#eeedfe;} .pri-icon.protect{background:#faece7;}
 .pri-body { flex: 1; min-width: 0; }
 .pri-title { font-size: 14px; font-weight: 500; color: #1a1a1a; margin-bottom: 2px; }
 .pri-sub { font-size: 12px; color: #666; font-style: italic; line-height: 1.45; margin-top: 2px; }
@@ -807,8 +818,13 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
   <div class="screen" id="s2">
     <div class="nav-row"><button class="back" onclick="go('4b')">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
     <div class="card">
-      <div id="s2Title" style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;">Confirm your details</div>
-      <div id="s2Sub" style="font-size:12px;color:#666;margin-bottom:1rem;">We've filled in what we could, so you don't have to type it. Fix anything that's off.<span id="s2SourceName" style="display:none;"></span></div>
+      <div class="s2-head">
+        <div class="s2-badge" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3"/><path d="M14.5 10h4M14.5 13.5h3"/></svg></div>
+        <div>
+          <div id="s2Title" style="font-size:16px;font-weight:600;color:#1a3a5c;margin-bottom:2px;">Confirm your details</div>
+          <div id="s2Sub" style="font-size:12px;color:#666;">We've filled in what we could, so you don't have to type it. Fix anything that's off.<span id="s2SourceName" style="display:none;"></span></div>
+        </div>
+      </div>
       <!-- 2026-09-09 — DEMO MODE only (?demo=1), per Alex: broker-facing
            highlight of the census/HRIS auto-population, since this is the
            screen where that capability is actually visible. Hidden by
@@ -839,16 +855,18 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
         ═══════════════════════════════════════════════════════
       -->
 
-      <div class="field"><label>Full name</label><div class="fval" id="f_name">—</div></div>
-      <div class="field"><label>Date of birth</label><div class="fval" id="f_dob">—</div></div>
-      <div class="field"><label>ZIP code</label><div class="fval" id="f_zip">—</div></div>
+      <div class="s2-grp you">About you</div>
+      <div class="field you"><label>Full name</label><div class="fval" id="f_name">—</div></div>
+      <div class="field you"><label>Date of birth</label><div class="fval" id="f_dob">—</div></div>
+      <div class="field you"><label>ZIP code</label><div class="fval" id="f_zip">—</div></div>
       <!-- 2026-09-09 — GIFT MODE only: hidden by default, shown by
            initGiftMode() below for an independent (non-employer) enrollee
            who has no Finch/payroll state on file to prefill from. -->
-      <div class="field" id="s2RowState" style="display:none;"><label>State</label><div class="fval" id="f_state">—</div></div>
-      <div class="field" id="s2RowEmployer"><label>Employer</label><div class="fval" id="f_employer">—</div></div>
-      <div class="field" id="s2RowYears"><label>Years at company</label><div class="fval" id="f_years">—</div></div>
-      <div class="field" id="s2RowRetirement"><label>Retirement plan</label><div class="fval" id="f_retirement">—</div></div>
+      <div class="field you" id="s2RowState" style="display:none;"><label>State</label><div class="fval" id="f_state">—</div></div>
+      <div class="s2-grp work" id="s2WorkHdr">Your work</div>
+      <div class="field work" id="s2RowEmployer"><label>Employer</label><div class="fval" id="f_employer">—</div></div>
+      <div class="field work" id="s2RowYears"><label>Years at company</label><div class="fval" id="f_years">—</div></div>
+      <div class="field work" id="s2RowRetirement"><label>Retirement plan</label><div class="fval" id="f_retirement">—</div></div>
 
       <button class="btn-p" id="s2ConfirmBtn" onclick="go(3)">Yes, this looks correct →</button>
       <button class="btn-o" id="s2WrongBtn" onclick="enableFieldEditing()">Something looks wrong</button>
@@ -1716,7 +1734,7 @@ function initGiftMode(){
   const s2sub = document.getElementById('s2Sub');
   if (s2sub) s2sub.textContent = 'This helps us personalize your plan — nothing here is shared with anyone.';
 
-  ['s2RowEmployer', 's2RowYears', 's2RowRetirement'].forEach(function(id){
+  ['s2WorkHdr', 's2RowEmployer', 's2RowYears', 's2RowRetirement'].forEach(function(id){
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -1859,14 +1877,15 @@ let calSelectedDate = null; // mock Calendly widget — date picked before showi
 let bookedMeetingDate = null;
 let bookedMeetingTimeLabel = null;
 
-const priorityLabels = {debt:'Pay down debt',home:'Buy a home',invest:'Build wealth',retire:'Retire comfortably',protect:'Protect my family'};
-const goalMatchLabels = {home:'home buying',debt:'debt elimination',invest:'wealth building',retire:'retirement planning',protect:'family protection'};
+const priorityLabels = {debt:'Pay down debt',home:'Buy a home',invest:'Build wealth',retire:'Retire comfortably',protect:'Protect my family',own:'Make the most of my home'};
+const goalMatchLabels = {home:'home buying',debt:'debt elimination',invest:'wealth building',retire:'retirement planning',protect:'family protection',own:'homeownership'};
 const allPriorities = [
   {id:'debt',icon:'💳',cls:'debt',title:'Pay down debt',sub:'“I’ve got balances I want gone, and I’m not sure which to tackle first.”'},
   {id:'home',icon:'🏠',cls:'home',title:'Buy a home',sub:'“We’re renting now and want a place of our own in the next few years.”'},
   {id:'invest',icon:'📈',cls:'invest',title:'Build wealth',sub:'“I’m doing okay. I just want my money working harder than it is.”'},
   {id:'retire',icon:'🌅',cls:'retire',title:'Retire comfortably',sub:'“I want to know I’ll actually have enough, and when I can stop.”'},
   {id:'protect',icon:'🛡️',cls:'protect',title:'Protect my family',sub:'“People count on me. I want to know they’d be okay.”'},
+  {id:'own',icon:'🏡',cls:'own',title:'Make the most of my home',sub:'“We own our place. I want to make sure we’re not overpaying on the mortgage or insurance.”'},
 ];
 
 // 2026-09-05, per Alex: "someone 55 might have something different from
@@ -1897,23 +1916,24 @@ function computeAge(){
 // retirement coming into view); 60+ leans retire/protect (retirement/estate
 // front and center). Falls back to the 30s-40s order if age is unavailable.
 function priorityOrderForAge(age){
-  if(age == null || isNaN(age)) return ['home','debt','invest','protect','retire'];
-  if(age < 30)  return ['debt','home','invest','protect','retire'];
-  if(age < 45)  return ['home','debt','invest','protect','retire'];
-  if(age < 60)  return ['invest','retire','protect','home','debt'];
-  return ['retire','protect','invest','home','debt'];
+  if(age == null || isNaN(age)) return ['home','debt','own','invest','protect','retire'];
+  if(age < 30)  return ['debt','home','invest','protect','retire','own'];
+  if(age < 45)  return ['home','debt','own','invest','protect','retire'];
+  if(age < 60)  return ['invest','retire','own','protect','home','debt'];
+  return ['retire','protect','own','invest','home','debt'];
 }
 const focusContent = {
   debt:{icon:'💳',title:"Great. Let's tackle that debt.",body:"Carrying debt is one of the biggest drags on long-term wealth. We'll build your experience around eliminating it efficiently."},
   home:{icon:'🏠',title:"Great. Let's focus on this goal.",body:"Let's make smart decisions now to put you in a good spot for when you're ready."},
   invest:{icon:'📈',title:"Great. Let's grow your wealth.",body:"Building long-term wealth is about consistency and smart decisions."},
   retire:{icon:'🌅',title:"Great. Let's secure your retirement.",body:"Retirement readiness is built over time — and the best time to optimize is now."},
+  own:{icon:'🏡',title:"Great. Let's make your home work harder for you.",body:"Your mortgage and home insurance are two of your biggest bills. A quick check can show whether you're paying more than you need to."},
   protect:{icon:'🛡️',title:"Great. Let's protect what matters most.",body:"Making sure your family is covered is one of the most important financial decisions you can make."},
 };
 const allQuestions = {
   financial:[
     {id:'income',label:'What is your approximate annual household income?',show:()=>true,opts:['Under $50,000','$50,000 – $100,000','$100,000 – $200,000','Over $200,000'],autoVal:null,autoNote:null},
-    {id:'own_home',label:'Do you currently own a home?',show:()=>true,opts:['Yes','No'],autoVal:(p)=>p==='home'?'No':null,autoNote:(p)=>p==='home'?'Auto-answered based on your goal':null},
+    {id:'own_home',label:'Do you currently own a home?',show:()=>true,opts:['Yes','No'],autoVal:(p)=>p==='home'?'No':p==='own'?'Yes':null,autoNote:(p)=>(p==='home'||p==='own')?'Auto-answered based on your goal':null},
     {id:'emergency',label:'Do you have an emergency fund covering 3–6 months of expenses?',show:()=>true,opts:['Yes, fully funded','Partially funded','Not yet'],autoVal:null,autoNote:null},
     {id:'retire_contrib',label:'Are you currently contributing to a retirement account?',show:()=>true,opts:['Yes, maximizing','Yes, contributing some','Not yet'],autoVal:()=>'Yes, contributing some',autoNote:()=>'Based on your 401(k) enrollment'},
     // Dual-purpose: useful for general financial/estate planning context (not
