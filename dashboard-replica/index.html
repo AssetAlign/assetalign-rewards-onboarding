@@ -2214,19 +2214,22 @@
                so it reflects session.advisor_skipped honestly instead of
                always claiming a match that may not exist. Step 3/4 unchanged. -->
           <div class="goal-steps" id="goalSteps">
+            <!-- REWARDS MESSAGING 2026-12-08, per Alex: advisor matching isn't the headline any more,
+                 and "regardless of what is selected this stuff stays pretty constant." The tracker is
+                 now the tagline itself: Goal set → Decide → Earn → Grow. Same for every goal. -->
             <div class="goal-step-seg done" id="goalSeg1"></div>
-            <div class="goal-step-seg done" id="goalSeg2"></div>
-            <div class="goal-step-seg current" id="goalSeg3"></div>
+            <div class="goal-step-seg current" id="goalSeg2"></div>
+            <div class="goal-step-seg" id="goalSeg3"></div>
             <div class="goal-step-seg" id="goalSeg4"></div>
           </div>
           <div class="goal-step-labels">
             <div class="goal-step-label-item done" id="goalLabel1">Goal set</div>
-            <div class="goal-step-label-item done" id="goalLabel2">Advisor matched</div>
-            <div class="goal-step-label-item current" id="goalLabel3">Build your plan</div>
-            <div class="goal-step-label-item" id="goalLabel4">Take action</div>
+            <div class="goal-step-label-item current" id="goalLabel2">Decide</div>
+            <div class="goal-step-label-item" id="goalLabel3">Earn</div>
+            <div class="goal-step-label-item" id="goalLabel4">Grow</div>
           </div>
           <div class="goal-track-callout" id="goalTrackCallout" onclick="document.getElementById('nudgeTodo').scrollIntoView({behavior:'smooth', block:'center'})">
-            <b>Get on track →</b> <span id="goalNextStep">Your next step is right below.</span>
+            <b>Make your first decision →</b> <span id="goalNextStep">It's right below, and it earns Align Credits.</span>
           </div>
 
 
@@ -3298,56 +3301,34 @@
   // (returnToDashboardChecklist) — one function, always correct, instead of
   // the tracker silently drifting out of sync with what the session knows.
   function updateGoalTrack(goal) {
-    const session = aaLoadSession();
-    const seg2 = document.getElementById('goalSeg2');
-    const label2 = document.getElementById('goalLabel2');
+    // REWARDS MESSAGING 2026-12-08: tracker is Goal set → Decide → Earn → Grow for every goal,
+    // and no longer depends on advisor matching (the old advisor_skipped branch is gone).
+    // Not engaged yet: Decide is current. After a first real decision (car insurance requote or
+    // estate plan done): Decide + Earn are done, Grow is current.
     const callout = document.getElementById('goalTrackCallout');
-    const engaged = dashboardProgress.autoInsuranceDone || dashboardProgress.estatePlanningDone;
-    const seg3 = document.getElementById('goalSeg3');
-    const seg4 = document.getElementById('goalSeg4');
-    const label3 = document.getElementById('goalLabel3');
-    const label4 = document.getElementById('goalLabel4');
     const nextStep = document.getElementById('goalNextStep');
-    if (!seg2 || !label2 || !callout || !seg3 || !seg4 || !label3 || !label4 || !nextStep) return;
-
-    // SKUNKWORKS — real off-ramp, 2026-09-11: step 2 ("Advisor matched")
-    // used to be hardcoded done in the HTML for everyone — honestly true
-    // for every path through onboarding before this feature existed, since
-    // advisor-matching was mandatory (see onboarding-replica's
-    // skipAdvisorForNow()). Steps 3/4 can't honestly be "building a
-    // plan"/"ahead" without an advisor relationship yet, so this branch
-    // takes over the whole tracker + callout rather than layering onto the
-    // engaged/not-engaged logic below, which assumes one already exists.
-    if (session.advisor_skipped) {
-      seg2.classList.remove('done'); seg2.classList.add('current');
-      seg3.classList.remove('done', 'current');
-      seg4.classList.remove('current');
-      label2.classList.remove('done'); label2.classList.add('current');
-      label2.textContent = 'Get matched';
-      label3.classList.remove('done', 'current');
-      label4.classList.remove('current');
-      const calloutLabel = callout.querySelector('b');
-      if (calloutLabel) calloutLabel.textContent = 'Explore on your own →';
-      nextStep.textContent = "Whenever you're ready, we'll connect you with an advisor — until then, explore what's already available below.";
-      callout.onclick = function () {
-        const el = document.getElementById('tutExchangeTeaser');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      };
-      renderGoalChecklistStrip();
-      renderActivityFeed();
-      return;
+    const segs = [1,2,3,4].map(i => document.getElementById('goalSeg' + i));
+    const labels = [1,2,3,4].map(i => document.getElementById('goalLabel' + i));
+    if (!callout || !nextStep || segs.some(x => !x) || labels.some(x => !x)) return;
+    const engaged = dashboardProgress.autoInsuranceDone || dashboardProgress.estatePlanningDone;
+    const currentIdx = engaged ? 3 : 1;
+    segs.concat(labels).forEach(el => el.classList.remove('done', 'current'));
+    [segs, labels].forEach(row => row.forEach((el, i) => {
+      if (i < currentIdx) el.classList.add('done');
+      else if (i === currentIdx) el.classList.add('current');
+    }));
+    const calloutLabel = callout.querySelector('b');
+    if (engaged) {
+      if (calloutLabel) calloutLabel.textContent = 'Your credits are growing →';
+      nextStep.textContent = "Every decision you make adds to them. See what's next below.";
+    } else {
+      if (calloutLabel) calloutLabel.textContent = 'Make your first decision →';
+      nextStep.textContent = "It's right below, and it earns Align Credits.";
     }
-
-    seg3.classList.toggle('done', engaged);
-    seg3.classList.toggle('current', !engaged);
-    seg4.classList.toggle('current', engaged);
-    label3.classList.toggle('done', engaged);
-    label3.classList.toggle('current', !engaged);
-    label4.classList.toggle('current', engaged);
-
-    nextStep.textContent = engaged
-      ? "You're building real momentum — see what else is worth doing below."
-      : goal.next;
+    callout.onclick = function () {
+      const el = document.getElementById('nudgeTodo');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
 
     renderGoalChecklistStrip();
     renderActivityFeed();
@@ -5718,10 +5699,10 @@
       id: 'tutGoal',
       icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><polyline points="4,20 10,13 15,16 22,8" stroke="#0D3B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="18,8 22,8 22,12" stroke="#0D3B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="22" x2="24" y2="22" stroke="#F4D35E" stroke-width="2" stroke-linecap="round"/></svg>`,
       title: 'Your goal, front and center.',
-      body: "Everything here moves you toward your goal. This bar tracks your progress.",
+      body: "Everything here moves you toward your goal. Decide, earn, grow: this bar shows where you are.",
       // SKUNKWORKS — real off-ramp, 2026-09-11: same reasoning as
       // tutCredits' bodyAdvisorSkipped above.
-      bodyAdvisorSkipped: "Everything here moves you toward the goal you picked. Match with an advisor anytime to build a full plan around it.",
+      bodyAdvisorSkipped: "Everything here moves you toward your goal. Decide, earn, grow: this bar shows where you are.",
       cta: 'What\'s next →',
       skip: null,
       // 2026-09-03 — measured live: only a 10px vertical / 66px horizontal
