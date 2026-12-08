@@ -1154,7 +1154,7 @@ const stateNames = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas',
 // contact, not just Kevin; only ever wire this to a REAL person's real
 // email (see the "no real contact info for fictional profiles" rule
 // already followed on the Sarah Kim / Marcus Bennett demo pages).
-const GOAL_LABELS = { home: 'buying a home', debt: 'paying down debt', invest: 'investing', retire: 'retirement planning', protect: 'protecting my family' };
+const GOAL_LABELS = { home: 'buying a home', debt: 'paying down debt', invest: 'investing', retire: 'retirement planning', protect: 'protecting my family', own: 'making the most of my home' };
 function aaBuildMailto(toEmail, partnerFirstName, topicLabel) {
   const session = aaLoadSession();
   const name = session.name || 'there';
