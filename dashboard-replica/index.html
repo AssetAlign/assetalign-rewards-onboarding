@@ -929,6 +929,16 @@
     .accounts-tile-name { font-size: 10.5px; font-weight: 700; color: var(--navy); line-height: 1.25; }
     .accounts-tile-status { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
     .accounts-tile-status-empty { color: var(--muted); background: var(--white); border: 1px dashed var(--border); }
+    .fav-coin { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 15px; padding: 0 4px; margin-left: 3px; border-radius: 99px; background: var(--yellow); color: #5c4500; font-size: 8.5px; font-weight: 800; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.15); vertical-align: middle; }
+    .nudge-plan-offer { margin-top: 16px; padding: 16px; border-radius: 12px; background: rgba(244,211,94,0.12); border: 1px solid rgba(244,211,94,0.45); }
+    .nudge-plan-offer .npo-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--yellow); margin-bottom: 6px; }
+    .nudge-plan-offer .npo-title { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.35; margin-bottom: 6px; }
+    .nudge-plan-offer .npo-sub { font-size: 12px; color: rgba(255,255,255,0.82); line-height: 1.5; margin-bottom: 12px; }
+    .nudge-plan-offer .npo-sub s { color: rgba(255,255,255,0.82); }
+    .nudge-plan-offer .npo-sub a { color: inherit; }
+    .nudge-plan-offer .npo-btn { width: 100%; padding: 11px 16px; border: none; border-radius: 10px; background: var(--yellow); color: var(--navy); font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .nudge-plan-offer .npo-btn:hover { background: #f7dd7e; }
+    .nudge-plan-offer .npo-why { display: block; margin: 10px auto 0; background: none; border: none; color: rgba(255,255,255,0.82); font-family: 'Outfit', sans-serif; font-size: 12px; text-decoration: underline; cursor: pointer; }
     .accounts-tile-status-linked { color: #16a34a; background: #eaf7ee; }
     .accounts-tile-status-na { color: var(--muted); background: var(--white); }
     /* SKUNKWORKS -- Car Insurance Rate Check, 2026-09-13: red = overpaying,
@@ -3606,7 +3616,7 @@
       // the "have 2 minutes?" spotlight can pick whichever of these is
       // actually still undone, not just the one row that already had a
       // key.
-      { label: 'Set up My Financial Life', pts: '+5', done: savedAccounts.length > 0, dest: "openAccountsScreen()", key: 'financiallife' },
+      { label: 'Set up My Financial Life', pts: '+10', done: savedAccounts.length > 0, dest: "openAccountsScreen()", key: 'financiallife' },
       { label: 'Submit insurance info', pts: '+10', done: !!dashboardProgress.autoInsuranceDone, dest: "goToWorkflow('insurance')", key: 'insurance' },
       // SKUNKWORKS V2 -- 2026-09-15: broadened to any RATE_WATCH_CATEGORIES
       // match, same as renderRateWatchBox() above -- adding auto or life
@@ -4199,7 +4209,7 @@
     const savedAccounts = getSavedAccounts();
     const rows = [];
     rows.push({ label: 'Welcome bonus', pts: '+25', earn: true });
-    if (savedAccounts.length > 0) rows.push(earnRow('financiallife', 'Set up My Financial Life', 5));
+    if (savedAccounts.length > 0) rows.push(earnRow('financiallife', 'Set up My Financial Life', 10));
     if (savedAccounts.some(function (a) { return RATE_WATCH_CATEGORIES.indexOf(a.category) !== -1; })) rows.push(earnRow('ratewatch', 'Added to Rate Watch', 5));
     if (session.autoInsuranceDone) rows.push({ label: 'The Zebra — auto insurance info submitted', pts: '+10', earn: true });
     if (session.lifeQuoteDone) rows.push(earnRow('lifequote', 'PolicyGenius — term life quote submitted', 5));
@@ -4696,6 +4706,12 @@
   // clears this the instant it's used so the glow never replays on a
   // later, unrelated re-render.
   let aaJustAddedRateCategory = null;
+  // 2026-12-09, per Alex: +2 Align Credits every time someone adds a
+  // financial favorite, shown as a small gold "+2" coin on each empty tile
+  // (subtle gamification). Once per category, so adding/removing the same
+  // tile can't farm credits. The very first account still earns the
+  // existing +10 milestone instead of +2.
+  function favCredited() { return (aaLoadSession().favCredited || '').split(',').filter(Boolean); }
   function renderAccountsShelf() {
     const grid = document.getElementById('accountsShelfList');
     if (!grid) return;
@@ -4734,7 +4750,7 @@
           ? '<span class="accounts-tile-status accounts-tile-status-linked">Open site ↗</span>'
           : count
             ? '<span class="accounts-tile-status accounts-tile-status-linked">' + count + ' linked</span>'
-            : '<span class="accounts-tile-status accounts-tile-status-empty">+ Add</span>';
+            : '<span class="accounts-tile-status accounts-tile-status-empty">+ Add' + (favCredited().indexOf(cat.key) === -1 ? ' <span class="fav-coin" title="Earn 2 Align Credits">+2</span>' : '') + '</span>';
       const iconInner = single && single.favicon
         ? '<img src="' + single.favicon + '" class="accounts-tile-logo-img" alt="" onerror="this.parentElement.textContent=\'' + cat.icon + '\'">'
         : cat.icon;
@@ -4885,7 +4901,10 @@
     // account is actually saved, not at modal-close, so
     // closeAccountsScreen() no longer needs to award or time anything
     // itself (see that function's simplified dev note).
+    const favAlready = favCredited();
+    if (favAlready.indexOf(category) === -1) aaSaveSession({ favCredited: favAlready.concat(category).join(',') });
     if (isFirstAccountEver) addLiveCredits(10);
+    else if (favAlready.indexOf(category) === -1) addLiveCredits(2);
     if (RATE_WATCH_CATEGORIES.indexOf(category) !== -1 && !hadRateWatchCategoryAlready) aaQueuePendingCredit('ratewatch', 'Added to Rate Watch', 5);
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "do we have a workflow where
     // it triggers the advisor part at the end" for someone who filled out
@@ -4900,6 +4919,7 @@
     // SHELVED 2026-12-09, per Alex: the "Because you are part of {Employer}" plan offer popping up
     // right after adding a first account to My Financial Life "doesn't make sense there". Re-enable
     // by restoring: if (isFirstAccountEver) showAdvisorIntroModal();
+    renderAccountsShelf(); // refresh so the +2 coin drops off the tile just credited
     if (typeof renderEarnRail === 'function') renderEarnRail();
   }
   function toggleCategoryNA(key, checked) {
@@ -5601,7 +5621,34 @@
       ${checklistRowHtml('Life insurance', false, '', 'Not started', 'life')}
       ${checklistRowHtml('Estate planning', dashboardProgress.estatePlanningDone, 'Documents started', 'Not started', 'estate')}
       ${checklistRowHtml('Tax prep', false, '', 'Not started', 'tax')}
+      ${planOfferInlineHtml()}
     `;
+    fillPlanOfferTitle(); // employer name set via textContent, never HTML
+  }
+  // 2026-12-09, per Alex: after car insurance the card landing on "Nice
+  // work." is the right moment to say the plan is available, inline in the
+  // card instead of the pop-up he found off-style. Only for people who
+  // skipped the advisor match at onboarding. ERISA-safe: "available", not
+  // "covered" or "given".
+  function planOfferInlineHtml() {
+    const session = aaLoadSession();
+    if (!session.advisor_skipped || session.advisorIntroShown) return '';
+    return '<div class="nudge-plan-offer">'
+      + '<div class="npo-eyebrow">One more thing</div>'
+      + '<div class="npo-title"></div>'
+      + '<div class="npo-sub">A vetted, independent advisor builds it with you, around your goals. Normally <s>$2,500 – $3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup>.</div>'
+      + '<button type="button" class="npo-btn" onclick="continueToAdvisorMatch()">Get my plan →</button>'
+      + '<button type="button" class="npo-why" onclick="document.getElementById(\'advisorIntroModal\').classList.add(\'show\');setTimeout(buildChart,300);">Why a plan matters</button>'
+      + '</div>';
+  }
+  function fillPlanOfferTitle() {
+    const el = document.querySelector('#nudgeCard .npo-title');
+    if (!el) return;
+    const session = aaLoadSession();
+    const emp = session.independent === '1' ? '' : (session.employer_name || '');
+    el.textContent = emp
+      ? 'As part of ' + emp + ', you also have a financial plan available at zero cost to you.'
+      : 'As an AssetAlign member, you also have a financial plan available at zero cost to you.';
   }
   // Returns to the main dashboard view with an updated checklist instead of
   // auto-chaining straight into the next single-category pitch (estate
@@ -5634,7 +5681,9 @@
     if (fin15) fin15.style.display = 'block';
     renderProgressChecklist(true);
     renderPassportPreview();
-    showAdvisorIntroModal();
+    // 2026-12-09, per Alex: plan offer now lives inline in the "Nice work."
+    // card (planOfferInlineHtml) instead of popping up here. Re-enable the
+    // pop-up by restoring: showAdvisorIntroModal();
   }
 
   // ── ADVISOR INTRO MODAL -- SKUNKWORKS V2, 2026-09-15, per Alex: "after
