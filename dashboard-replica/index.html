@@ -2735,7 +2735,7 @@
              screen." The framing was buried in the 12px line under the title; it now leads,
              as its own readable block, before the question. -->
         <div class="nudge-setup">
-          <div class="nudge-setup-lead">Let us show you how simple this is.</div>
+          <div class="nudge-setup-lead">Here's how simple this is.</div>
           <div class="nudge-setup-body">Most of us go by memory or a quick online search to guess whether we're overpaying. Let's do a real check together, and make it a habit every few months.</div>
         </div>
         <div class="nudge-title">Are you overpaying for car insurance? Finding out costs nothing.</div>
@@ -6454,6 +6454,21 @@
     noArrow: true, // same reasoning as tutExchangeTeaser above — the panel sits close enough to the fold that arrow geometry isn't worth fighting for
     cardCenter: true // the panel this step is about IS the right side — the card has to live somewhere else, see the dev note on cardCenter above
   });
+  // 2026-12-09, per Alex: "all the sudden we enter in a few financial favorites and then all
+  // the sudden its like a car insurance slide... people are hyper aware of being sold. We want
+  // to position ourselves as a platform that simplifies." Bridge step between favorites and the
+  // car insurance check: frames the product (busywork out, nothing to buy), makes the next
+  // step opt-in, and "I'll look around first" ends the tour without launching anything.
+  tutSteps.push({
+    id: 'nudgeCard',
+    icon: '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#0D3B66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    title: "That's the idea: less scrambling.",
+    body: "AssetAlign takes the busywork out of money decisions you already make, and rewards you for making them. There's nothing you have to buy. Your To Do list shows one thing at a time, and first up is a quick check: are you overpaying for car insurance?",
+    bodyMobile: "We take the busywork out of money decisions you already make. Nothing you have to buy. First up on your To Do list: are you overpaying for car insurance?",
+    cta: 'Show me how simple it is →',
+    skip: "I'll look around first",
+    skipAction: 'end'
+  });
 
   // SKUNKWORKS — Insurance Rate Watch introduction, per Alex 2026-09-11.
   // Deliberately placed right after accountsShelf rather than as a
@@ -6702,7 +6717,9 @@
       // (2) "Skip tour" called endTutorial() directly, so a member who skipped
       // never saw the "You're all set" pop-up queued for after the tour.
       // finishMainTour() ends the tour the same way and still shows it.
-      skipBtn.onclick = (step.skipAction === 'next') ? function () { showTutStep(tutStep + 1); } : function () { finishMainTour(); };
+      skipBtn.onclick = (step.skipAction === 'next') ? function () { showTutStep(tutStep + 1); }
+        : (step.skipAction === 'end') ? function () { endTutorial(false); } // bridge step: opt out without launching the car check
+        : function () { finishMainTour(); };
     }
     else { skipBtn.style.display = 'none'; }
 
@@ -7186,6 +7203,7 @@
      inside the hero scrolled away mid-tour). Now it's look-only while the main tour runs; the
      tour card's own buttons are the one thing that responds. Removed in endTutorial(). */
   body.tut-locked .tut-target, body.tut-locked .tut-target * { pointer-events: none !important; }
+  body.tut-locked #nudgeCard .nudge-skip-persistent { display: none !important; }
   #tutClickBlocker.show { display: block; }
   /* #accountsShelf is normally position:fixed (anchored to the right edge of the
      viewport). .tut-target above forces position:relative on whatever it spotlights,
