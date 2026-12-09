@@ -434,6 +434,19 @@ function aaResolveSession() {
   }
   const creditsParam = parseInt(params.get('credits'), 10);
   if (!isNaN(creditsParam)) patch.credits = creditsParam;
+  // 2026-12-09, per Alex: a fresh pass through onboarding should always get
+  // the dashboard tour, car-insurance first credits and $0 plan offer, even
+  // when an earlier run (or persistent ?alex=1 mode) already marked them seen.
+  // Onboarding only sends ?credits= on a fresh (non-rematch) handoff. Strip
+  // the param after reading it so a later refresh doesn't replay the tour.
+  if (!isNaN(creditsParam) && params.get('goal') !== null) {
+    Object.assign(patch, { tutorialSeen: false, planOfferShown: false, advisorIntroShown: false, autoInsuranceDone: false });
+    try {
+      params.delete('credits');
+      const qs = params.toString();
+      history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    } catch (e) {}
+  }
   if (params.get('goal') !== null) patch.goalKnown = true;
   let session = aaSaveSession(patch);
   // 2026-09-04 — real bug, caught while building the auto-populated
