@@ -1497,7 +1497,8 @@
        "later" — never actually shown or used anywhere. Making them real,
        visible, autofillable fields here closes that gap instead of adding
        a new one. */
-    .autofill-locked { background: rgba(255,255,255,0.06) !important; color: rgba(255,255,255,0.5); cursor: default; }
+    .autofill-locked { background: rgba(255,255,255,0.06) !important; color: rgba(255,255,255,0.85); cursor: default; }
+    .autofill-locked::placeholder { color: rgba(255,255,255,0.7); }
     .btn-nudge-submit { width: 100%; padding: 12px; background: var(--navy); color: var(--white); border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Outfit', sans-serif; transition: background 0.15s; }
     .btn-nudge-submit:hover { background: var(--navy-mid); }
     .nudge-success-section { display: none; text-align: center; padding: 12px 0; }
@@ -1788,6 +1789,14 @@
     }
     @media (max-width: 700px) { .nudge-sidebar.immersive { padding: 24px 20px; width: calc(100vw - 24px); } }
     .nudge-sidebar .nudge-eyebrow { font-size: 10px; color: var(--yellow); }
+    /* Zebra flow contrast pass 2026-12-09: nothing in the car-insurance flow should blend into its background */
+    #nudgeCard .checklist-sub, #nudgeCard .btn-nudge-no, #nudgeCard .nudge-upload { color: rgba(255,255,255,0.78); }
+    #nudgeCard .btn-nudge-no:hover, #nudgeCard .nudge-upload:hover { color: #fff; }
+    #nudgeCard .nudge-step-label { color: rgba(255,255,255,0.72); }
+    .z-marital-dots { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 2px 0 14px; }
+    .z-marital-dots label { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: #fff; cursor: pointer; }
+    .z-marital-dots input { width: 17px; height: 17px; margin: 0; accent-color: var(--yellow); cursor: pointer; }
+    #nudgeCard .nudge-earn-note, #nudgeCard .nudge-credits-badge { color: #7a5c00; }
     .nudge-sidebar .nudge-title { font-size: 16px; margin-bottom: 8px; color: var(--white); }
     .nudge-sidebar .nudge-body { font-size: 13px; margin-bottom: 16px; color: rgba(255,255,255,0.65); }
     .nudge-sidebar .nudge-step-label { color: rgba(255,255,255,0.4); }
@@ -2708,7 +2717,7 @@
              real reason to check (rates drift up over time; you're not
              locked in) instead of a population comparison. -->
         <div class="nudge-title">Let's get your first credits. No purchase necessary.</div>
-        <div style="font-size:12px; color:var(--muted); margin-top:-4px; margin-bottom:14px;">Check your car insurance rate. Earn 10 Align Credits whether you switch or not. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.82); margin-top:-4px; margin-bottom:14px;">Check your car insurance rate. Earn 10 Align Credits whether you switch or not. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
         <!-- 2026-09-03, per Alex: "we want to really make it bigger when we
              say, based on your information, our partners estimate that you
              should be paying x for monthly insurance." Bumped the dollar
@@ -2723,9 +2732,9 @@
              overwrites both spans exactly as before — only the default
              copy and the sizing changed. -->
         <div id="nudgeEstimateBox" style="background:var(--yellow-bg); border:1px solid var(--yellow-dark); border-radius:10px; padding:18px; margin-bottom:14px;">
-          <div style="font-size:12px; color:var(--yellow-dark); font-weight:600; margin-bottom:8px; line-height:1.4;" id="nudgeEstimateLabel">Based on your info, our partners estimate you should be paying</div>
+          <div style="font-size:12px; color:#7a5c00; font-weight:600; margin-bottom:8px; line-height:1.4;" id="nudgeEstimateLabel">Based on your info, our partners estimate you should be paying</div>
           <div style="font-size:40px; font-weight:800; color:var(--navy); line-height:1;"><span id="nudgeEstimateAmt">~$148</span><span style="font-size:18px; font-weight:700;">/mo</span></div>
-          <div style="font-size:12px;font-weight:600;color:var(--muted); margin-top:6px;" id="nudgeEstimateSub">a starting estimate</div>
+          <div style="font-size:12px;font-weight:600;color:#4a5a70; margin-top:6px;" id="nudgeEstimateSub">a starting estimate</div>
         </div>
         <div class="nudge-body" id="nudgeEstimateBody">We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. About 2 minutes.</div>
         <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">Earn my first credits →</button>
@@ -2752,17 +2761,17 @@
       </div>
 
       <div id="nudgeScanResult" style="display:none;">
-        <div class="nudge-eyebrow" style="color:#16a34a;">✓ Offer Scanned</div>
+        <div class="nudge-eyebrow" style="color:#4ade80;">✓ Offer Scanned</div>
         <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:12px; margin-bottom:12px;">
           <div style="font-size:11px; color:#15803d; font-weight:600; margin-bottom:4px;">Current offer detected</div>
           <div style="font-size:13px; color:var(--navy); font-weight:600;">Geico · $178/month</div>
-          <div style="font-size:11px; color:var(--muted);">2022 Honda Accord · Full coverage</div>
+          <div style="font-size:11px; color:#4a5a70;">2022 Honda Accord · Full coverage</div>
         </div>
         <div style="background:var(--yellow-bg); border:1px solid var(--yellow-dark); border-radius:10px; padding:12px; margin-bottom:14px;">
-          <div style="font-size:11px; color:var(--yellow-dark); font-weight:600; margin-bottom:4px;">The Zebra found a better rate</div>
-          <div style="font-size:18px; font-weight:700; color:var(--navy);">$124/month <span style="font-size:12px; color:#16a34a;">↓ save $648/yr</span></div>
-          <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">via The Zebra · Same coverage</div>
-          <div style="font-size:11px; color:var(--yellow-dark); font-weight:600;">+ Apply 10 Align Credits → save $10 more on year one</div>
+          <div style="font-size:11px; color:#7a5c00; font-weight:600; margin-bottom:4px;">The Zebra found a better rate</div>
+          <div style="font-size:18px; font-weight:700; color:var(--navy);">$124/month <span style="font-size:12px; color:#15803d;">↓ save $648/yr</span></div>
+          <div style="font-size:11px; color:#4a5a70; margin-bottom:8px;">via The Zebra · Same coverage</div>
+          <div style="font-size:11px; color:#7a5c00; font-weight:600;">+ Apply 10 Align Credits → save $10 more on year one</div>
         </div>
         <button class="btn-nudge-submit" onclick="acceptComparison()">Claim this rate + 10 Align Credits →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; margin-top:8px;" onclick="dismissNudge()">Not right now</button>
@@ -2796,8 +2805,16 @@
         <label class="nudge-field-label">State you're insuring in</label>
         <input class="nudge-input" id="zState" placeholder="MA"/>
 
-        <label class="nudge-field-label">Marital status <span style="font-weight:400;">(from your Financial Passport)</span></label>
-        <input class="nudge-input autofill-locked" id="zMarital" placeholder="Not on file yet" readonly/>
+        <label class="nudge-field-label">Marital status</label>
+        <!-- 2026-12-09 per Alex: clickable dots instead of a read-only box. The
+             hidden #zMarital still holds the value, so the Financial Passport
+             fill keeps working; syncMaritalDots() mirrors it onto the dots. -->
+        <input type="hidden" id="zMarital"/>
+        <div class="z-marital-dots" id="zMaritalDots" role="radiogroup" aria-label="Marital status">
+          <label><input type="radio" name="zMaritalOpt" value="Married" onchange="setMarital(this.value)"> Married</label>
+          <label><input type="radio" name="zMaritalOpt" value="Single" onchange="setMarital(this.value)"> Single</label>
+          <label><input type="radio" name="zMaritalOpt" value="Prefer not to say" onchange="setMarital(this.value)"> Prefer not to say</label>
+        </div>
 
         <label class="nudge-field-label">Age <span style="font-weight:400;">(from your Financial Passport)</span></label>
         <input class="nudge-input autofill-locked" id="zAge" placeholder="Not on file yet" readonly/>
@@ -2807,8 +2824,8 @@
           <button type="button" class="quick-action-btn" id="zDriveYes" style="justify-content:center;" onclick="setDrives(true)">Yes</button>
           <button type="button" class="quick-action-btn" id="zDriveNo" style="justify-content:center;" onclick="setDrives(false)">No</button>
         </div>
-        <div id="zInsuredNote" style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:12px;display:none;">Assuming you're currently insured, since it's required to drive almost everywhere. <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="toggleUninsured()">Actually, I'm not insured →</span></div>
-        <div id="zUninsuredNote" style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:12px;display:none;">Got it — noted as uninsured. <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="toggleUninsured()">Undo</span></div>
+        <div id="zInsuredNote" style="font-size:11px;color:rgba(255,255,255,0.78);margin-bottom:12px;display:none;">Assuming you're currently insured, since it's required to drive almost everywhere. <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="toggleUninsured()">Actually, I'm not insured →</span></div>
+        <div id="zUninsuredNote" style="font-size:11px;color:rgba(255,255,255,0.78);margin-bottom:12px;display:none;">Got it — noted as uninsured. <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="toggleUninsured()">Undo</span></div>
 
         <div id="zInsuredDetails" style="display:none;">
           <label class="nudge-field-label">How long have you been insured?</label>
@@ -2837,7 +2854,7 @@
           </div>
         </div>
         <div class="nudge-divider"></div>
-        <label class="nudge-field-label">Credit score range <span style="font-weight:400;color:rgba(255,255,255,0.5);">(not required in HI, CA, or MA)</span></label>
+        <label class="nudge-field-label">Credit score range <span style="font-weight:400;color:rgba(255,255,255,0.78);">(not required in HI, CA, or MA)</span></label>
         <select class="nudge-input" id="zCredit" style="margin-bottom:0;">
           <option value="">Select…</option>
           <option>Excellent</option>
@@ -2853,16 +2870,16 @@
       <div class="nudge-form-section" id="nudgeFinalize" style="display:none;">
         <div class="nudge-step-label">Step 2 of 2 · Finalize Your Real Quote</div>
         <div class="nudge-body" style="margin-bottom:14px;">These aren't required for your estimate — The Zebra just needs them to turn it into a real, bindable rate.</div>
-        <label class="nudge-field-label">VIN <span style="font-weight:400;color:rgba(255,255,255,0.5);">(on your dash or insurance card)</span></label>
+        <label class="nudge-field-label">VIN <span style="font-weight:400;color:rgba(255,255,255,0.78);">(on your dash or insurance card)</span></label>
         <div class="vin-row">
           <input class="nudge-input" id="vinInput" placeholder="1HGBH41JXMN109186" maxlength="17"/>
           <button class="btn-vin" onclick="decodeVIN()">Verify VIN</button>
         </div>
         <div class="vin-result" id="vinResult"></div>
-        <div id="vinUnsureNote" style="font-size:11px;color:rgba(255,255,255,0.5);margin:-4px 0 12px;">Don't have it handy? <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="markFieldUnknown('vinInput','vinUnsureNote','.btn-vin')">I don't know my VIN →</span></div>
+        <div id="vinUnsureNote" style="font-size:11px;color:rgba(255,255,255,0.78);margin:-4px 0 12px;">Don't have it handy? <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="markFieldUnknown('vinInput','vinUnsureNote','.btn-vin')">I don't know my VIN →</span></div>
         <label class="nudge-field-label">Make / Model</label>
         <input class="nudge-input" id="vMake" placeholder="Honda Accord"/>
-        <div id="makeUnsureNote" style="font-size:11px;color:rgba(255,255,255,0.5);margin:4px 0 12px;">Not sure of the exact model? <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="markFieldUnknown('vMake','makeUnsureNote')">I don't know →</span></div>
+        <div id="makeUnsureNote" style="font-size:11px;color:rgba(255,255,255,0.78);margin:4px 0 12px;">Not sure of the exact model? <span style="color:var(--yellow);font-weight:600;cursor:pointer;text-decoration:underline;" onclick="markFieldUnknown('vMake','makeUnsureNote')">I don't know →</span></div>
         <div class="nudge-two-col">
           <div>
             <label class="nudge-field-label">Current monthly premium <span style="font-weight:400;">(optional)</span></label>
@@ -5377,6 +5394,18 @@
   // logic instead of a one-off per page.
   function fillZebraFromPassport() {
     aaPassportFillFields({ zState: 'state', zMarital: 'marital', zAge: 'age' }, 'zAutofillResult');
+    syncMaritalDots();
+  }
+
+  // Marital status dots. Onboarding's S9 answers are Single / Married /
+  // Divorced / Widowed; for a car-insurance quote anything but Married
+  // rates as Single, so Divorced and Widowed light the Single dot.
+  function setMarital(v) { document.getElementById('zMarital').value = v; }
+  function syncMaritalDots() {
+    let v = document.getElementById('zMarital').value;
+    if (v === 'Divorced' || v === 'Widowed') v = 'Single';
+    document.querySelectorAll('input[name="zMaritalOpt"]').forEach(function (r) { r.checked = (r.value === v); });
+    if (v) document.getElementById('zMarital').value = v;
   }
 
   // Reusable "I don't know" affordance for the VIN / Make-Model fields —
