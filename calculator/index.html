@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetAlign | Align Credits Calculator</title>
+<!--
+  Align Credits calculator: standalone prototype, built 2026-12-09.
+  Meant to drop into the onboarding's S8 "What's next" screen once Alex signs off.
+  Self-contained: no external fonts/scripts. Styles mirror onboarding-replica
+  (navy #1a3a5c, gold #c8a84b, cream #faf8f3, system font, 12px cards).
+
+  MATH (same engine as dashboard-replica renderCreditProjection, extended):
+    years   = retireAge - age
+    each year y = 1..years:
+      credits = credits * (1 + creditReturn)            // credits invested for potential growth
+              + decisionsPerYear                        // everyday decision credits
+              + (advisor ? balance0 * (1+balanceGrowth)^y * advisorFee * aaShare * memberShare : 0)
+    starting credits = welcome bonus.
+  INTERNAL ONLY: the fee / revenue-share percentages are never shown to members
+  (see credit-economics note). They are editable only in the ?tune=1 panel.
+  No dollar value per credit is shown anywhere (tax treatment unresolved).
+-->
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 24px 16px 60px; color: #1a1a1a; }
+.wrap { max-width: 520px; margin: 0 auto; }
+.card { background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 1.75rem; margin-bottom: 1rem; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #c8a84b; margin-bottom: 8px; }
+h1 { font-size: 22px; line-height: 1.25; color: #1a3a5c; font-weight: 700; margin-bottom: 6px; }
+.sub { font-size: 14px; color: #555; line-height: 1.5; margin-bottom: 1.25rem; }
+
+/* inputs */
+.ctl { margin-bottom: 1.1rem; }
+.ctl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.ctl-label { font-size: 13px; color: #5b6b7d; font-weight: 500; }
+.ctl-val { font-size: 17px; font-weight: 700; color: #1a3a5c; }
+.ctl-scale { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 4px; }
+.ctl-scale.log { display: block; position: relative; height: 14px; margin: 4px 13px 0; }
+.ctl-scale.log span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ctl-scale.log span:first-child { transform: none; left: -13px !important; }
+.ctl-scale.log span:last-child { transform: none; left: auto !important; right: -13px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #e0ddd6; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #1a3a5c; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #1a3a5c; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); cursor: pointer; }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(26,58,92,.2); }
+
+/* advisor toggle */
+.adv { display: flex; align-items: center; gap: 12px; background: #faf8f3; border: 1px solid #efe9dc; border-radius: 12px; padding: 12px 14px; cursor: pointer; user-select: none; }
+.adv-text { flex: 1; min-width: 0; }
+.adv-title { font-size: 14px; font-weight: 700; color: #1a3a5c; }
+.adv-desc { font-size: 12px; color: #666; line-height: 1.45; margin-top: 2px; }
+.switch { flex: none; width: 46px; height: 28px; border-radius: 14px; background: #d6d2c8; position: relative; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .2s; }
+.adv[aria-checked=true] .switch { background: #1a3a5c; }
+.adv[aria-checked=true] .switch::after { left: 21px; }
+.adv:focus-visible { outline: 3px solid rgba(26,58,92,.25); outline-offset: 2px; }
+
+/* result */
+.result { background: linear-gradient(135deg,#1a3a5c,#2d5a86); color: #fff; border-radius: 14px; padding: 1.5rem 1.5rem 1.25rem; margin-bottom: 1rem; }
+.r-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #a8bfd4; font-weight: 600; }
+.r-num { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.r-num small { font-size: 18px; font-weight: 600; color: #e2cf98; margin-left: 6px; letter-spacing: 0; }
+.r-line { font-size: 13.5px; color: rgba(255,255,255,.8); line-height: 1.5; }
+.r-line strong { color: #fff; }
+.r-nudge { margin-top: 12px; background: rgba(200,168,75,.16); border: 1px solid rgba(226,207,152,.45); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: #fff; }
+.r-nudge strong { color: #e2cf98; }
+
+/* milestones */
+.ms { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 1rem; }
+.ms-c { background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 10px; padding: 10px 8px; text-align: center; }
+.ms-k { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .06em; }
+.ms-v { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.ms-c.off { opacity: .4; }
+
+/* chart */
+.chart-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+.chart-t { font-size: 13px; font-weight: 700; color: #1a3a5c; }
+.legend { display: flex; gap: 12px; font-size: 11.5px; color: #666; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+svg { display: block; width: 100%; height: auto; }
+
+/* footnote + tune */
+.foot { font-size: 11px; color: #888; line-height: 1.6; }
+.foot strong { color: #666; }
+.tune { margin-top: 1rem; border: 1.5px dashed #c8a84b; border-radius: 12px; padding: 1rem 1.1rem; background: #fffdf7; }
+.tune summary { font-size: 13px; font-weight: 700; color: #b07a1e; cursor: pointer; }
+.tune-note { font-size: 11.5px; color: #8a6a1e; margin: 8px 0 10px; line-height: 1.45; }
+.tune-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.tune label { font-size: 11.5px; color: #5b6b7d; display: block; margin-bottom: 3px; }
+.tune input { width: 100%; font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid #d6d2c8; border-radius: 8px; }
+.tune input:focus { outline: none; border-color: #1a3a5c; box-shadow: 0 0 0 3px rgba(26,58,92,.12); }
+.tune-rate { grid-column: 1 / -1; font-size: 12px; color: #1a3a5c; background: #f2f6fb; border-radius: 8px; padding: 8px 10px; }
+.tune-reset { margin-top: 10px; font: inherit; font-size: 12px; color: #1a3a5c; background: none; border: 0.5px solid #1a3a5c; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+
+@media (max-width: 420px) {
+  body { padding: 16px 12px 48px; }
+  .card { padding: 1.25rem; }
+  .r-num { font-size: 36px; }
+  .ms-v { font-size: 16px; }
+  .tune-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="eyebrow">Align Credits</div>
+    <h1>Your decisions earn credits. Your credits can grow.</h1>
+    <p class="sub">See what your credits could become by 65.</p>
+
+    <div class="ctl">
+      <div class="ctl-top"><span class="ctl-label">Your age</span><span class="ctl-val" id="ageVal">40</span></div>
+      <input type="range" id="age" min="22" max="64" step="1" value="40" aria-label="Your age">
+      <div class="ctl-scale"><span>22</span><span>64</span></div>
+    </div>
+
+    <div class="ctl">
+      <div class="ctl-top"><span class="ctl-label">Invested savings today</span><span class="ctl-val" id="balVal">$225,000</span></div>
+      <input type="range" id="bal" min="0" max="1000" step="1" value="500" aria-label="Invested savings today">
+      <div class="ctl-scale log" id="balScale"></div>
+    </div>
+
+    <div class="adv" id="adv" role="switch" aria-checked="true" tabindex="0">
+      <div class="adv-text">
+        <div class="adv-title">Working with an advisor</div>
+        <div class="adv-desc">Your advisor relationship earns credits every year, based on your balance.</div>
+      </div>
+      <div class="switch" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <div class="r-label" id="rLabel">By age 65</div>
+    <div class="r-num"><span id="rNum">0</span><small>credits</small></div>
+    <div class="r-line" id="rLine"></div>
+    <div class="r-nudge" id="rNudge"></div>
+  </div>
+
+  <div class="ms" id="ms">
+    <div class="ms-c" id="ms10"><div class="ms-k">10 years</div><div class="ms-v">0</div></div>
+    <div class="ms-c" id="ms25"><div class="ms-k">20 years</div><div class="ms-v">0</div></div>
+    <div class="ms-c" id="ms65"><div class="ms-k">At 65</div><div class="ms-v">0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="chart-h">
+      <div class="chart-t">Your credits over time</div>
+      <div class="legend">
+        <span><i style="background:#1a3a5c"></i>With an advisor</span>
+        <span><i style="background:#c8a84b"></i>Decisions only</span>
+      </div>
+    </div>
+    <svg id="chart" viewBox="0 0 360 210" role="img" aria-label="Projected credits by age"></svg>
+  </div>
+
+  <p class="foot" id="foot"></p>
+
+  <details class="tune" id="tune" hidden>
+    <summary>Tune assumptions (internal, ?tune=1 only)</summary>
+    <p class="tune-note">Internal only. Members never see this panel or the fee and share percentages.</p>
+    <div class="tune-grid">
+      <div><label for="tDecisions">Decision credits / year</label><input id="tDecisions" type="number" step="5" min="0"></div>
+      <div><label for="tStart">Welcome credits</label><input id="tStart" type="number" step="5" min="0"></div>
+      <div><label for="tCredRet">Credit return %/yr</label><input id="tCredRet" type="number" step="0.5" min="0"></div>
+      <div><label for="tBalGrow">Balance growth %/yr</label><input id="tBalGrow" type="number" step="0.5" min="0"></div>
+      <div><label for="tFee">Advisor fee % of balance</label><input id="tFee" type="number" step="0.05" min="0"></div>
+      <div><label for="tShare">AA share of fee %</label><input id="tShare" type="number" step="0.5" min="0"></div>
+      <div><label for="tSplit">Member credit split %</label><input id="tSplit" type="number" step="1" min="0"></div>
+      <div><label for="tRetire">Target age</label><input id="tRetire" type="number" step="1" min="50" max="80"></div>
+      <div class="tune-rate" id="tRate"></div>
+    </div>
+    <button class="tune-reset" id="tReset" type="button">Reset to defaults</button>
+  </details>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Defaults. Same rates as dashboard-replica renderCreditProjection:
+  // 7% balance growth, 8% credit return, 100 decision credits/yr,
+  // advisor credits = balance x 1% fee x 37.5% AA share x 25% member split.
+  var DEFAULTS = {
+    decisions: 100,   // avg everyday-decision credits per year
+    start: 25,        // welcome credits
+    credRet: 8,       // % credits are assumed to earn (invested for potential growth)
+    balGrow: 7,       // % invested balance grows per year (no new contributions)
+    fee: 1,           // advisor fee, % of balance
+    share: 37.5,      // AssetAlign share of advisor fee, %
+    split: 25,        // member credit share of AssetAlign's cut, %
+    retire: 65
+  };
+  var A = Object.assign({}, DEFAULTS);
+
+  var BAL_MIN = 10000, BAL_MAX = 5000000;  // log slider; midpoint (500/1000) ~ $224K
+
+  var $ = function (id) { return document.getElementById(id); };
+  // Tick labels sit at their true log positions (track inset 13px for the thumb).
+  (function () {
+    var ticks = [[10000, '$10K'], [100000, '$100K'], [1000000, '$1M'], [5000000, '$5M']];
+    $('balScale').innerHTML = ticks.map(function (t) {
+      var pct = Math.log(t[0] / BAL_MIN) / Math.log(BAL_MAX / BAL_MIN) * 100;
+      return '<span style="left:' + pct.toFixed(1) + '%">' + t[1] + '</span>';
+    }).join('');
+  })();
+  var ageEl = $('age'), balEl = $('bal'), advEl = $('adv');
+
+  function sliderToBalance(v) {
+    var raw = BAL_MIN * Math.pow(BAL_MAX / BAL_MIN, v / 1000);
+    var step = raw < 100000 ? 1000 : raw < 1000000 ? 5000 : 25000;
+    return Math.round(raw / step) * step;
+  }
+  function fmtMoney(v) {
+    if (v >= 1000000) return '$' + (v / 1000000).toFixed(v % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, '') + 'M';
+    return '$' + Math.round(v).toLocaleString('en-US');
+  }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function fmtShort(n) {
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 10000) return Math.round(n / 1000) + 'K';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(Math.round(n));
+  }
+
+  // Returns arrays of cumulative credits at year 0..years for both scenarios.
+  function project(balance0, years) {
+    var rate = (A.fee / 100) * (A.share / 100) * (A.split / 100);
+    var r = A.credRet / 100, g = A.balGrow / 100;
+    var dec = [A.start], adv = [A.start];
+    var d = A.start, w = A.start;
+    for (var y = 1; y <= years; y++) {
+      d = d * (1 + r) + A.decisions;
+      w = w * (1 + r) + A.decisions + balance0 * Math.pow(1 + g, y) * rate;
+      dec.push(d); adv.push(w);
+    }
+    return { dec: dec, adv: adv, rate: rate };
+  }
+
+  function drawChart(p, age, withAdv) {
+    var W = 360, H = 210, L = 40, R = 12, T = 12, B = 28;
+    var n = p.adv.length - 1;
+    var max = Math.max.apply(null, p.adv) || 1;
+    // nice y max
+    var mag = Math.pow(10, Math.floor(Math.log10(max)));
+    var yMax = Math.ceil(max / mag) * mag;
+    if (yMax / mag > 5 && max <= yMax - mag) yMax -= mag;
+    var x = function (i) { return L + (n ? (i / n) : 0) * (W - L - R); };
+    var y = function (v) { return T + (1 - v / yMax) * (H - T - B); };
+    var s = '';
+    // grid + y labels
+    for (var k = 0; k <= 4; k++) {
+      var gv = yMax * k / 4, gy = y(gv);
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="#eee" />';
+      s += '<text x="' + (L - 6) + '" y="' + (gy + 4) + '" font-size="11" fill="#999" text-anchor="end">' + fmtShort(gv) + '</text>';
+    }
+    // x labels: start age, mid, target age
+    var ticks = [0, Math.round(n / 2), n];
+    ticks.forEach(function (i, idx) {
+      if (idx === 1 && (i === 0 || i === n)) return;
+      s += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="11" fill="#999" text-anchor="' + (i === 0 ? 'start' : i === n ? 'end' : 'middle') + '">Age ' + (age + i) + '</text>';
+    });
+    function path(arr) {
+      return arr.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+    }
+    function area(arr) { return path(arr) + ' L' + x(n) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z'; }
+    s += '<path d="' + area(p.adv) + '" fill="#1a3a5c" opacity="' + (withAdv ? .12 : .05) + '" />';
+    s += '<path d="' + path(p.adv) + '" fill="none" stroke="#1a3a5c" stroke-width="2.5" stroke-dasharray="' + (withAdv ? '0' : '5 4') + '" opacity="' + (withAdv ? 1 : .5) + '" />';
+    s += '<path d="' + area(p.dec) + '" fill="#c8a84b" opacity=".18" />';
+    s += '<path d="' + path(p.dec) + '" fill="none" stroke="#c8a84b" stroke-width="2.5" />';
+    var endV = withAdv ? p.adv[n] : p.dec[n];
+    s += '<circle cx="' + x(n) + '" cy="' + y(endV) + '" r="4.5" fill="' + (withAdv ? '#1a3a5c' : '#c8a84b') + '" stroke="#fff" stroke-width="2" />';
+    $('chart').innerHTML = s;
+  }
+
+  function render() {
+    var age = +ageEl.value;
+    var bal = sliderToBalance(+balEl.value);
+    var withAdv = advEl.getAttribute('aria-checked') === 'true';
+    var years = Math.max(1, A.retire - age);
+    var p = project(bal, years);
+
+    $('ageVal').textContent = age;
+    $('balVal').textContent = fmtMoney(bal);
+    $('rLabel').textContent = 'By age ' + (age + years);
+
+    var decEnd = p.dec[years], advEnd = p.adv[years];
+    $('rNum').textContent = fmt(withAdv ? advEnd : decEnd);
+    if (withAdv) {
+      $('rLine').innerHTML = 'Decisions alone: <strong>' + fmt(decEnd) + '</strong>. Your advisor adds <strong>' + fmt(advEnd - decEnd) + '</strong> more.';
+      $('rNudge').innerHTML = 'The bigger your balance, the more you earn. <strong>Every year, automatically.</strong>';
+    } else {
+      $('rLine').innerHTML = 'From the decisions you already make.';
+      $('rNudge').innerHTML = 'Add an advisor and earn <strong>' + fmt(advEnd - decEnd) + ' more</strong> by ' + (age + years) + '.';
+    }
+
+    function setMs(id, yr, label) {
+      var el = $(id);
+      var on = label.indexOf("At") === 0 || yr < years;
+      el.classList.toggle('off', !on);
+      el.querySelector('.ms-k').textContent = label;
+      el.querySelector('.ms-v').textContent = on ? fmt((withAdv ? p.adv : p.dec)[yr]) : '—';
+    }
+    setMs('ms10', 10, '10 years');
+    setMs("ms25", 20, "20 years");
+    setMs('ms65', years, 'At ' + (age + years));
+
+    drawChart(p, age, withAdv);
+
+    $('foot').innerHTML = '<strong>Illustrative only. Not a guarantee.</strong> Assumptions: about ' + fmt(A.decisions) +
+      ' credits a year from everyday decisions, plus ' + fmt(A.start) + ' welcome credits. Advisor credits are a share of the advisory fee on your balance, earned each year the relationship continues. Your balance grows ' +
+      A.balGrow + '% a year with no new deposits. Credits are invested for potential growth, assumed at ' + A.credRet +
+      '% a year; actual returns will vary and can be negative. Credits are subject to vesting and program terms.';
+
+    if (!$('tune').hidden) {
+      $('tRate').textContent = 'Advisor credits per year = ' + (p.rate * 100).toFixed(5) + '% of balance (about 1 credit per $' + fmt(1 / p.rate) + '). Year-1 at this balance: ' + fmt(bal * (1 + A.balGrow / 100) * p.rate) + ' credits.';
+    }
+  }
+
+  ageEl.addEventListener('input', render);
+  balEl.addEventListener('input', render);
+  function toggleAdv() {
+    advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    render();
+  }
+  advEl.addEventListener('click', toggleAdv);
+  advEl.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAdv(); } });
+
+  // Internal tuning panel: only with ?tune=1
+  var MAP = { tDecisions: 'decisions', tStart: 'start', tCredRet: 'credRet', tBalGrow: 'balGrow', tFee: 'fee', tShare: 'share', tSplit: 'split', tRetire: 'retire' };
+  function fillTune() { Object.keys(MAP).forEach(function (id) { $(id).value = A[MAP[id]]; }); }
+  if (new URLSearchParams(location.search).get('tune') === '1') {
+    $('tune').hidden = false;
+    $('tune').open = true;
+    fillTune();
+    Object.keys(MAP).forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        var v = parseFloat(this.value);
+        if (!isNaN(v) && v >= 0) { A[MAP[id]] = v; render(); }
+      });
+    });
+    $('tReset').addEventListener('click', function () { A = Object.assign({}, DEFAULTS); fillTune(); render(); });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
