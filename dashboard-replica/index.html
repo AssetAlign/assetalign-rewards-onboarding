@@ -3620,7 +3620,7 @@
       // the "have 2 minutes?" spotlight can pick whichever of these is
       // actually still undone, not just the one row that already had a
       // key.
-      { label: 'Add financial favorites', pts: '+2 each', done: favCredited().length >= ACCOUNT_CATEGORIES.length, dest: "openAccountsScreen()", key: 'financiallife' },
+      { label: 'Add financial favorites', pts: '+2 each', done: false, /* +2 for every new kind of favorite, so never a one-time checkmark. (ACCOUNT_CATEGORIES is not declared yet when this first renders.) */ dest: "openAccountsScreen()", key: 'financiallife' },
       { label: 'Submit insurance info', pts: '+10', done: !!dashboardProgress.autoInsuranceDone, dest: "goToWorkflow('insurance')", key: 'insurance' },
       // SKUNKWORKS V2 -- 2026-09-15: broadened to any RATE_WATCH_CATEGORIES
       // match, same as renderRateWatchBox() above -- adding auto or life
