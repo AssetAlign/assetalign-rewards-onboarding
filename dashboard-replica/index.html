@@ -3620,7 +3620,7 @@
       // the "have 2 minutes?" spotlight can pick whichever of these is
       // actually still undone, not just the one row that already had a
       // key.
-      { label: 'Set up My Financial Life', pts: '+10', done: savedAccounts.length > 0, dest: "openAccountsScreen()", key: 'financiallife' },
+      { label: 'Add financial favorites', pts: '+2 each', done: favCredited().length >= ACCOUNT_CATEGORIES.length, dest: "openAccountsScreen()", key: 'financiallife' },
       { label: 'Submit insurance info', pts: '+10', done: !!dashboardProgress.autoInsuranceDone, dest: "goToWorkflow('insurance')", key: 'insurance' },
       // SKUNKWORKS V2 -- 2026-09-15: broadened to any RATE_WATCH_CATEGORIES
       // match, same as renderRateWatchBox() above -- adding auto or life
@@ -4219,7 +4219,7 @@
     const savedAccounts = getSavedAccounts();
     const rows = [];
     rows.push({ label: 'Welcome bonus', pts: '+25', earn: true });
-    if (savedAccounts.length > 0) rows.push(earnRow('financiallife', 'Set up My Financial Life', 10));
+    if (favCredited().length > 0) rows.push(earnRow('financiallife', 'Financial favorites (' + favCredited().length + ')', favCredited().length * 2));
     if (savedAccounts.some(function (a) { return RATE_WATCH_CATEGORIES.indexOf(a.category) !== -1; })) rows.push(earnRow('ratewatch', 'Added to Rate Watch', 5));
     if (session.autoInsuranceDone) rows.push({ label: 'The Zebra — auto insurance info submitted', pts: '+10', earn: true });
     if (session.lifeQuoteDone) rows.push(earnRow('lifequote', 'PolicyGenius — term life quote submitted', 5));
@@ -4404,7 +4404,7 @@
           '<div class="rate-watch-icon">🔔</div>' +
           '<div class="rate-watch-body">' +
             '<div class="rate-watch-title">Not buying yet? We\'ll watch rates until you are.</div>' +
-            '<div class="rate-watch-sub">Set an optional target rate — and whenever you\'re ready, your Align Credits go toward real closing costs with our vetted mortgage partner.</div>' +
+            '<div class="rate-watch-sub">Set an optional target rate, and we\'ll tell you when it\'s worth a look.</div>' +
           '</div>' +
           '<button class="rate-watch-cta ghost" onclick="openMortgageRateWatchPrompt()">Watch rates →</button>' +
         '</div></div>';
@@ -4420,7 +4420,7 @@
           '<div class="rate-watch-icon">📣</div>' +
           '<div class="rate-watch-body">' +
             '<div class="rate-watch-title">Rates hit your target of ' + target + '%.</div>' +
-            '<div class="rate-watch-sub">Today\'s average 30-year rate is ' + CURRENT_AVG_30YR_RATE + '% (Freddie Mac PMMS) — at or under what you were watching for. Your Align Credits are ready to go toward closing costs whenever you are.</div>' +
+            '<div class="rate-watch-sub">Today\'s average 30-year rate is ' + CURRENT_AVG_30YR_RATE + '% (Freddie Mac PMMS) — at or under what you were watching for. Worth a look.</div>' +
           '</div>' +
           '<button class="rate-watch-cta" onclick="window.location.href=aaExternalHref(\'marketplace/?dept=mortgage\')">Talk to Kevin →</button>' +
         '</div></div>';
@@ -4432,7 +4432,7 @@
         '<div class="rate-watch-icon">✓</div>' +
         '<div class="rate-watch-body">' +
           '<div class="rate-watch-title">Watching mortgage rates' + (target ? ' for ' + target + '% or better' : '') + '</div>' +
-          '<div class="rate-watch-sub">Today\'s average is ' + CURRENT_AVG_30YR_RATE + '% (Freddie Mac PMMS), expected to hold in the mid-6% range through 2026–2027 (MBA, Fannie Mae). Whenever you\'re ready, your Align Credits go toward real closing costs with a vetted partner — no shopping around needed.</div>' +
+          '<div class="rate-watch-sub">Today\'s average is ' + CURRENT_AVG_30YR_RATE + '% (Freddie Mac PMMS), expected to hold in the mid-6% range through 2026–2027 (MBA, Fannie Mae). Set a target rate and we\'ll tell you when it\'s worth a look.</div>' +
         '</div>' +
       '</div></div>';
   }
@@ -4913,8 +4913,9 @@
     // itself (see that function's simplified dev note).
     const favAlready = favCredited();
     if (favAlready.indexOf(category) === -1) aaSaveSession({ favCredited: favAlready.concat(category).join(',') });
-    if (isFirstAccountEver) addLiveCredits(10);
-    else if (favAlready.indexOf(category) === -1) addLiveCredits(2);
+    // 2026-12-09, per Alex: "why did it add 10 credits when i added one bank account.. i think
+    // we want that to be like 2 each." Flat +2 per new kind of favorite, first one included.
+    if (favAlready.indexOf(category) === -1) addLiveCredits(2);
     if (RATE_WATCH_CATEGORIES.indexOf(category) !== -1 && !hadRateWatchCategoryAlready) aaQueuePendingCredit('ratewatch', 'Added to Rate Watch', 5);
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "do we have a workflow where
     // it triggers the advisor part at the end" for someone who filled out
