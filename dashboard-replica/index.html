@@ -1943,7 +1943,7 @@
        title rather than as a caveat buried in a later sentence. -->
   <div class="accounts-shelf-eyebrow">● My Financial Life</div>
   <div class="accounts-shelf-title">Your financial favorites bar.</div>
-  <div class="accounts-shelf-sub">No logins, no linking — just quick shortcuts to accounts you already use elsewhere. Add a tile so you don't have to remember which site is which, then tap it anytime to jump straight there.</div>
+  <div class="accounts-shelf-sub">No more scrambling to remember who your insurance is with or which site your bank is on. Keep it all here, one tap away. No passwords, no account linking, just links.</div>
   <div class="accounts-tile-grid" id="accountsShelfList"></div>
   <!-- SKUNKWORKS — real bug found and fixed 2026-09-11, per Alex: "when i
        am clicking on add one of my providers its taking me to the
@@ -6179,7 +6179,10 @@
       // default expectation. Swapped for the actual first milestone in
       // the new flow (connecting information -- i.e. My Financial Life).
       title: 'Your Align Credits.',
-      body: "Earned for decisions you already make. Invested for potential growth.",
+      // 2026-12-09, per Alex ("is any of it redundant"): folded in the old "Earning more is
+      // easy" step, which repeated this one and previewed car insurance + favorites, both
+      // of which come right after the tour anyway.
+      body: "Earned for decisions you already make, like checking your car insurance rate. Invested for potential growth.",
       cta: 'See what\'s next →',
       skip: null,
       noArrow: true, // this target and the card sit almost back-to-back — no clean angle for an arrow here, dropped rather than kept fighting it
@@ -6334,6 +6337,12 @@
     const removed = tutSteps.splice(exchangeIdx, 1)[0];
     tutSteps.splice(earnIdx + 1, 0, removed);
   })();
+  // 2026-12-09, per Alex: "Earning more is easy" (tutEarnCredits) cut from the tour, folded
+  // into the Align Credits step above. Re-enable by deleting this block.
+  (function foldEarnStep() {
+    const i = tutSteps.findIndex(function (s) { return s.id === 'tutEarnCredits'; });
+    if (i !== -1) tutSteps.splice(i, 1);
+  })();
 
   // 2026-09-09 — "Give the Gift" invite flow (see #giftHeroCard's dev note):
   // someone who came through ?gift=1 has no employer relationship with
@@ -6403,9 +6412,11 @@
     // applied to the static accountsShelf card above, using Alex's own
     // "favorites bar" analogy directly instead of a caveat after the
     // fact.
+    // 2026-12-09, per Alex: "add some color... no more scrambling around figuring out who
+    // your insurance is through, then finding your bank account."
     title: "Your financial favorites.",
-    body: "Shortcuts to where you bank, invest and insure. No logins. No linking.",
-    bodyMobile: "Shortcuts to where you bank, invest and insure. No logins, no linking.",
+    body: "No more scrambling to remember who insures your car or which site your 401(k) is on. Every account, one tap away. No passwords, just links. Each one earns 2 Align Credits.",
+    bodyMobile: "No more hunting for who insures your car or where your 401(k) lives. One tap away. No passwords, just links. +2 credits each.",
     // 1Rivet, per Alex: "account" made people think they had to connect one.
     cta: 'Add my first favorite →',
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "we prob should add a small,
