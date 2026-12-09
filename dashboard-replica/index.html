@@ -2768,6 +2768,7 @@
           <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--yellow); margin-bottom:6px;">● Remember</div>
           <div style="font-size:12px; color:rgba(255,255,255,0.75); line-height:1.5;">Every step you take here — even just checking your rate — earns Align Credits, invested for potential growth, that spend anywhere in the Marketplace.</div>
         </div>
+        <div id="nudgeLaterPlan"></div>
       </div>
 
       <div id="nudgeScanResult" style="display:none;">
@@ -3826,7 +3827,9 @@
     // Safe to call unconditionally on every load: showAdvisorIntroModal()
     // already no-ops once session.advisorIntroShown is true, so this
     // can't re-show it on a later, unrelated visit.
-    if (dashboardProgress.beneficiaryAuditDone) showAdvisorIntroModal();
+    // SHELVED 2026-12-09, per Alex: no plan pop-up after the beneficiary audit; the offer
+    // lives inline in the To Do card. Re-enable by restoring:
+    // if (dashboardProgress.beneficiaryAuditDone) showAdvisorIntroModal();
     renderEarnRail();
     const goal = goalContent[session.goal] || goalContent.home;
 
@@ -5361,6 +5364,8 @@
     // Safe to call from multiple sites: showAdvisorIntroModal() already
     // gates on session.advisor_skipped && !session.advisorIntroShown, so
     // this can't show it twice or show it to someone who kept an advisor.
+    const laterPlan = document.getElementById('nudgeLaterPlan');
+    if (laterPlan) { laterPlan.innerHTML = planOfferInlineHtml(); fillPlanOfferTitle(); }
     // SHELVED 2026-12-09, per Alex: no plan pop-up on "Maybe later" either; the offer
     // lives inline in the "Nice work." card now. Re-enable by restoring: showAdvisorIntroModal();
   }
@@ -5643,13 +5648,14 @@
       + '</div>';
   }
   function fillPlanOfferTitle() {
-    const el = document.querySelector('#nudgeCard .npo-title');
-    if (!el) return;
+    const els = document.querySelectorAll('#nudgeCard .npo-title');
+    if (!els.length) return;
     const session = aaLoadSession();
     const emp = session.independent === '1' ? '' : (session.employer_name || '');
-    el.textContent = emp
+    const t = emp
       ? 'As part of ' + emp + ', you also have a financial plan available at zero cost to you.'
       : 'As an AssetAlign member, you also have a financial plan available at zero cost to you.';
+    els.forEach(function (el) { el.textContent = t; });
   }
   // Returns to the main dashboard view with an updated checklist instead of
   // auto-chaining straight into the next single-category pitch (estate
@@ -6766,7 +6772,7 @@
     endTutorial(false);
     // 2026-12-09, per Alex: tour ends straight in the car insurance requote
     // ("let's get your first credits"); the $0 plan offer follows that step.
-    setTimeout(function () { if (!startFirstCredits()) showAdvisorIntroModal(); }, 900);
+    setTimeout(function () { startFirstCredits(); /* plan pop-up shelved 2026-12-09, per Alex: offer is inline in the To Do card now */ }, 900);
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "the have 2 minutes should
     // come at the end of the dashboard intro." Mirrors showAdvisorIntroModal
     // just above -- same close-tour/short-pause/real-follow-up-modal
@@ -6917,7 +6923,7 @@
     // below, closes this second door the same way. Safe to reassign every
     // time this card shows since startNudgeIntro() is a one-shot terminal
     // step -- nothing after it reuses #tutSkip's handler.
-    skipBtn.onclick = function () { endTutorial(false); if (!startFirstCredits()) showAdvisorIntroModal(); };
+    skipBtn.onclick = function () { endTutorial(false); startFirstCredits(); /* plan pop-up shelved 2026-12-09, per Alex: offer is inline in the To Do card now */ };
     document.getElementById('tutCard').style.display = 'block';
     // 2026-09-03, per Alex, after the arrow broke again here: "check all
     // arrows for this one just delete it.. if they are close to each
