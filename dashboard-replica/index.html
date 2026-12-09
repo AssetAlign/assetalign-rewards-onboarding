@@ -6132,7 +6132,10 @@
       // token here for consistency -- showTutStep() below now resolves
       // it against session.advisor_name, same field that modal uses.
       title: 'Welcome to your home base.',
-      body: "Look for an invite from {{advisorName}}. Meanwhile: your goal is up top, and every decision you make here moves you toward it and earns rewards.",
+      // 2026-12-09, per Alex ("some of them seem like we are saying the same things"): step 1
+      // no longer says "decision" -- step 2 and the hero's "Make your first decision" own that.
+      // One job per step: 1 = your goal, 2 = credits, 3 = where you act, 4 = favorites.
+      body: "Look for an invite from {{advisorName}}. Meanwhile, your goal sits up top, and everything on this page is here to help you get there.",
       bodyMobile: "Look for an invite from {{advisorName}}. Meanwhile, here's a one-minute tour.",
       // SKUNKWORKS — real off-ramp, 2026-09-11: the default body above
       // assumes a booked advisor session, which isn't honest for someone
@@ -6153,8 +6156,8 @@
       // entirely from this specific card -- the plan is introduced later,
       // in the advisor-intro modal, so this welcome moment doesn't need
       // to raise it too.
-      bodyAdvisorSkipped: "Your goal is up top, and every money decision here moves you toward it. Here's a one-minute tour.",
-      bodyMobileAdvisorSkipped: "Your goal is up top. Every decision here moves you toward it.",
+      bodyAdvisorSkipped: "Your goal sits up top. Everything on this page is here to help you get there. Here's a one-minute tour.",
+      bodyMobileAdvisorSkipped: "Your goal sits up top. Everything here helps you get there.",
       cta: 'Show me around →',
       skip: 'Skip tour',
       // 2026-09-03 — the target here is the whole credits-hero card (the
@@ -6182,7 +6185,7 @@
       // 2026-12-09, per Alex ("is any of it redundant"): folded in the old "Earning more is
       // easy" step, which repeated this one and previewed car insurance + favorites, both
       // of which come right after the tour anyway.
-      body: "Earned for decisions you already make, like checking your car insurance rate. Invested for potential growth.",
+      body: "You earn them for money moves you already make, like checking your car insurance rate. Then they're invested for potential growth.",
       cta: 'See what\'s next →',
       skip: null,
       noArrow: true, // this target and the card sit almost back-to-back — no clean angle for an arrow here, dropped rather than kept fighting it
