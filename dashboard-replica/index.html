@@ -2720,14 +2720,16 @@
             <div><div class="checklist-label">Car insurance</div><div class="checklist-sub">Your next step</div></div>
           </div>
         </div>
-        <div class="nudge-eyebrow">🚗 Your first credits · Powered by The Zebra</div>
+        <div class="nudge-eyebrow">🚗 Your next credits · Powered by The Zebra</div>
         <!-- SKUNKWORKS -- messaging test, 2026-09-13, see #nudgeTodo's own
              dev note above -- same goal-personalization swap, replacing
              the 68%-of-drivers stat with the member's own goal, plus the
              real reason to check (rates drift up over time; you're not
              locked in) instead of a population comparison. -->
-        <div class="nudge-title">Let's get your first credits. No purchase necessary.</div>
-        <div style="font-size:12px; color:rgba(255,255,255,0.82); margin-top:-4px; margin-bottom:14px;">Check your car insurance rate. Earn 10 Align Credits whether you switch or not. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
+        <!-- 2026-12-09, per Alex: frame it as a no-risk check ("test drive" feel without saying it),
+             something worth doing every few months; "next" credits, since they already earned some. -->
+        <div class="nudge-title">Are you overpaying for car insurance? Finding out costs nothing.</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.82); margin-top:-4px; margin-bottom:14px;">No purchase necessary. Rates tend to creep up at renewal and you're never locked in, so it's worth a quick check every few months. Earn 10 Align Credits whether you switch or not. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
         <!-- 2026-09-03, per Alex: "we want to really make it bigger when we
              say, based on your information, our partners estimate that you
              should be paying x for monthly insurance." Bumped the dollar
@@ -2746,8 +2748,8 @@
           <div style="font-size:40px; font-weight:800; color:var(--navy); line-height:1;"><span id="nudgeEstimateAmt">~$148</span><span style="font-size:18px; font-weight:700;">/mo</span></div>
           <div style="font-size:12px;font-weight:600;color:#4a5a70; margin-top:6px;" id="nudgeEstimateSub">a starting estimate</div>
         </div>
-        <div class="nudge-body" id="nudgeEstimateBody">We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. About 2 minutes.</div>
-        <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">Earn my first credits →</button>
+        <div class="nudge-body" id="nudgeEstimateBody">We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. A few clicks, about 2 minutes.</div>
+        <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">Earn my next credits →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; display:block;" onclick="dismissNudge()">Maybe later</button>
       </div>
 
@@ -4002,7 +4004,7 @@
       // this is the version almost everyone actually sees, since almost
       // everyone reaching this dashboard already has both fields.
       document.getElementById('nudgeEstimateBody').textContent =
-        "We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. About 2 minutes.";
+        "We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. A few clicks, about 2 minutes.";
     }
 
     // "Power of Your Credits" projection — now driven by the real (bracketed)
