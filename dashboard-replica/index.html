@@ -1877,10 +1877,10 @@
          filled circle (U+25CF), which is in every standard font -- no
          visual identity riding on the hexagon specifically, so this is a
          reliability fix, not a design change. -->
-    <div class="points-pill" id="tutPointsPill" onclick="openCreditsDetail(&quot;earn&quot;)" style="cursor:pointer;" title="See how to earn more">● <span id="navCreditsNum">175</span> Align Credits</div>
+    <div class="points-pill" id="tutPointsPill" onclick="openCreditsDetail(&quot;earn&quot;)" style="cursor:pointer;" title="See how to earn more">● <span id="navCreditsNum"></span> Align Credits</div>
     <div class="nav-user">
-      <div class="nav-avatar" id="navAvatarInitial">J</div>
-      <span class="nav-user-name" id="navUserName">Jordan</span>
+      <div class="nav-avatar" id="navAvatarInitial"></div>
+      <span class="nav-user-name" id="navUserName"></span>
     </div>
     <a href="#" class="nav-link-muted" onclick="event.preventDefault(); aaLogout();">Logout</a>
   </div>
@@ -1981,7 +1981,7 @@
     <div class="advisor-intro-title" id="planOfferTitle">Your financial plan is included.</div>
     <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:14px;">A vetted, independent advisor builds it with you, around your goals.</div>
     <div class="covered-row" style="background:#f5f9f0;border-radius:12px;padding:16px;margin-bottom:16px;">
-      <div style="font-size:13px;color:#666;margin-bottom:4px;">Normally <span class="price-strike">$2,500 – $3,500</span></div>
+      <div style="font-size:13px;color:#666;margin-bottom:4px;">Normally <span class="price-strike">$2,500 – $3,500</span><sup><a href="../sources/#src-2" target="_blank" rel="noopener" style="color:inherit;">2</a></sup></div>
       <div style="font-size:34px;font-weight:700;color:#27500a;line-height:1;">$0</div>
       <div id="planOfferBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Zero cost through AssetAlign</div>
     </div>
@@ -2060,11 +2060,11 @@
              other place this exact box appears) -- turned the price-
              strike/badge combo into an actual sentence that says the
              contrast outright. -->
-        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">A plan from a vetted, independent fiduciary turns that picture into your actual game plan. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span> — through AssetAlign, it’s at zero cost to you.</div>
+        <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px;">A plan from a vetted, independent fiduciary turns that picture into your actual game plan. Normally, that would cost you <span class="price-strike">$2,500 – $3,500</span><sup><a href="../sources/#src-2" target="_blank" rel="noopener" style="color:inherit;">2</a></sup> — through AssetAlign, it’s at zero cost to you.</div>
         <div style="font-size:30px;font-weight:700;color:#27500a;line-height:1;">$0</div>
         <div id="s6EmployerBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Zero cost through AssetAlign</div>
       </div>
-      <div class="hypothetical">* Hypothetical illustration only. Assumes $100,000 starting balance, 7% annual return without professional guidance and 10% with. Actual results will vary.</div>
+      <div class="hypothetical">* Hypothetical illustration only. Assumes $100,000 starting balance, 7% annual return without professional guidance and 10% with.<sup><a href="../sources/#src-1" target="_blank" rel="noopener" style="color:inherit;">1</a></sup> Actual results will vary.</div>
       <div class="citation">Source: Kinniry et al., "Putting a Value on Your Value: Quantifying Vanguard Advisor's Alpha®," The Vanguard Group, updated 2024.</div>
 
       <!-- Ported from onboarding-replica's S7 ("Beyond the numbers"). -->
@@ -2194,7 +2194,7 @@
                  this page could honestly make -- dropped it rather than
                  building real first-visit-vs-returning tracking for a
                  claim that doesn't need a visit count at all. -->
-            <div class="dash-welcome">Welcome, <em id="dashWelcomeName">Jordan.</em></div>
+            <div class="dash-welcome">Welcome, <em id="dashWelcomeName"></em></div>
           </div>
           <div class="dash-credits-count">
             <div class="dash-credits-label">Align Credits</div>
@@ -2291,24 +2291,45 @@
             </div>
           </div>
         </div>
+
+      </div>
+    </div>
+
 <!-- ═════════════ BEGIN AACALC MODULE (Align Credits projection) ═════════════
-     Built 2026-12-09. Drop-in module for dashboard-replica/index.html.
-     WHERE: inside .credits-hero-inner, directly AFTER the closing </div> of
-     <div class="goal-card" id="tutGoal">, so it sits under the goal card in the
-     same navy hero and the same glass-card style.
+     Built 2026-12-09 (v3: contributions + job-change rollovers). Drop-in module
+     for dashboard-replica/index.html.
+     WHERE: directly AFTER .credits-hero closes (its own navy card, NOT inside the hero:
+     the tour's first step spotlights the whole hero, which must fit a ~650px viewport).
+     First thing below the goal area. Moved out of the hero 2026-12-09.
      Self-contained: every class/id/function is prefixed "aacalc". Reads the
      dashboard session (aaLoadSession from shared.js, if present) READ-ONLY for
      age / balance / credits, and reads #goalName text. Writes no storage.
      Call window.aacalcRefresh() after the dashboard re-personalizes.
 
-     MATH (same engine as renderCreditProjection):
-       each year: credits = credits*(1+creditReturn) + decisionsPerYear
-                            + (advisor ? balance0*(1+balanceGrowth)^y * fee*aaShare*memberSplit : 0)
-     Fee / share / split are INTERNAL ONLY. Shown only in the ?tune=1 panel.
+     MODEL (each year y = 1..years to target age):
+       pay      = income * (1 + payGrowth)^(y-1)
+       401(k)   = 401(k)*(1+g) + min(pay*15%, 402(g) limit for that age) + pay*employerMatch
+                  (starts at today's savings; current-plan money can't roll out mid-job)
+       managed  = managed*(1+g)            (starts at 0)
+       first job change at tenure/2 years, then every `tenure` years -> the whole 401(k) rolls into the managed IRA
+       Citations: superscripts link to ../sources/#src-N (sources/index.html in the repo root).
+       credits  = credits*(1+creditReturn) + decisionsPerYear + (advisor ? managed*creditRate : 0)
+     creditRate = fee * AA share * member split. INTERNAL ONLY (?tune=1 panel).
+     Without an advisor nothing is managed, so contribution behavior does not change credits.
      No dollar value per credit anywhere (tax treatment unresolved).
+
+     SOURCES (each checked against the primary source 2026-12-09):
+       Balance by age: Vanguard "How America Saves 2025" (2024 data), Fig. 54, AVERAGE balances:
+         <25 $6,899 · 25-34 $42,640 · 35-44 $103,552 · 45-54 $188,643 · 55-64 $271,320 · 65+ $299,442
+       Employer contribution: same report, avg deferral 7.7%, avg total incl. employer 12.0% -> 4.3% employer (derived)
+       Deferral: Fidelity Viewpoints (Jun 8 2026): "save at least 15% of your pre-tax income each year, which includes any employer match"
+       2026 limits: IRS IR-2025-111: $24,500 deferral; +$8,000 catch-up at 50+; +$11,250 instead at 60-63
+       Tenure: BLS Employee Tenure in 2026 (USDL-26-1532, Sep 24 2026): median 4.1 years, Jan 2026
+       Pay by age: BLS Usual Weekly Earnings, Table 3, Q3 2026, median full-time weekly x 52:
+         20-24 $802 · 25-34 $1,173 · 35-44 $1,414 · 45-54 $1,407 · 55-64 $1,376
 -->
 <style>
-  .aacalc { margin-top: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px 28px; color: #fff; }
+  .aacalc { margin: 0 0 28px; background: #0D3B66; border: 2px solid rgba(244,211,94,0.25); border-radius: 20px; padding: 24px 32px; color: #fff; box-shadow: 0 6px 20px rgba(13,59,102,0.18); }
   .aacalc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   .aacalc-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
   .aacalc-head { font-size: 19px; font-weight: 600; line-height: 1.3; color: #fff; }
@@ -2316,8 +2337,8 @@
   .aacalc-sub { font-size: 12.5px; color: rgba(255,255,255,0.6); margin-top: 4px; line-height: 1.5; }
   .aacalc-sub b { color: rgba(255,255,255,0.9); font-weight: 600; }
   .aacalc-body { display: grid; grid-template-columns: 1fr 220px; gap: 22px; align-items: center; margin-top: 16px; }
-  .aacalc-ctl { margin-bottom: 12px; }
-  .aacalc-ctl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .aacalc-ctl { margin-bottom: 10px; }
+  .aacalc-ctl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
   .aacalc-lbl { font-size: 11.5px; color: rgba(255,255,255,0.55); }
   .aacalc-lbl i { font-style: normal; color: rgba(244,211,94,0.7); margin-left: 4px; }
   .aacalc-val { font-size: 14px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
@@ -2327,7 +2348,7 @@
   .aacalc input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(244,211,94,0.35); }
   .aacalc-ticks { position: relative; height: 12px; margin: 0 10px; font-size: 9.5px; color: rgba(255,255,255,0.35); }
   .aacalc-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-  .aacalc-adv { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; margin-top: 4px; }
+  .aacalc-adv { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; margin-top: 6px; }
   .aacalc-adv:focus-visible { outline: 2px solid rgba(244,211,94,0.6); outline-offset: 3px; border-radius: 6px; }
   .aacalc-sw { flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgba(255,255,255,0.2); position: relative; transition: background .2s; }
   .aacalc-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
@@ -2343,16 +2364,17 @@
   .aacalc-more summary::after { content: " ▾"; }
   .aacalc-more[open] summary::after { content: " ▴"; }
   .aacalc-foot { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-top: 8px; }
+  .aacalc-foot p + p { margin-top: 6px; }
   .aacalc-foot b { color: rgba(255,255,255,0.75); font-weight: 600; }
   .aacalc-tune { margin-top: 10px; border: 1px dashed rgba(244,211,94,0.5); border-radius: 10px; padding: 10px 12px; }
   .aacalc-tune-h { font-size: 11px; font-weight: 700; color: #F4D35E; margin-bottom: 8px; }
   .aacalc-tune-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 10px; }
   .aacalc-tune label { display: block; font-size: 10px; color: rgba(255,255,255,0.55); margin-bottom: 2px; }
   .aacalc-tune input { width: 100%; font: inherit; font-size: 13px; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 5px 7px; }
-  .aacalc-tune-rate { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 8px; }
+  .aacalc-tune-rate { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 8px; line-height: 1.5; }
   .aacalc-tune button { margin-top: 8px; font: inherit; font-size: 11px; color: #F4D35E; background: none; border: 1px solid rgba(244,211,94,0.5); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   @media (max-width: 700px) {
-    .aacalc { padding: 16px 16px; }
+    .aacalc { padding: 18px 16px; margin-bottom: 18px; }
     .aacalc-head { font-size: 17px; }
     .aacalc-body { grid-template-columns: 1fr; gap: 10px; }
     .aacalc-chart { order: -1; max-width: 300px; width: 100%; margin: 0 auto; }
@@ -2372,9 +2394,13 @@
         <input type="range" id="aacalcAge" min="22" max="64" step="1" value="40" aria-label="Your age">
       </div>
       <div class="aacalc-ctl">
-        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Invested savings today<i id="aacalcBalSrc"></i></span><span class="aacalc-val" id="aacalcBalVal">$225,000</span></div>
-        <input type="range" id="aacalcBal" min="0" max="1000" step="1" value="500" aria-label="Invested savings today">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Retirement savings today<i id="aacalcBalSrc"></i></span><span class="aacalc-val" id="aacalcBalVal">$100,000</span></div>
+        <input type="range" id="aacalcBal" min="0" max="1000" step="1" value="500" aria-label="Retirement savings today">
         <div class="aacalc-ticks" id="aacalcTicks"></div>
+      </div>
+      <div class="aacalc-ctl">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Yearly pay<i id="aacalcPaySrc"></i></span><span class="aacalc-val" id="aacalcPayVal">$70,000</span></div>
+        <input type="range" id="aacalcPay" min="0" max="1000" step="1" value="500" aria-label="Yearly pay">
       </div>
       <div class="aacalc-adv" id="aacalcAdv" role="switch" aria-checked="true" tabindex="0">
         <div class="aacalc-sw" aria-hidden="true"></div>
@@ -2395,8 +2421,12 @@
       <div class="aacalc-tune-g">
         <div><label for="aacalcTDec">Decision credits/yr</label><input id="aacalcTDec" type="number" step="5" min="0"></div>
         <div><label for="aacalcTRet">Credit return %</label><input id="aacalcTRet" type="number" step="0.5" min="0"></div>
-        <div><label for="aacalcTGrow">Balance growth %</label><input id="aacalcTGrow" type="number" step="0.5" min="0"></div>
+        <div><label for="aacalcTGrow">Investment growth %</label><input id="aacalcTGrow" type="number" step="0.5" min="0"></div>
         <div><label for="aacalcTAge">Target age</label><input id="aacalcTAge" type="number" step="1" min="50" max="80"></div>
+        <div><label for="aacalcTDefer">Employee deferral, advisor path (% of pay; 100 = IRS max)</label><input id="aacalcTDefer" type="number" step="1" min="0" max="100"></div>
+        <div><label for="aacalcTMatch">Employer contribution % pay</label><input id="aacalcTMatch" type="number" step="0.1" min="0"></div>
+        <div><label for="aacalcTTenure">Years per job</label><input id="aacalcTTenure" type="number" step="0.1" min="1"></div>
+        <div><label for="aacalcTPayG">Pay growth %/yr</label><input id="aacalcTPayG" type="number" step="0.5" min="0"></div>
         <div><label for="aacalcTFee">Advisor fee %</label><input id="aacalcTFee" type="number" step="0.05" min="0"></div>
         <div><label for="aacalcTShare">AA share of fee %</label><input id="aacalcTShare" type="number" step="0.5" min="0"></div>
         <div><label for="aacalcTSplit">Member split %</label><input id="aacalcTSplit" type="number" step="1" min="0"></div>
@@ -2411,80 +2441,79 @@
 <script>
 (function () {
   'use strict';
-  var AACALC_DEFAULTS = { decisions: 100, credRet: 8, balGrow: 7, retire: 65, fee: 1, share: 37.5, split: 25, start: null };
+  var AACALC_DEFAULTS = {
+    decisions: 100,   // everyday decision credits per year (Alex, 2026-12-09)
+    credRet: 7,       // credits invested for potential growth. Was 8; set equal to balGrow so credits
+                      // aren't assumed to out-earn the same markets (sanity pass 2026-12-09)
+    balGrow: 7,       // investment growth on 401(k) and advisor-managed money
+    retire: 65,
+    deferPct: 15,     // advisor path: employee defers this % of pay, capped at the IRS limit (+catch-ups).
+                      // Fidelity guideline: save >=15% incl. match; ours is 15% + match, slightly above.
+                      // Set to 100 in ?tune=1 to model "max it out".
+    match: 4.3,       // employer contribution, % of pay (Vanguard HAS 2025: 12.0% total - 7.7% deferral)
+    tenure: 4.1,      // years per job before a rollover (BLS median tenure, Jan 2026)
+    payGrow: 3,       // pay growth per year (assumption, no single source)
+    fee: 1, share: 37.5, split: 25,  // INTERNAL economics
+    start: null       // null = the member's current credit balance
+  };
   var A = Object.assign({}, AACALC_DEFAULTS);
-  var BAL_MIN = 10000, BAL_MAX = 5000000;
+  // 2026 IRS limits (IR-2025-111). Held flat (today's dollars) over the projection.
+  var LIMIT = 24500, CATCHUP_50 = 8000, CATCHUP_60_63 = 11250;
+  var BAL_MIN = 10000, BAL_MAX = 5000000, PAY_MIN = 25000, PAY_MAX = 500000;
   var g = function (id) { return document.getElementById(id); };
-  var ageEl = g('aacalcAge'), balEl = g('aacalcBal'), advEl = g('aacalcAdv');
-  var sessionCredits = 25;
-  var ageTouched = false, balTouched = false; // once the member moves the balance slider (or onboarding gave a balance), age stops driving it
+  var ageEl = g('aacalcAge'), balEl = g('aacalcBal'), payEl = g('aacalcPay'), advEl = g('aacalcAdv');
+  var sessionCredits = 25, ageTouched = false, balTouched = false, payTouched = false;
 
-  // Default balance by age: MEDIAN account balances by participant age, Vanguard
-  // "How America Saves 2025" (2024 data), Figure 54, verified against the PDF 2026-12-09:
-  //   <25 $1,948 · 25-34 $16,255 · 35-44 $39,958 · 45-54 $67,796 · 55-64 $95,642 · 65+ $95,425
-  // Placed at each band's midpoint age and interpolated (log-linear) between them;
-  // floored at the slider minimum ($10K).
-  var AACALC_AGE_MEDIANS = [[22, 1948], [29.5, 16255], [39.5, 39958], [49.5, 67796], [59.5, 95642], [67, 95425]];
-  function aacalcBalForAge(age) {
-    var t = AACALC_AGE_MEDIANS, v = t[t.length - 1][1];
-    if (age <= t[0][0]) v = t[0][1];
+  // Vanguard HAS 2025, Fig. 54, AVERAGE balance by age band, at band midpoints.
+  var AGE_BAL = [[22, 6899], [29.5, 42640], [39.5, 103552], [49.5, 188643], [59.5, 271320], [67, 299442]];
+  // BLS Q3 2026 median full-time weekly earnings x 52, at band midpoints.
+  var AGE_PAY = [[22, 802 * 52], [29.5, 1173 * 52], [39.5, 1414 * 52], [49.5, 1407 * 52], [59.5, 1376 * 52], [67, 1165 * 52]];
+  function interp(t, age) { // log-linear between band midpoints
+    if (age <= t[0][0]) return t[0][1];
     for (var i = 0; i < t.length - 1; i++) {
-      if (age >= t[i][0] && age <= t[i + 1][0]) {
+      if (age <= t[i + 1][0]) {
         var f = (age - t[i][0]) / (t[i + 1][0] - t[i][0]);
-        v = Math.exp(Math.log(t[i][1]) + f * (Math.log(t[i + 1][1]) - Math.log(t[i][1])));
-        break;
+        return Math.exp(Math.log(t[i][1]) + f * (Math.log(t[i + 1][1]) - Math.log(t[i][1])));
       }
     }
-    return Math.max(BAL_MIN, v);
+    return t[t.length - 1][1];
   }
-  function aacalcApplyAgeDefault() {
-    if (balTouched) return;
-    balEl.value = aacalcSliderFromBal(aacalcBalForAge(+ageEl.value));
-    g('aacalcBalSrc').textContent = '· typical for your age';
-  }
-
-  function aacalcBalFromSlider(v) {
-    var raw = BAL_MIN * Math.pow(BAL_MAX / BAL_MIN, v / 1000);
-    var step = raw < 100000 ? 1000 : raw < 1000000 ? 5000 : 25000;
-    return Math.round(raw / step) * step;
-  }
-  function aacalcSliderFromBal(b) {
-    b = Math.min(BAL_MAX, Math.max(BAL_MIN, b));
-    return Math.round(Math.log(b / BAL_MIN) / Math.log(BAL_MAX / BAL_MIN) * 1000);
-  }
+  function logFromSlider(v, lo, hi) { return lo * Math.pow(hi / lo, v / 1000); }
+  function sliderFromLog(x, lo, hi) { x = Math.min(hi, Math.max(lo, x)); return Math.round(Math.log(x / lo) / Math.log(hi / lo) * 1000); }
+  function roundNice(x) { var s = x < 100000 ? 1000 : x < 1000000 ? 5000 : 25000; return Math.round(x / s) * s; }
   function money(v) {
     if (v >= 1000000) return '$' + (v / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
     return '$' + Math.round(v).toLocaleString('en-US');
   }
-  function approx(n) { // "~39,600": round to 2-3 significant figures so it never reads as a promise
-    n = Math.round(n);
-    var step = n >= 100000 ? 1000 : n >= 1000 ? 100 : n >= 100 ? 10 : 1;
-    return Math.round(n / step) * step;
-  }
+  function approx(n) { n = Math.round(n); var s = n >= 100000 ? 1000 : n >= 1000 ? 100 : n >= 100 ? 10 : 1; return Math.round(n / s) * s; }
   function fmt(n) { return approx(n).toLocaleString('en-US'); }
-  function short(n) {
-    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-    if (n >= 1e3) return Math.round(n / 1e3) + 'K';
-    return String(Math.round(n));
-  }
 
   (function ticks() {
     g('aacalcTicks').innerHTML = [[10000, '$10K'], [100000, '$100K'], [1000000, '$1M'], [5000000, '$5M']].map(function (t) {
-      var pct = Math.log(t[0] / BAL_MIN) / Math.log(BAL_MAX / BAL_MIN) * 100;
-      return '<span style="left:' + pct.toFixed(1) + '%">' + t[1] + '</span>';
+      return '<span style="left:' + (sliderFromLog(t[0], BAL_MIN, BAL_MAX) / 10).toFixed(1) + '%">' + t[1] + '</span>';
     }).join('');
   })();
 
-  function project(bal, years) {
+  function limitAt(age) { return LIMIT + (age >= 60 && age <= 63 ? CATCHUP_60_63 : age >= 50 ? CATCHUP_50 : 0); }
+
+  function project(age, bal, pay, years) {
     var rate = (A.fee / 100) * (A.share / 100) * (A.split / 100), r = A.credRet / 100, gr = A.balGrow / 100;
     var s = A.start === null ? sessionCredits : A.start;
     var d = s, w = s, dec = [s], adv = [s];
+    // Today's savings sit in the current employer's plan and can't roll out mid-job.
+    // First job change is assumed halfway through a typical tenure (tenure/2 years in),
+    // then one every `tenure` years. Each change rolls the whole 401(k) to the advisor.
+    var managed = 0, k401 = bal, rollovers = 0, nextRoll = A.tenure / 2;
     for (var y = 1; y <= years; y++) {
+      var a = age + y - 1, p = pay * Math.pow(1 + A.payGrow / 100, y - 1);
+      k401 = k401 * (1 + gr) + Math.min(p * A.deferPct / 100, limitAt(a)) + p * A.match / 100;
+      managed = managed * (1 + gr);
+      while (nextRoll <= y) { managed += k401; k401 = 0; rollovers++; nextRoll += A.tenure; }
       d = d * (1 + r) + A.decisions;
-      w = w * (1 + r) + A.decisions + bal * Math.pow(1 + gr, y) * rate;
+      w = w * (1 + r) + A.decisions + managed * rate;
       dec.push(d); adv.push(w);
     }
-    return { dec: dec, adv: adv, rate: rate, start: s };
+    return { dec: dec, adv: adv, rate: rate, start: s, managed: managed, k401: k401, rollovers: rollovers };
   }
 
   function chart(p, age, on) {
@@ -2503,12 +2532,21 @@
     g('aacalcChart').innerHTML = s;
   }
 
+  function applyAgeDefaults() {
+    var age = +ageEl.value;
+    if (!balTouched) { balEl.value = sliderFromLog(interp(AGE_BAL, age), BAL_MIN, BAL_MAX); g('aacalcBalSrc').textContent = '· typical for your age'; }
+    if (!payTouched) { payEl.value = sliderFromLog(interp(AGE_PAY, age), PAY_MIN, PAY_MAX); g('aacalcPaySrc').textContent = '· typical for your age'; }
+  }
+
   function render() {
-    var age = +ageEl.value, bal = aacalcBalFromSlider(+balEl.value), on = advEl.getAttribute('aria-checked') === 'true';
-    var years = Math.max(1, A.retire - age), endAge = age + years, p = project(bal, years);
+    var age = +ageEl.value, on = advEl.getAttribute('aria-checked') === 'true';
+    var bal = roundNice(logFromSlider(+balEl.value, BAL_MIN, BAL_MAX));
+    var pay = roundNice(logFromSlider(+payEl.value, PAY_MIN, PAY_MAX));
+    var years = Math.max(1, A.retire - age), endAge = age + years, p = project(age, bal, pay, years);
     var dec = p.dec[years], adv = p.adv[years];
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
+    g('aacalcPayVal').textContent = money(pay);
     g('aacalcHead').innerHTML = 'By ' + endAge + ', your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
@@ -2517,19 +2555,28 @@
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
       : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> by ' + endAge + '.';
     chart(p, age, on);
-    g('aacalcFoot').innerHTML = '<b>Illustrative only. Not a guarantee.</b> Assumes about ' + A.decisions +
-      ' credits a year from everyday decisions, starting from your current ' + p.start + ' credits. Advisor credits are a share of the advisory fee on your balance, earned each year the relationship continues. Your balance grows ' +
-      A.balGrow + '% a year with no new deposits. Credits are invested for potential growth, assumed at ' + A.credRet +
-      '% a year; actual returns will vary and can be negative. Credits are subject to vesting and program terms.' +
-      ' Unless you set it, your starting balance is the typical (median) workplace retirement plan balance for your age: ' +
-      '$16,255 at 25–34, $39,958 at 35–44, $67,796 at 45–54, $95,642 at 55–64, blended between age groups. ' +
-      'Source: Vanguard, <i>How America Saves 2025</i> (2024 data).';
+
+    // Citation superscripts -> ../sources/ (numbers match sources/index.html; "a" = AssetAlign assumption)
+    var c = function (n) { return '<sup><a href="../sources/#' + (n === 'a' ? 'assumptions' : 'src-' + n) + '" target="_blank" rel="noopener" style="color:inherit;">' + (n === 'a' ? '†' : n) + '</a></sup>'; };
+    var saveLine = A.deferPct >= 100
+      ? 'put the 401(k) maximum in each year (' + c(6) + '$24,500 in 2026, more at 50+)'
+      : 'save ' + A.deferPct + '% of pay' + c(5) + ' (up to the 401(k) limit' + c(6) + ')';
+    g('aacalcFoot').innerHTML =
+      '<p><b>Illustrative only. Not a guarantee.</b> You earn about ' + A.decisions + ' credits a year from everyday decisions' + c('a') + ', starting from your current ' + p.start + '. ' +
+      'With an advisor, you also earn credits each year on the savings your advisor manages. We assume you ' + saveLine +
+      ', plus a ' + A.match + '% employer contribution' + c(4) + '. Money in a current employer’s plan usually can’t move until you leave, so we assume your first job change about ' +
+      (Math.round(A.tenure / 2 * 10) / 10) + ' years in, then one about every ' + A.tenure + ' years' + c(7) + '. Each time, your 401(k) rolls over to your advisor.</p>' +
+      '<p>Unless you change them, savings are the <i>average</i> workplace-plan balance for your age' + c(4) + ' (the median is lower) and pay is the median for your age' + c(8) + '. ' +
+      'Investments grow ' + A.balGrow + '% a year and pay grows ' + A.payGrow + '% a year' + c('a') + '; contribution limits stay at 2026 levels. Credits are invested for potential growth, assumed at ' +
+      A.credRet + '% a year' + c('a') + '; actual returns will vary and can be negative. Credits are subject to vesting and program terms.</p>' +
+      '<p><a href="../sources/" target="_blank" rel="noopener" style="color:inherit;">See all sources</a></p>';
     if (!g('aacalcTune').hidden) {
-      g('aacalcTRate').textContent = 'Advisor credits/yr = ' + (p.rate * 100).toFixed(5) + '% of balance (~1 credit per $' + Math.round(1 / p.rate).toLocaleString('en-US') + '). Year 1 at this balance: ' + Math.round(bal * (1 + A.balGrow / 100) * p.rate) + ' credits.';
+      g('aacalcTRate').innerHTML = 'Advisor credits/yr = ' + (p.rate * 100).toFixed(5) + '% of managed money (~1 credit per $' + Math.round(1 / p.rate).toLocaleString('en-US') + '). ' +
+        'At age ' + endAge + ': managed ~' + money(Math.round(p.managed)) + ' after ' + p.rollovers + ' rollovers; ' + money(Math.round(p.k401)) + ' still in the current 401(k). ' +
+        'Year-1 employee deferral ' + money(Math.min(pay * A.deferPct / 100, limitAt(age))) + ' (' + Math.round(Math.min(pay * A.deferPct / 100, limitAt(age)) / pay * 100) + '% of pay).';
     }
   }
 
-  // Prefill from the dashboard session (read-only). Age + balance come from onboarding.
   function prefill() {
     var s = {};
     try { if (typeof aaLoadSession === 'function') s = aaLoadSession() || {}; } catch (e) {}
@@ -2537,40 +2584,43 @@
     var age = parseInt(s.age || qs.get('age'), 10);
     if (!ageTouched && age >= 22 && age <= 64) { ageEl.value = age; g('aacalcAgeSrc').textContent = '· from your profile'; }
     var bal = parseInt(s.balance || qs.get('balance'), 10);
-    if (bal > 0 && !balTouched) { balTouched = true; balEl.value = aacalcSliderFromBal(bal); g('aacalcBalSrc').textContent = '· from onboarding'; }
-    else aacalcApplyAgeDefault();
+    if (bal > 0 && !balTouched) { balTouched = true; balEl.value = sliderFromLog(bal, BAL_MIN, BAL_MAX); g('aacalcBalSrc').textContent = '· from onboarding'; }
+    var inc = parseInt(s.income || qs.get('income'), 10);
+    if (inc > 0 && !payTouched) { payTouched = true; payEl.value = sliderFromLog(inc, PAY_MIN, PAY_MAX); g('aacalcPaySrc').textContent = '· from your profile'; }
+    applyAgeDefaults();
     var cr = parseInt(s.credits, 10);
     if (!isNaN(cr) && cr >= 0) sessionCredits = cr;
   }
 
-  ageEl.addEventListener('input', function () { ageTouched = true; g('aacalcAgeSrc').textContent = ''; aacalcApplyAgeDefault(); render(); });
+  ageEl.addEventListener('input', function () { ageTouched = true; g('aacalcAgeSrc').textContent = ''; applyAgeDefaults(); render(); });
   balEl.addEventListener('input', function () { balTouched = true; g('aacalcBalSrc').textContent = ''; render(); });
+  payEl.addEventListener('input', function () { payTouched = true; g('aacalcPaySrc').textContent = ''; render(); });
   function toggle() { advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); render(); }
   advEl.addEventListener('click', toggle);
   advEl.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
 
-  var MAP = { aacalcTDec: 'decisions', aacalcTRet: 'credRet', aacalcTGrow: 'balGrow', aacalcTAge: 'retire', aacalcTFee: 'fee', aacalcTShare: 'share', aacalcTSplit: 'split', aacalcTStart: 'start' };
+  var MAP = { aacalcTDec: 'decisions', aacalcTRet: 'credRet', aacalcTGrow: 'balGrow', aacalcTAge: 'retire', aacalcTDefer: 'deferPct', aacalcTMatch: 'match',
+              aacalcTTenure: 'tenure', aacalcTPayG: 'payGrow', aacalcTFee: 'fee', aacalcTShare: 'share', aacalcTSplit: 'split', aacalcTStart: 'start' };
   function fillTune() { Object.keys(MAP).forEach(function (id) { var v = A[MAP[id]]; g(id).value = v === null ? sessionCredits : v; }); }
   if (new URLSearchParams(location.search).get('tune') === '1') {
     g('aacalcTune').hidden = false;
     g('aacalcMore').open = true;
     Object.keys(MAP).forEach(function (id) {
-      g(id).addEventListener('input', function () { var v = parseFloat(this.value); if (!isNaN(v) && v >= 0) { A[MAP[id]] = v; render(); } });
+      g(id).addEventListener('input', function () {
+        var v = parseFloat(this.value);
+        if (!isNaN(v) && v >= 0 && !(MAP[id] === 'tenure' && v < 1)) { A[MAP[id]] = v; render(); }
+      });
     });
     g('aacalcTReset').addEventListener('click', function () { A = Object.assign({}, AACALC_DEFAULTS); fillTune(); render(); });
   }
 
   window.aacalcRefresh = function () { prefill(); if (!g('aacalcTune').hidden) fillTune(); render(); };
-  // The dashboard personalizes (goal name, session) in its own script, which may run after this one.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.aacalcRefresh);
   else window.aacalcRefresh();
   window.addEventListener('load', window.aacalcRefresh);
 })();
 </script>
 <!-- ═════════════ END AACALC MODULE ═════════════ -->
-
-      </div>
-    </div>
 
   <!-- SKUNKWORKS — real off-ramp, 2026-09-11, per Alex: "we want it to
        take them to the workflow that says, thats ok, if you aren't ready
@@ -2982,7 +3032,7 @@
        treatment moved to the Marketplace hero card instead. -->
   <div class="credit-projection credit-projection-plain">
     <div class="cp-eyebrow">● The Power of Your Align Credits</div>
-    <div class="cp-hero-line">Over <em>25 years</em>, <span id="cpNameSpan">Jordan</span>, your invested credits could grow to</div>
+    <div class="cp-hero-line">Over <em>25 years</em>, <span id="cpNameSpan"></span>, your invested credits could grow to</div>
     <div class="cp-hero-number" id="cpHeroNumber">$10,350</div>
     <!-- SKUNKWORKS -- 2026-09-13, per Alex, after a first attempt to fix
          this same box's "disjointed" wording: "get rid of the 'thats real
@@ -3706,7 +3756,7 @@
       // REWARDS MESSAGING 2026-12-08, per Alex: "Financial advice" item taken out of the strip.
       { label: 'Car insurance', done: dashboardProgress.autoInsuranceDone, doneSub: 'Details submitted', pendingSub: 'Your next step', key: 'insurance' },
       { label: 'Life insurance', done: false, doneSub: '', pendingSub: 'Not started', key: 'life',
-        tooltip: "Now's a good time — the younger and healthier you are, the cheaper it locks in. Most people underestimate the real cost by 7–12x. Nearly 100 million Americans have little or no coverage. Get a real quote from our partners, 100% online, in minutes." },
+        tooltip: "Now's a good time — the younger and healthier you are, the cheaper it locks in. Most people overestimate the cost: adults under 31 guess about 5–6x too high. About 92 million Americans need life insurance or more coverage.<sup><a href='../sources/#src-3' target='_blank' rel='noopener' style='color:inherit;' onclick='event.stopPropagation()'>3</a></sup> Get a real quote from our partners, 100% online, in minutes." },
       { label: 'Estate planning', done: dashboardProgress.estatePlanningDone, doneSub: 'Documents started', pendingSub: 'Not started', key: 'estate' },
       { label: 'Tax prep', done: false, doneSub: '', pendingSub: 'Not started', key: 'tax' },
     ];
