@@ -1803,6 +1803,9 @@
     #nudgeCard .checklist-sub, #nudgeCard .btn-nudge-no, #nudgeCard .nudge-upload { color: rgba(255,255,255,0.78); }
     #nudgeCard .btn-nudge-no:hover, #nudgeCard .nudge-upload:hover { color: #fff; }
     #nudgeCard .nudge-step-label { color: rgba(255,255,255,0.72); }
+    .nudge-setup { border-left: 3px solid var(--yellow); padding: 2px 0 2px 12px; margin: 4px 0 16px; }
+    .nudge-setup-lead { font-size: 15px; font-weight: 700; color: var(--yellow); margin-bottom: 4px; }
+    .nudge-setup-body { font-size: 13.5px; color: rgba(255,255,255,0.9); line-height: 1.55; }
     .z-marital-dots { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 2px 0 14px; }
     .z-marital-dots label { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: #fff; cursor: pointer; }
     .z-marital-dots input { width: 17px; height: 17px; margin: 0; accent-color: var(--yellow); cursor: pointer; }
@@ -2728,8 +2731,15 @@
              locked in) instead of a population comparison. -->
         <!-- 2026-12-09, per Alex: frame it as a no-risk check ("test drive" feel without saying it),
              something worth doing every few months; "next" credits, since they already earned some. -->
+        <!-- 2026-12-09, per Alex: "i don't see anything that sort of sets up the car insurance
+             screen." The framing was buried in the 12px line under the title; it now leads,
+             as its own readable block, before the question. -->
+        <div class="nudge-setup">
+          <div class="nudge-setup-lead">Let us show you how simple this is.</div>
+          <div class="nudge-setup-body">Most of us go by memory or a quick online search to guess whether we're overpaying. Let's do a real check together, and make it a habit every few months.</div>
+        </div>
         <div class="nudge-title">Are you overpaying for car insurance? Finding out costs nothing.</div>
-        <div style="font-size:12px; color:rgba(255,255,255,0.82); margin-top:-4px; margin-bottom:14px;">Most of us just go by memory or a quick online search. Let's do a real check together, and make it a habit every few months, since rates tend to creep up at renewal and you're never locked in. No purchase necessary. Earn 10 Align Credits just for looking. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.82); margin-top:-4px; margin-bottom:14px;">On average, The Zebra's customers save $440 a year<sup><a href="../sources/#src-9" target="_blank" rel="noopener" style="color:inherit;">9</a></sup>. Rates tend to creep up at renewal, and you're never locked in. No purchase necessary. Earn 10 Align Credits just for looking. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
         <!-- 2026-09-03, per Alex: "we want to really make it bigger when we
              say, based on your information, our partners estimate that you
              should be paying x for monthly insurance." Bumped the dollar
