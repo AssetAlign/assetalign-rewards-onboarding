@@ -4880,7 +4880,9 @@
     // anyone who kept an advisor, or already saw this once) -- gated on
     // isFirstAccountEver so it fires at the actual milestone, same
     // moment addLiveCredits(10) above does, not on every later add.
-    if (isFirstAccountEver) showAdvisorIntroModal();
+    // SHELVED 2026-12-09, per Alex: the "Because you are part of {Employer}" plan offer popping up
+    // right after adding a first account to My Financial Life "doesn't make sense there". Re-enable
+    // by restoring: if (isFirstAccountEver) showAdvisorIntroModal();
     if (typeof renderEarnRail === 'function') renderEarnRail();
   }
   function toggleCategoryNA(key, checked) {
