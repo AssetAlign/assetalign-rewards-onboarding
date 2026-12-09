@@ -3696,9 +3696,13 @@
       if (calloutLabel) calloutLabel.textContent = 'Make your first decision →';
       nextStep.textContent = "It's just ahead, and it earns Align Credits.";
     }
+    // 2026-12-09, per Alex: clicking "Make your first decision" only scrolled to the next
+    // box, which read as a dead end. It now opens the car insurance check itself; once
+    // that's done it falls back to scrolling to the To Do card.
     callout.onclick = function () {
-      const el = document.getElementById('nudgeTodo');
+      const el = document.getElementById('nudgeCard');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      startFirstCredits();
     };
 
     renderGoalChecklistStrip();
@@ -6519,6 +6523,7 @@
 
   function showTutStep(n) {
     tutScrollLock();
+    document.body.classList.add('tut-locked');
     document.getElementById('tutClickBlocker').classList.add('show');
     if (tutActiveEl) { tutActiveEl.classList.remove('tut-target'); tutActiveEl = null; }
     // Cancel any arrow-draw still pending from the previous step — without
@@ -6953,6 +6958,7 @@
 
   function endTutorial(completed) {
     tutScrollUnlock();
+    document.body.classList.remove('tut-locked');
     clearTimeout(tutArrowTimer1); clearTimeout(tutArrowTimer2);
     if (tutScrollendHandler) { window.removeEventListener('scrollend', tutScrollendHandler); tutScrollendHandler = null; }
     if (tutActiveEl) { tutActiveEl.classList.remove('tut-target'); tutActiveEl = null; }
@@ -7144,6 +7150,11 @@
      is blocked. Shown/hidden in the same places .tut-target itself
      gets added/removed (showTutStep, startNudgeIntro, endTutorial). */
   #tutClickBlocker { display: none; position: fixed; inset: 0; z-index: 1000; background: transparent; }
+  /* 2026-12-09, per Alex: "a tutorial should be like this walk through where you can only click
+     on one thing." The spotlighted block used to stay live (e.g. "Make your first decision"
+     inside the hero scrolled away mid-tour). Now it's look-only while the main tour runs; the
+     tour card's own buttons are the one thing that responds. Removed in endTutorial(). */
+  body.tut-locked .tut-target, body.tut-locked .tut-target * { pointer-events: none !important; }
   #tutClickBlocker.show { display: block; }
   /* #accountsShelf is normally position:fixed (anchored to the right edge of the
      viewport). .tut-target above forces position:relative on whatever it spotlights,
