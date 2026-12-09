@@ -5361,7 +5361,8 @@
     // Safe to call from multiple sites: showAdvisorIntroModal() already
     // gates on session.advisor_skipped && !session.advisorIntroShown, so
     // this can't show it twice or show it to someone who kept an advisor.
-    showAdvisorIntroModal();
+    // SHELVED 2026-12-09, per Alex: no plan pop-up on "Maybe later" either; the offer
+    // lives inline in the "Nice work." card now. Re-enable by restoring: showAdvisorIntroModal();
   }
 
 
