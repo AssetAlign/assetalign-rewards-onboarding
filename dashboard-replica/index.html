@@ -1973,6 +1973,25 @@
      backdrop as accountsScreenModal above for a consistent look, but its
      own .advisor-intro-box (not .disclosure-box) since that class assumes
      a tall, scrolling document-style panel this short a card doesn't need. -->
+<!-- 2026-12-09 plan offer pop-up, shown after the car insurance step -->
+<div class="disclosure-overlay" id="planOfferModal">
+  <div class="advisor-intro-box">
+    <div class="advisor-intro-icon">🎁</div>
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#c8a84b;margin-bottom:6px;">Nice work. One more thing.</div>
+    <div class="advisor-intro-title" id="planOfferTitle">Your financial plan is included.</div>
+    <div style="font-size:13px;color:var(--text);line-height:1.6;margin-bottom:14px;">A vetted, independent advisor builds it with you, around your goals.</div>
+    <div class="covered-row" style="background:#f5f9f0;border-radius:12px;padding:16px;margin-bottom:16px;">
+      <div style="font-size:13px;color:#666;margin-bottom:4px;">Normally <span class="price-strike">$2,500 – $3,500</span></div>
+      <div style="font-size:34px;font-weight:700;color:#27500a;line-height:1;">$0</div>
+      <div id="planOfferBadge" style="background:#eaf3de;color:#27500a;font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px;display:inline-block;">Zero cost through AssetAlign</div>
+    </div>
+    <button class="btn-disclose-agree" style="width:100%;" onclick="closePlanOffer('match')">Get my plan →</button>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;">
+      <button class="advisor-intro-dismiss" onclick="closePlanOffer('why')">Why a plan matters</button>
+      <button class="advisor-intro-dismiss" onclick="closePlanOffer()">Maybe later</button>
+    </div>
+  </div>
+</div>
 <div class="disclosure-overlay" id="advisorIntroModal">
   <div class="advisor-intro-box">
     <div class="advisor-intro-scroll">
@@ -2272,6 +2291,284 @@
             </div>
           </div>
         </div>
+<!-- ═════════════ BEGIN AACALC MODULE (Align Credits projection) ═════════════
+     Built 2026-12-09. Drop-in module for dashboard-replica/index.html.
+     WHERE: inside .credits-hero-inner, directly AFTER the closing </div> of
+     <div class="goal-card" id="tutGoal">, so it sits under the goal card in the
+     same navy hero and the same glass-card style.
+     Self-contained: every class/id/function is prefixed "aacalc". Reads the
+     dashboard session (aaLoadSession from shared.js, if present) READ-ONLY for
+     age / balance / credits, and reads #goalName text. Writes no storage.
+     Call window.aacalcRefresh() after the dashboard re-personalizes.
+
+     MATH (same engine as renderCreditProjection):
+       each year: credits = credits*(1+creditReturn) + decisionsPerYear
+                            + (advisor ? balance0*(1+balanceGrowth)^y * fee*aaShare*memberSplit : 0)
+     Fee / share / split are INTERNAL ONLY. Shown only in the ?tune=1 panel.
+     No dollar value per credit anywhere (tax treatment unresolved).
+-->
+<style>
+  .aacalc { margin-top: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px 28px; color: #fff; }
+  .aacalc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .aacalc-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+  .aacalc-head { font-size: 19px; font-weight: 600; line-height: 1.3; color: #fff; }
+  .aacalc-head b { color: #F4D35E; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .aacalc-sub { font-size: 12.5px; color: rgba(255,255,255,0.6); margin-top: 4px; line-height: 1.5; }
+  .aacalc-sub b { color: rgba(255,255,255,0.9); font-weight: 600; }
+  .aacalc-body { display: grid; grid-template-columns: 1fr 220px; gap: 22px; align-items: center; margin-top: 16px; }
+  .aacalc-ctl { margin-bottom: 12px; }
+  .aacalc-ctl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .aacalc-lbl { font-size: 11.5px; color: rgba(255,255,255,0.55); }
+  .aacalc-lbl i { font-style: normal; color: rgba(244,211,94,0.7); margin-left: 4px; }
+  .aacalc-val { font-size: 14px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+  .aacalc input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18); outline: none; margin: 6px 0; }
+  .aacalc input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #F4D35E; border: 3px solid #0D3B66; box-shadow: 0 0 0 1px rgba(244,211,94,0.6); cursor: pointer; }
+  .aacalc input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #F4D35E; border: 3px solid #0D3B66; cursor: pointer; }
+  .aacalc input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(244,211,94,0.35); }
+  .aacalc-ticks { position: relative; height: 12px; margin: 0 10px; font-size: 9.5px; color: rgba(255,255,255,0.35); }
+  .aacalc-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .aacalc-adv { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; margin-top: 4px; }
+  .aacalc-adv:focus-visible { outline: 2px solid rgba(244,211,94,0.6); outline-offset: 3px; border-radius: 6px; }
+  .aacalc-sw { flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgba(255,255,255,0.2); position: relative; transition: background .2s; }
+  .aacalc-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .aacalc-adv[aria-checked=true] .aacalc-sw { background: #F4D35E; }
+  .aacalc-adv[aria-checked=true] .aacalc-sw::after { left: 18px; background: #0D3B66; }
+  .aacalc-adv-t { font-size: 12.5px; color: rgba(255,255,255,0.85); }
+  .aacalc-chart svg { display: block; width: 100%; height: auto; }
+  .aacalc-legend { display: flex; gap: 12px; justify-content: center; font-size: 10.5px; color: rgba(255,255,255,0.55); margin-top: 4px; }
+  .aacalc-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: 3px; }
+  .aacalc-more { margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px; }
+  .aacalc-more summary { font-size: 11.5px; color: rgba(255,255,255,0.55); cursor: pointer; list-style: none; }
+  .aacalc-more summary::-webkit-details-marker { display: none; }
+  .aacalc-more summary::after { content: " ▾"; }
+  .aacalc-more[open] summary::after { content: " ▴"; }
+  .aacalc-foot { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-top: 8px; }
+  .aacalc-foot b { color: rgba(255,255,255,0.75); font-weight: 600; }
+  .aacalc-tune { margin-top: 10px; border: 1px dashed rgba(244,211,94,0.5); border-radius: 10px; padding: 10px 12px; }
+  .aacalc-tune-h { font-size: 11px; font-weight: 700; color: #F4D35E; margin-bottom: 8px; }
+  .aacalc-tune-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 10px; }
+  .aacalc-tune label { display: block; font-size: 10px; color: rgba(255,255,255,0.55); margin-bottom: 2px; }
+  .aacalc-tune input { width: 100%; font: inherit; font-size: 13px; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 5px 7px; }
+  .aacalc-tune-rate { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 8px; }
+  .aacalc-tune button { margin-top: 8px; font: inherit; font-size: 11px; color: #F4D35E; background: none; border: 1px solid rgba(244,211,94,0.5); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  @media (max-width: 700px) {
+    .aacalc { padding: 16px 16px; }
+    .aacalc-head { font-size: 17px; }
+    .aacalc-body { grid-template-columns: 1fr; gap: 10px; }
+    .aacalc-chart { order: -1; max-width: 300px; width: 100%; margin: 0 auto; }
+    .aacalc-tune-g { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<div class="aacalc" id="aacalc">
+  <div class="aacalc-top"><div class="aacalc-tag">Your credits, invested</div></div>
+  <div class="aacalc-head" id="aacalcHead">By 65, your credits could reach <b>~0</b></div>
+  <div class="aacalc-sub" id="aacalcSub"></div>
+
+  <div class="aacalc-body">
+    <div>
+      <div class="aacalc-ctl">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Your age<i id="aacalcAgeSrc"></i></span><span class="aacalc-val" id="aacalcAgeVal">40</span></div>
+        <input type="range" id="aacalcAge" min="22" max="64" step="1" value="40" aria-label="Your age">
+      </div>
+      <div class="aacalc-ctl">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Invested savings today<i id="aacalcBalSrc"></i></span><span class="aacalc-val" id="aacalcBalVal">$225,000</span></div>
+        <input type="range" id="aacalcBal" min="0" max="1000" step="1" value="500" aria-label="Invested savings today">
+        <div class="aacalc-ticks" id="aacalcTicks"></div>
+      </div>
+      <div class="aacalc-adv" id="aacalcAdv" role="switch" aria-checked="true" tabindex="0">
+        <div class="aacalc-sw" aria-hidden="true"></div>
+        <div class="aacalc-adv-t">Working with an advisor</div>
+      </div>
+    </div>
+    <div class="aacalc-chart">
+      <svg id="aacalcChart" viewBox="0 0 220 110" role="img" aria-label="Projected credits by age"></svg>
+      <div class="aacalc-legend"><span><i style="background:#F4D35E"></i>With an advisor</span><span><i style="background:rgba(255,255,255,0.55)"></i>Decisions only</span></div>
+    </div>
+  </div>
+
+  <details class="aacalc-more" id="aacalcMore">
+    <summary>Assumptions</summary>
+    <div class="aacalc-foot" id="aacalcFoot"></div>
+    <div class="aacalc-tune" id="aacalcTune" hidden>
+      <div class="aacalc-tune-h">Tune (internal, ?tune=1 only. Members never see this.)</div>
+      <div class="aacalc-tune-g">
+        <div><label for="aacalcTDec">Decision credits/yr</label><input id="aacalcTDec" type="number" step="5" min="0"></div>
+        <div><label for="aacalcTRet">Credit return %</label><input id="aacalcTRet" type="number" step="0.5" min="0"></div>
+        <div><label for="aacalcTGrow">Balance growth %</label><input id="aacalcTGrow" type="number" step="0.5" min="0"></div>
+        <div><label for="aacalcTAge">Target age</label><input id="aacalcTAge" type="number" step="1" min="50" max="80"></div>
+        <div><label for="aacalcTFee">Advisor fee %</label><input id="aacalcTFee" type="number" step="0.05" min="0"></div>
+        <div><label for="aacalcTShare">AA share of fee %</label><input id="aacalcTShare" type="number" step="0.5" min="0"></div>
+        <div><label for="aacalcTSplit">Member split %</label><input id="aacalcTSplit" type="number" step="1" min="0"></div>
+        <div><label for="aacalcTStart">Starting credits</label><input id="aacalcTStart" type="number" step="5" min="0"></div>
+      </div>
+      <div class="aacalc-tune-rate" id="aacalcTRate"></div>
+      <button type="button" id="aacalcTReset">Reset to defaults</button>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var AACALC_DEFAULTS = { decisions: 100, credRet: 8, balGrow: 7, retire: 65, fee: 1, share: 37.5, split: 25, start: null };
+  var A = Object.assign({}, AACALC_DEFAULTS);
+  var BAL_MIN = 10000, BAL_MAX = 5000000;
+  var g = function (id) { return document.getElementById(id); };
+  var ageEl = g('aacalcAge'), balEl = g('aacalcBal'), advEl = g('aacalcAdv');
+  var sessionCredits = 25;
+  var ageTouched = false, balTouched = false; // once the member moves the balance slider (or onboarding gave a balance), age stops driving it
+
+  // Default balance by age: MEDIAN account balances by participant age, Vanguard
+  // "How America Saves 2025" (2024 data), Figure 54, verified against the PDF 2026-12-09:
+  //   <25 $1,948 · 25-34 $16,255 · 35-44 $39,958 · 45-54 $67,796 · 55-64 $95,642 · 65+ $95,425
+  // Placed at each band's midpoint age and interpolated (log-linear) between them;
+  // floored at the slider minimum ($10K).
+  var AACALC_AGE_MEDIANS = [[22, 1948], [29.5, 16255], [39.5, 39958], [49.5, 67796], [59.5, 95642], [67, 95425]];
+  function aacalcBalForAge(age) {
+    var t = AACALC_AGE_MEDIANS, v = t[t.length - 1][1];
+    if (age <= t[0][0]) v = t[0][1];
+    for (var i = 0; i < t.length - 1; i++) {
+      if (age >= t[i][0] && age <= t[i + 1][0]) {
+        var f = (age - t[i][0]) / (t[i + 1][0] - t[i][0]);
+        v = Math.exp(Math.log(t[i][1]) + f * (Math.log(t[i + 1][1]) - Math.log(t[i][1])));
+        break;
+      }
+    }
+    return Math.max(BAL_MIN, v);
+  }
+  function aacalcApplyAgeDefault() {
+    if (balTouched) return;
+    balEl.value = aacalcSliderFromBal(aacalcBalForAge(+ageEl.value));
+    g('aacalcBalSrc').textContent = '· typical for your age';
+  }
+
+  function aacalcBalFromSlider(v) {
+    var raw = BAL_MIN * Math.pow(BAL_MAX / BAL_MIN, v / 1000);
+    var step = raw < 100000 ? 1000 : raw < 1000000 ? 5000 : 25000;
+    return Math.round(raw / step) * step;
+  }
+  function aacalcSliderFromBal(b) {
+    b = Math.min(BAL_MAX, Math.max(BAL_MIN, b));
+    return Math.round(Math.log(b / BAL_MIN) / Math.log(BAL_MAX / BAL_MIN) * 1000);
+  }
+  function money(v) {
+    if (v >= 1000000) return '$' + (v / 1000000).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    return '$' + Math.round(v).toLocaleString('en-US');
+  }
+  function approx(n) { // "~39,600": round to 2-3 significant figures so it never reads as a promise
+    n = Math.round(n);
+    var step = n >= 100000 ? 1000 : n >= 1000 ? 100 : n >= 100 ? 10 : 1;
+    return Math.round(n / step) * step;
+  }
+  function fmt(n) { return approx(n).toLocaleString('en-US'); }
+  function short(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e3) return Math.round(n / 1e3) + 'K';
+    return String(Math.round(n));
+  }
+
+  (function ticks() {
+    g('aacalcTicks').innerHTML = [[10000, '$10K'], [100000, '$100K'], [1000000, '$1M'], [5000000, '$5M']].map(function (t) {
+      var pct = Math.log(t[0] / BAL_MIN) / Math.log(BAL_MAX / BAL_MIN) * 100;
+      return '<span style="left:' + pct.toFixed(1) + '%">' + t[1] + '</span>';
+    }).join('');
+  })();
+
+  function project(bal, years) {
+    var rate = (A.fee / 100) * (A.share / 100) * (A.split / 100), r = A.credRet / 100, gr = A.balGrow / 100;
+    var s = A.start === null ? sessionCredits : A.start;
+    var d = s, w = s, dec = [s], adv = [s];
+    for (var y = 1; y <= years; y++) {
+      d = d * (1 + r) + A.decisions;
+      w = w * (1 + r) + A.decisions + bal * Math.pow(1 + gr, y) * rate;
+      dec.push(d); adv.push(w);
+    }
+    return { dec: dec, adv: adv, rate: rate, start: s };
+  }
+
+  function chart(p, age, on) {
+    var W = 220, H = 110, L = 4, R = 4, T = 8, B = 16, n = p.adv.length - 1, max = p.adv[n] || 1;
+    var x = function (i) { return L + (n ? i / n : 0) * (W - L - R); };
+    var y = function (v) { return T + (1 - v / max) * (H - T - B); };
+    var line = function (a) { return a.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); };
+    var s = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="rgba(255,255,255,0.15)"/>';
+    s += '<path d="' + line(p.adv) + ' L' + x(n) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z" fill="#F4D35E" opacity="' + (on ? .14 : .05) + '"/>';
+    s += '<path d="' + line(p.adv) + '" fill="none" stroke="#F4D35E" stroke-width="2.2" stroke-linecap="round" ' + (on ? '' : 'stroke-dasharray="4 4" opacity=".5"') + '/>';
+    s += '<path d="' + line(p.dec) + '" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round"/>';
+    var end = on ? p.adv[n] : p.dec[n];
+    s += '<circle cx="' + x(n) + '" cy="' + y(end) + '" r="3.5" fill="' + (on ? '#F4D35E' : '#fff') + '"/>';
+    s += '<text x="' + L + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)">Age ' + age + '</text>';
+    s += '<text x="' + (W - R) + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)" text-anchor="end">Age ' + (age + n) + '</text>';
+    g('aacalcChart').innerHTML = s;
+  }
+
+  function render() {
+    var age = +ageEl.value, bal = aacalcBalFromSlider(+balEl.value), on = advEl.getAttribute('aria-checked') === 'true';
+    var years = Math.max(1, A.retire - age), endAge = age + years, p = project(bal, years);
+    var dec = p.dec[years], adv = p.adv[years];
+    g('aacalcAgeVal').textContent = age;
+    g('aacalcBalVal').textContent = money(bal);
+    g('aacalcHead').innerHTML = 'By ' + endAge + ', your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    var goalEl = document.getElementById('goalName');
+    var goal = goalEl && goalEl.textContent.trim();
+    var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
+    g('aacalcSub').innerHTML = on
+      ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
+      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> by ' + endAge + '.';
+    chart(p, age, on);
+    g('aacalcFoot').innerHTML = '<b>Illustrative only. Not a guarantee.</b> Assumes about ' + A.decisions +
+      ' credits a year from everyday decisions, starting from your current ' + p.start + ' credits. Advisor credits are a share of the advisory fee on your balance, earned each year the relationship continues. Your balance grows ' +
+      A.balGrow + '% a year with no new deposits. Credits are invested for potential growth, assumed at ' + A.credRet +
+      '% a year; actual returns will vary and can be negative. Credits are subject to vesting and program terms.' +
+      ' Unless you set it, your starting balance is the typical (median) workplace retirement plan balance for your age: ' +
+      '$16,255 at 25–34, $39,958 at 35–44, $67,796 at 45–54, $95,642 at 55–64, blended between age groups. ' +
+      'Source: Vanguard, <i>How America Saves 2025</i> (2024 data).';
+    if (!g('aacalcTune').hidden) {
+      g('aacalcTRate').textContent = 'Advisor credits/yr = ' + (p.rate * 100).toFixed(5) + '% of balance (~1 credit per $' + Math.round(1 / p.rate).toLocaleString('en-US') + '). Year 1 at this balance: ' + Math.round(bal * (1 + A.balGrow / 100) * p.rate) + ' credits.';
+    }
+  }
+
+  // Prefill from the dashboard session (read-only). Age + balance come from onboarding.
+  function prefill() {
+    var s = {};
+    try { if (typeof aaLoadSession === 'function') s = aaLoadSession() || {}; } catch (e) {}
+    var qs = new URLSearchParams(location.search);
+    var age = parseInt(s.age || qs.get('age'), 10);
+    if (!ageTouched && age >= 22 && age <= 64) { ageEl.value = age; g('aacalcAgeSrc').textContent = '· from your profile'; }
+    var bal = parseInt(s.balance || qs.get('balance'), 10);
+    if (bal > 0 && !balTouched) { balTouched = true; balEl.value = aacalcSliderFromBal(bal); g('aacalcBalSrc').textContent = '· from onboarding'; }
+    else aacalcApplyAgeDefault();
+    var cr = parseInt(s.credits, 10);
+    if (!isNaN(cr) && cr >= 0) sessionCredits = cr;
+  }
+
+  ageEl.addEventListener('input', function () { ageTouched = true; g('aacalcAgeSrc').textContent = ''; aacalcApplyAgeDefault(); render(); });
+  balEl.addEventListener('input', function () { balTouched = true; g('aacalcBalSrc').textContent = ''; render(); });
+  function toggle() { advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); render(); }
+  advEl.addEventListener('click', toggle);
+  advEl.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+
+  var MAP = { aacalcTDec: 'decisions', aacalcTRet: 'credRet', aacalcTGrow: 'balGrow', aacalcTAge: 'retire', aacalcTFee: 'fee', aacalcTShare: 'share', aacalcTSplit: 'split', aacalcTStart: 'start' };
+  function fillTune() { Object.keys(MAP).forEach(function (id) { var v = A[MAP[id]]; g(id).value = v === null ? sessionCredits : v; }); }
+  if (new URLSearchParams(location.search).get('tune') === '1') {
+    g('aacalcTune').hidden = false;
+    g('aacalcMore').open = true;
+    Object.keys(MAP).forEach(function (id) {
+      g(id).addEventListener('input', function () { var v = parseFloat(this.value); if (!isNaN(v) && v >= 0) { A[MAP[id]] = v; render(); } });
+    });
+    g('aacalcTReset').addEventListener('click', function () { A = Object.assign({}, AACALC_DEFAULTS); fillTune(); render(); });
+  }
+
+  window.aacalcRefresh = function () { prefill(); if (!g('aacalcTune').hidden) fillTune(); render(); };
+  // The dashboard personalizes (goal name, session) in its own script, which may run after this one.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.aacalcRefresh);
+  else window.aacalcRefresh();
+  window.addEventListener('load', window.aacalcRefresh);
+})();
+</script>
+<!-- ═════════════ END AACALC MODULE ═════════════ -->
+
       </div>
     </div>
 
@@ -2354,14 +2651,14 @@
             <div><div class="checklist-label">Car insurance</div><div class="checklist-sub">Your next step</div></div>
           </div>
         </div>
-        <div class="nudge-eyebrow">🚗 What's Next · Powered by The Zebra</div>
+        <div class="nudge-eyebrow">🚗 Your first credits · Powered by The Zebra</div>
         <!-- SKUNKWORKS -- messaging test, 2026-09-13, see #nudgeTodo's own
              dev note above -- same goal-personalization swap, replacing
              the 68%-of-drivers stat with the member's own goal, plus the
              real reason to check (rates drift up over time; you're not
              locked in) instead of a population comparison. -->
-        <div class="nudge-title">Every dollar you overpay here is a dollar not going toward <span id="nudgeGoalName2">your goal</span>.</div>
-        <div style="font-size:11px; color:var(--muted); margin-top:-4px; margin-bottom:14px;">Insurers raise rates almost every year, even with a clean record — but you were never locked into that rate.</div>
+        <div class="nudge-title">Let's get your first credits. No purchase necessary.</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:-4px; margin-bottom:14px;">Check your car insurance rate. Earn 10 Align Credits whether you switch or not. Every dollar you save goes toward <span id="nudgeGoalName2">your goal</span>.</div>
         <!-- 2026-09-03, per Alex: "we want to really make it bigger when we
              say, based on your information, our partners estimate that you
              should be paying x for monthly insurance." Bumped the dollar
@@ -2380,8 +2677,8 @@
           <div style="font-size:40px; font-weight:800; color:var(--navy); line-height:1;"><span id="nudgeEstimateAmt">~$148</span><span style="font-size:18px; font-weight:700;">/mo</span></div>
           <div style="font-size:12px;font-weight:600;color:var(--muted); margin-top:6px;" id="nudgeEstimateSub">a starting estimate</div>
         </div>
-        <div class="nudge-body" id="nudgeEstimateBody">Every dollar you save here moves you closer to your goal. We'll shop 100+ carriers for more coverage at a lower price — and if you switch, we handle the whole process, including canceling your old policy. Most people are done in just a few minutes.</div>
-        <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">See if I'm overpaying →</button>
+        <div class="nudge-body" id="nudgeEstimateBody">We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. About 2 minutes.</div>
+        <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">Earn my first credits →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; display:block;" onclick="dismissNudge()">Maybe later</button>
       </div>
 
@@ -3621,7 +3918,7 @@
       // this is the version almost everyone actually sees, since almost
       // everyone reaching this dashboard already has both fields.
       document.getElementById('nudgeEstimateBody').textContent =
-        "Every dollar you save here moves you closer to your goal. We'll shop 100+ carriers for more coverage at a lower price — and if you switch, we handle the whole process, including canceling your old policy. Most people are done in just a few minutes.";
+        "We've already filled in most of it from what you told us. Confirm a few details and The Zebra compares 100+ carriers. About 2 minutes.";
     }
 
     // "Power of Your Credits" projection — now driven by the real (bracketed)
@@ -4896,6 +5193,22 @@
     document.getElementById('nudgePrompt').style.display = 'none';
     document.getElementById('nudgeForm').style.display = 'block';
     setNudgeImmersive(true);
+    // 2026-12-09, per Alex: get them as close to the Zebra quote as possible.
+    // Prefill from the Financial Passport automatically instead of waiting for a tap.
+    try { fillZebraFromPassport(); } catch (e) {}
+  }
+
+  // 2026-12-09, per Alex: after the tour, take them straight into the car
+  // insurance requote ("let's get your first credits, no purchase necessary")
+  // instead of only highlighting the card.
+  function startFirstCredits() {
+    const todo = document.getElementById('nudgeTodo');
+    const prompt = document.getElementById('nudgePrompt');
+    if (!todo || !prompt || dashboardProgress.autoInsuranceDone) return false;
+    todo.style.display = 'none';
+    prompt.style.display = 'block';
+    setNudgeImmersive(true);
+    return true;
   }
 
   // 2026-09-05 — per Alex, the quote form felt "too small" squeezed into
@@ -5252,7 +5565,28 @@
   // confirms every call site is a genuine "just finished something real"
   // moment, not just any page load. ──
   let advisorLocalPref = false; // local UI state for the two preference buttons below, not the session flag itself
+  // 2026-12-09, per Alex: introduce the financial plan "in a nice easy
+  // fashion" right after the car insurance step: employer made it available,
+  // price crossed out to $0. ERISA-safe wording ("made available", not "covered").
+  function showPlanOfferModal() {
+    const session = aaLoadSession();
+    if (!session.advisor_skipped || session.planOfferShown || session.advisorIntroShown) return;
+    const emp = session.independent === '1' ? '' : (session.employer_name || '');
+    document.getElementById('planOfferTitle').textContent = emp
+      ? 'Because you’re part of ' + emp + ', your financial plan is included.'
+      : 'As an AssetAlign member, your financial plan is included.';
+    document.getElementById('planOfferBadge').textContent = emp ? 'Made available through ' + emp : 'Zero cost through AssetAlign';
+    setTimeout(function () { document.getElementById('planOfferModal').classList.add('show'); }, 600);
+  }
+  function closePlanOffer(next) {
+    document.getElementById('planOfferModal').classList.remove('show');
+    aaSaveSession({ planOfferShown: true });
+    if (next === 'match') continueToAdvisorMatch();
+    if (next === 'why') { document.getElementById('advisorIntroModal').classList.add('show'); setTimeout(buildChart, 300); }
+  }
+
   function showAdvisorIntroModal() {
+    { const s0 = aaLoadSession(); if (s0.advisor_skipped && !s0.planOfferShown && !s0.advisorIntroShown) { showPlanOfferModal(); return; } }
     const session = aaLoadSession();
     if (!session.advisor_skipped || session.advisorIntroShown) return;
     const badge = document.getElementById('s6EmployerBadge');
@@ -6313,7 +6647,9 @@
   // gate it's always had.
   function finishMainTour() {
     endTutorial(false);
-    setTimeout(showAdvisorIntroModal, 1200);
+    // 2026-12-09, per Alex: tour ends straight in the car insurance requote
+    // ("let's get your first credits"); the $0 plan offer follows that step.
+    setTimeout(function () { if (!startFirstCredits()) showAdvisorIntroModal(); }, 900);
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "the have 2 minutes should
     // come at the end of the dashboard intro." Mirrors showAdvisorIntroModal
     // just above -- same close-tour/short-pause/real-follow-up-modal
@@ -6464,7 +6800,7 @@
     // below, closes this second door the same way. Safe to reassign every
     // time this card shows since startNudgeIntro() is a one-shot terminal
     // step -- nothing after it reuses #tutSkip's handler.
-    skipBtn.onclick = function () { endTutorial(false); showAdvisorIntroModal(); };
+    skipBtn.onclick = function () { endTutorial(false); if (!startFirstCredits()) showAdvisorIntroModal(); };
     document.getElementById('tutCard').style.display = 'block';
     // 2026-09-03, per Alex, after the arrow broke again here: "check all
     // arrows for this one just delete it.. if they are close to each
@@ -6523,7 +6859,9 @@
     // from any step — see .nudge-skip-persistent). The 6s timeout is purely
     // a no-engagement-at-all fallback — cancelled on first click so it
     // can't yank the highlight away mid-form.
-    if (completed && nudgeEl) {
+    if (completed && nudgeEl && startFirstCredits()) {
+      // straight into the requote (see startFirstCredits)
+    } else if (completed && nudgeEl) {
       nudgeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       nudgeEl.classList.add('tut-target');
       // SKUNKWORKS V2 -- 2026-09-15: tutClickBlocker (see its own CSS dev
