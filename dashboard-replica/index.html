@@ -6041,7 +6041,7 @@
       // token here for consistency -- showTutStep() below now resolves
       // it against session.advisor_name, same field that modal uses.
       title: 'Welcome to your home base.',
-      body: "Look for an invite from {{advisorName}}. Meanwhile: this is where you make your financial decisions, and get rewarded for them.",
+      body: "Look for an invite from {{advisorName}}. Meanwhile: your goal is up top, and every decision you make here moves you toward it and earns rewards.",
       bodyMobile: "Look for an invite from {{advisorName}}. Meanwhile, here's a one-minute tour.",
       // SKUNKWORKS — real off-ramp, 2026-09-11: the default body above
       // assumes a booked advisor session, which isn't honest for someone
@@ -6062,8 +6062,8 @@
       // entirely from this specific card -- the plan is introduced later,
       // in the advisor-intro modal, so this welcome moment doesn't need
       // to raise it too.
-      bodyAdvisorSkipped: "This is where every money decision gets easier. Here's a one-minute tour.",
-      bodyMobileAdvisorSkipped: "Every money decision, made easier. Here's a one-minute tour.",
+      bodyAdvisorSkipped: "Your goal is up top, and every money decision here moves you toward it. Here's a one-minute tour.",
+      bodyMobileAdvisorSkipped: "Your goal is up top. Every decision here moves you toward it.",
       cta: 'Show me around →',
       skip: 'Skip tour',
       // 2026-09-03 — the target here is the whole credits-hero card (the
@@ -6075,22 +6075,8 @@
       // the box already IS the spotlight; an arrow adds nothing here.
       noArrow: true
     },
-    {
-      id: 'tutGoal',
-      icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><polyline points="4,20 10,13 15,16 22,8" stroke="#0D3B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="18,8 22,8 22,12" stroke="#0D3B66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="4" y1="22" x2="24" y2="22" stroke="#F4D35E" stroke-width="2" stroke-linecap="round"/></svg>`,
-      title: 'Your goal, front and center.',
-      body: "Everything here moves you toward your goal. Decide, earn, grow: this bar shows where you are.",
-      // SKUNKWORKS — real off-ramp, 2026-09-11: same reasoning as
-      // tutCredits' bodyAdvisorSkipped above.
-      bodyAdvisorSkipped: "Everything here moves you toward your goal. Decide, earn, grow: this bar shows where you are.",
-      cta: 'What\'s next →',
-      skip: null,
-      // 2026-09-03 — measured live: only a 10px vertical / 66px horizontal
-      // gap between tutCard and this (wide) target, same "too close to draw
-      // a real arrow" issue as tutCredits right before it. Per Alex: "check
-      // all arrows... if they are close to each other we don't need it."
-      noArrow: true
-    },
+    // 2026-12-09, per Alex: the 'Your goal, front and center' step was cut and folded into
+    // step 1 above. It spotlit the same navy box and repeated the welcome.
     {
       id: 'tutPointsPill',
       icon: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="7" width="22" height="14" rx="4" stroke="#0D3B66" stroke-width="2"/><circle cx="14" cy="14" r="3.5" stroke="#F4D35E" stroke-width="2"/><line x1="3" y1="11" x2="7" y2="11" stroke="#0D3B66" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="11" x2="25" y2="11" stroke="#0D3B66" stroke-width="2" stroke-linecap="round"/></svg>`,
