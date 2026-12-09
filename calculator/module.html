@@ -291,6 +291,9 @@
     var inc = parseInt(s.income || qs.get('income'), 10);
     if (inc > 0 && !payTouched) { payTouched = true; payEl.value = sliderFromLog(inc, PAY_MIN, PAY_MAX); g('aacalcPaySrc').textContent = '· from your profile'; }
     applyAgeDefaults();
+    // 2026-12-09, per Alex: someone who skipped the advisor sees their own decisions first;
+    // they flip the switch themselves to see what a plan adds.
+    if (!advTouched && (s.advisor_skipped === true || s.advisor_skipped === '1' || s.advisor_skipped === 1)) advEl.setAttribute('aria-checked', 'false');
     var cr = parseInt(s.credits, 10);
     if (!isNaN(cr) && cr >= 0) sessionCredits = cr;
   }
@@ -298,7 +301,8 @@
   ageEl.addEventListener('input', function () { ageTouched = true; g('aacalcAgeSrc').textContent = ''; applyAgeDefaults(); render(); });
   balEl.addEventListener('input', function () { balTouched = true; g('aacalcBalSrc').textContent = ''; render(); });
   payEl.addEventListener('input', function () { payTouched = true; g('aacalcPaySrc').textContent = ''; render(); });
-  function toggle() { advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); render(); }
+  var advTouched = false;
+  function toggle() { advTouched = true; advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); render(); }
   advEl.addEventListener('click', toggle);
   advEl.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
 
