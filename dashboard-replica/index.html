@@ -6423,10 +6423,12 @@
     // 2026-12-09, per Alex: "add some color... no more scrambling around figuring out who
     // your insurance is through, then finding your bank account."
     title: "Your financial favorites.",
-    body: "No more scrambling to remember who insures your car or which site your 401(k) is on. Every account, one tap away. No passwords, just links. Each one earns 2 Align Credits.",
-    bodyMobile: "No more hunting for who insures your car or where your 401(k) lives. One tap away. No passwords, just links. +2 credits each.",
+    // 2026-12-09, per Alex: people think they're "doing a tutorial" and skip this, so invite
+    // them to do one together. CTA opens the Bank section with its search box focused.
+    body: "No more scrambling to remember who insures your car or which site your 401(k) is on. Let's add one together, starting with your bank. No passwords, just a link, and it earns 2 Align Credits.",
+    bodyMobile: "No more hunting for who insures your car or where your 401(k) lives. Let's add one together, starting with your bank. No passwords. +2 credits.",
     // 1Rivet, per Alex: "account" made people think they had to connect one.
-    cta: 'Add my first favorite →',
+    cta: "Let's add one together →",
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "we prob should add a small,
     // non bolded do it later button below the Add my first account CTA."
     // #tutSkip is already exactly that (11px, #aaa, no bold) -- every
@@ -6733,7 +6735,7 @@
       // showTutStep(tutStep + 1) call already re-locks it correctly when
       // the tour resumes, so no separate re-lock needed on the way back.
       tutScrollUnlock();
-      openAccountsScreen();
+      openAccountsScreen('bank'); // 2026-12-09: "let's add one together, starting with your bank"
       return;
     }
     showTutStep(tutStep + 1);
