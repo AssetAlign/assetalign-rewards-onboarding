@@ -1994,7 +1994,7 @@
   <div class="disclosure-box accscreen-box">
     <div class="disclosure-header">
       <h2>My Financial Favorites</h2>
-      <p>This isn't account linking — no login, no data pulled from anywhere. Just a simple way to keep track of who you use, so you're always organized.</p>
+      <p>This isn't account linking — no login, no data pulled from anywhere. Just a simple way to keep track of who you use, so you're always organized. Start typing in any box, then tap your provider when it pops up.</p>
     </div>
     <div class="disclosure-body" id="accountsScreenBody"></div>
     <div class="disclosure-footer">
@@ -5014,7 +5014,7 @@
       naToggle +
       (tilesHtml ? '<div class="accscreen-tiles">' + tilesHtml + '</div>' : '') +
       '<div class="accscreen-search-wrap">' +
-      '<input type="text" class="accscreen-search-input" id="accscreenSearch_' + cat.key + '" placeholder="Start typing ' + (FAV_SEARCH_NOUN[cat.key] || cat.label.toLowerCase()) + ', then tap it when it pops up" oninput="filterCategorySearch(\'' + cat.key + '\', this.value)">' +
+      '<input type="text" class="accscreen-search-input" id="accscreenSearch_' + cat.key + '" placeholder="Start typing ' + (FAV_SEARCH_NOUN[cat.key] || cat.label.toLowerCase()) + '…" oninput="filterCategorySearch(\'' + cat.key + '\', this.value)">' +
       '<div class="accscreen-search-results" id="accscreenResults_' + cat.key + '"></div>' +
       '</div>' +
       '</div>';
@@ -5027,7 +5027,7 @@
     container.innerHTML = ACCOUNT_CATEGORIES.map(function (cat) { return renderCategorySection(cat, accounts, naMap); }).join('');
   }
   // 2026-12-10, per Alex: tell people to start typing and that matches pop up (was "Search banks…").
-  const FAV_SEARCH_NOUN = { bank: 'your bank', retirement: 'your 401(k) or IRA provider', brokerage: 'your brokerage', mortgage: 'your mortgage lender', lifeinsurance: 'your life insurance company', autoinsurance: 'your car insurance company', homeinsurance: 'your home insurance company', creditcard: 'your credit card' };
+  const FAV_SEARCH_NOUN = { bank: 'your bank', retirement: 'your 401(k) provider', brokerage: 'your brokerage', mortgage: 'your mortgage lender', lifeinsurance: 'your life insurer', autoinsurance: 'your car insurer', homeinsurance: 'your home insurer', creditcard: 'your credit card' };
   function filterCategorySearch(key, term) {
     term = term.trim().toLowerCase();
     const resultsEl = document.getElementById('accscreenResults_' + key);
@@ -5714,20 +5714,19 @@
     const L = window.aacalcLast;
     if (!L || !L.decSeries || L.decSeries.length < 2) return '';
     const W = compact ? 150 : 300, H = compact ? 44 : 84, pad = 3;
-    const max = Math.max.apply(null, L.advSeries) || 1, n = L.decSeries.length - 1;
+    const max = Math.max.apply(null, L.decSeries) || 1, n = L.decSeries.length - 1;
     const pts = function (arr) { return arr.map(function (v, i) { return (pad + i / n * (W - 2 * pad)).toFixed(1) + ' ' + (H - pad - v / max * (H - 2 * pad)).toFixed(1); }); };
-    const dec = pts(L.decSeries), adv = pts(L.advSeries);
+    const dec = pts(L.decSeries);
     const area = 'M' + dec.join(' L') + ' L' + (W - pad) + ' ' + (H - pad) + ' L' + pad + ' ' + (H - pad) + ' Z';
     const end = dec[dec.length - 1].split(' ');
     const svg = '<svg class="calc-peek-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">'
-      + '<path d="M' + adv.join(' L') + '" fill="none" stroke="rgba(244,211,94,0.45)" stroke-width="1.5" stroke-dasharray="4 4"/>'
       + '<path d="' + area + '" fill="rgba(244,211,94,0.16)"/>'
       + '<path d="M' + dec.join(' L') + '" fill="none" stroke="#F4D35E" stroke-width="' + (compact ? 2 : 2.5) + '" stroke-linecap="round"/>'
       + '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="' + (compact ? 3 : 4) + '" fill="#F4D35E"/></svg>';
     if (compact) return svg;
     return '<div class="calc-peek">'
       + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits by ' + L.endAge + '</span></div>'
-      + '<div class="calc-peek-cap">What decisions like this one could add up to, with your credits invested for potential growth. The dashed line shows what a financial plan could add.</div>'
+      + '<div class="calc-peek-cap">What decisions like this one could add up to, with your credits invested for potential growth. Tap below to see what a financial plan could add.</div>'
       + svg + '</div>';
   }
   function openCalc() {
