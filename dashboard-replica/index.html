@@ -5006,7 +5006,7 @@
       naToggle +
       (tilesHtml ? '<div class="accscreen-tiles">' + tilesHtml + '</div>' : '') +
       '<div class="accscreen-search-wrap">' +
-      '<input type="text" class="accscreen-search-input" id="accscreenSearch_' + cat.key + '" placeholder="Search ' + cat.label.toLowerCase() + '…" oninput="filterCategorySearch(\'' + cat.key + '\', this.value)">' +
+      '<input type="text" class="accscreen-search-input" id="accscreenSearch_' + cat.key + '" placeholder="Start typing ' + (FAV_SEARCH_NOUN[cat.key] || cat.label.toLowerCase()) + ', then tap it when it pops up" oninput="filterCategorySearch(\'' + cat.key + '\', this.value)">' +
       '<div class="accscreen-search-results" id="accscreenResults_' + cat.key + '"></div>' +
       '</div>' +
       '</div>';
@@ -5018,6 +5018,8 @@
     const naMap = getAccountNAMap();
     container.innerHTML = ACCOUNT_CATEGORIES.map(function (cat) { return renderCategorySection(cat, accounts, naMap); }).join('');
   }
+  // 2026-12-10, per Alex: tell people to start typing and that matches pop up (was "Search banks…").
+  const FAV_SEARCH_NOUN = { bank: 'your bank', retirement: 'your 401(k) or IRA provider', brokerage: 'your brokerage', mortgage: 'your mortgage lender', lifeinsurance: 'your life insurance company', autoinsurance: 'your car insurance company', homeinsurance: 'your home insurance company', creditcard: 'your credit card' };
   function filterCategorySearch(key, term) {
     term = term.trim().toLowerCase();
     const resultsEl = document.getElementById('accscreenResults_' + key);
