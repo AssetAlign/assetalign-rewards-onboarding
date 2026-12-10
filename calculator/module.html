@@ -109,7 +109,7 @@
       </div>
       <div class="aacalc-ctl aacalc-dec-only">
         <div class="aacalc-ctl-row"><span class="aacalc-lbl">Years</span><span class="aacalc-val" id="aacalcYrsVal">30</span></div>
-        <input type="range" id="aacalcYrs" min="5" max="30" step="1" value="30" aria-label="Years">
+        <input type="range" id="aacalcYrs" min="5" max="45" step="1" value="30" aria-label="Years">
       </div>
       <div class="aacalc-ctl aacalc-full-only">
         <div class="aacalc-ctl-row"><span class="aacalc-lbl">Your age<i id="aacalcAgeSrc"></i></span><span class="aacalc-val" id="aacalcAgeVal">40</span></div>
@@ -164,7 +164,9 @@
 (function () {
   'use strict';
   var AACALC_DEFAULTS = {
-    decisions: 100,   // everyday decision credits per year (Alex, 2026-12-09)
+    decisions: 100,   // everyday decision credits per year (Alex, 2026-12-09): ~10 decisions x ~10 credits
+    lifeMoves: 50,    // 2026-12-10, per Alex (from the ChatGPT "Charlie" model, ~150/yr total): average per year from
+                      // bigger life moves, e.g. a life policy (~140), an estate plan; no mortgage/home-purchase credits (RESPA)
     credRet: 7,       // credits invested for potential growth. Was 8; set equal to balGrow so credits
                       // aren't assumed to out-earn the same markets (sanity pass 2026-12-09)
     balGrow: 7,       // investment growth on 401(k) and advisor-managed money
@@ -231,8 +233,8 @@
       k401 = k401 * (1 + gr) + Math.min(p * A.deferPct / 100, limitAt(a)) + p * A.match / 100;
       managed = managed * (1 + gr);
       while (nextRoll <= y) { managed += k401; k401 = 0; rollovers++; nextRoll += A.tenure; }
-      d = d * (1 + r) + A.decisions;
-      w = w * (1 + r) + A.decisions + managed * rate;
+      d = d * (1 + r) + A.decisions + A.lifeMoves;
+      w = w * (1 + r) + A.decisions + A.lifeMoves + managed * rate;
       dec.push(d); adv.push(w);
     }
     return { dec: dec, adv: adv, rate: rate, start: s, managed: managed, k401: k401, rollovers: rollovers };
@@ -276,7 +278,7 @@
   function render() {
     var inline = !!window.aacalcDecisionsOnly, saved = A.decisions;
     g('aacalc').classList.toggle('aacalc-inline', inline);
-    if (inline) A.decisions = +nDecEl.value * (AACALC_DEFAULTS.decisions / 10);
+    if (inline) A.decisions = +nDecEl.value * (AACALC_DEFAULTS.decisions / 10);  // ~10 credits per everyday decision
     try { renderCore(inline); } finally { A.decisions = saved; }
   }
   function renderCore(inline) {
@@ -317,7 +319,7 @@
       ? 'put the 401(k) maximum in each year (' + c(6) + '$24,500 in 2026, more at 50+)'
       : 'save ' + A.deferPct + '% of pay' + c(5) + ' (up to the 401(k) limit' + c(6) + ')';
     g('aacalcFoot').innerHTML =
-      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years (30 years, or until age ' + A.retire + ' if that comes first)' + c('a') + '. You earn about ' + A.decisions + ' credits a year from everyday decisions' + c('a') + ', starting from your current ' + p.start + '. ' +
+      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years' + (inline ? '' : ' (30 years, or until age ' + A.retire + ' if that comes first)') + c('a') + '. You earn about ' + A.decisions + ' credits a year from everyday decisions, plus about ' + A.lifeMoves + ' a year on average from bigger life moves like getting a life insurance policy or setting up an estate plan' + c('a') + ', starting from your current ' + p.start + '. ' +
       'With an advisor, you also earn credits each year on the savings your advisor manages. We assume you ' + saveLine +
       ', plus a ' + A.match + '% employer contribution' + c(4) + '. Money in a current employer’s plan usually can’t move until you leave, so we assume your first job change about ' +
       (Math.round(A.tenure / 2 * 10) / 10) + ' years in, then one about every ' + A.tenure + ' years' + c(7) + '. Each time, your 401(k) rolls over to your advisor.</p>' +
