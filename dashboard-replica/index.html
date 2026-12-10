@@ -930,6 +930,13 @@
     .accounts-tile-status { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
     .accounts-tile-status-empty { color: var(--muted); background: var(--white); border: 1px dashed var(--border); }
     .fav-coin { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 15px; padding: 0 4px; margin-left: 3px; border-radius: 99px; background: var(--yellow); color: #5c4500; font-size: 8.5px; font-weight: 800; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.15); vertical-align: middle; }
+    .calc-focus { margin-top: 18px; padding: 20px; border-radius: 14px; background: rgba(244,211,94,0.12); border: 1.5px solid rgba(244,211,94,0.6); text-align: center; }
+    .calc-focus-q { font-size: 19px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 6px; }
+    .calc-focus-sub { font-size: 13px; color: rgba(255,255,255,0.82); line-height: 1.5; margin-bottom: 14px; }
+    .calc-focus-btn { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: var(--yellow); color: var(--navy); font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .calc-focus-btn:hover { background: #f7dd7e; }
+    .calc-back-link { display: block; margin: 12px auto 0; background: none; border: none; color: rgba(255,255,255,0.78); font-family: 'Outfit', sans-serif; font-size: 13px; text-decoration: underline; cursor: pointer; }
+    .calc-back-link:hover { color: #fff; }
     .nudge-calc-teaser { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.88); font-family: 'Outfit', sans-serif; font-size: 13px; line-height: 1.45; text-align: left; cursor: pointer; }
     .nudge-calc-teaser b { color: var(--yellow); font-weight: 700; }
     .nudge-calc-teaser:hover { background: rgba(255,255,255,0.12); }
@@ -5597,8 +5604,13 @@
       <button type="button" class="passport-fill-badge" style="width:100%; justify-content:center; margin-bottom:6px;" onclick="this.nextElementSibling.style.display='block'; this.style.display='none';">${PASSPORT_ICON_SVG} Your Financial Passport travels with you →</button>
       <div class="passport-popover">${aaPassportPopoverHtml(passportExplainer, passportFields, PASSPORT_ALL_KEYS.length)}</div>
       <div class="nudge-credits-badge" style="margin-top:10px;">● +10 Align Credits added</div>
-      <button type="button" class="nudge-calc-teaser" onclick="openCalc()"><span class="nct-ico">📈</span><span><b>See what decisions like this could grow to by 65 →</b></span></button>
-      <button class="btn-nudge-submit" style="margin-top:16px;" onclick="returnToDashboardChecklist()">Back to my dashboard →</button>
+      <!-- 2026-12-10, per Alex: the calculator is THE focus point after the car requote. -->
+      <div class="calc-focus">
+        <div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>
+        <div class="calc-focus-sub">Decisions like this one add up, and your credits are invested for potential growth.</div>
+        <button type="button" class="calc-focus-btn" onclick="openCalc()">📈 Show me →</button>
+      </div>
+      <button type="button" class="calc-back-link" onclick="returnToDashboardChecklist()">Back to my dashboard</button>
     `;
   }
 
