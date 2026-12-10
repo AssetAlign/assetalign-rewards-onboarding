@@ -2599,16 +2599,16 @@
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
-    g('aacalcHead').innerHTML = 'By ' + endAge + ', your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    g('aacalcHead').innerHTML = 'In ' + years + ' years, your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
     g('aacalcSub').innerHTML = on
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
-      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> by ' + endAge + '.';
+      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> over those ' + years + ' years.';
     chart(p, age, on);
     // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
-    window.aacalcLast = { age: age, endAge: endAge, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
+    window.aacalcLast = { age: age, endAge: endAge, years: years, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
 
     // Citation superscripts -> ../sources/ (numbers match sources/index.html; "a" = AssetAlign assumption)
     var c = function (n) { return '<sup><a href="../sources/#' + (n === 'a' ? 'assumptions' : 'src-' + n) + '" target="_blank" rel="noopener" style="color:inherit;">' + (n === 'a' ? '†' : n) + '</a></sup>'; };
@@ -5704,7 +5704,7 @@
   // 2026-12-09: the calculator's way in, right above the plan offer.
   function calcTeaserHtml() {
     const lead = dashboardProgress.autoInsuranceDone ? 'That check just earned you 10 Align Credits. ' : '';
-    return '<button type="button" class="nudge-calc-teaser" onclick="openCalc()"><span class="nct-text">' + lead + '<b>See what decisions like this could grow to by 65 →</b></span>' + calcPeekHtml(true) + '</button>';
+    return '<button type="button" class="nudge-calc-teaser" onclick="openCalc()"><span class="nct-text">' + lead + '<b>See what decisions like this could grow to over time →</b></span>' + calcPeekHtml(true) + '</button>';
   }
   // 2026-12-10, per Alex: "tease the calculator with a graph... people should think, wow, if I
   // just do this stuff here I'm good." Their own decisions-only number + a rising line, with the
@@ -5725,7 +5725,7 @@
       + '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="' + (compact ? 3 : 4) + '" fill="#F4D35E"/></svg>';
     if (compact) return svg;
     return '<div class="calc-peek">'
-      + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits by ' + L.endAge + '</span></div>'
+      + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits in ' + (L.years || (L.endAge - L.age)) + ' years</span></div>'
       + '<div class="calc-peek-cap">What decisions like this one could add up to, with your credits invested for potential growth. Tap below to see what a financial plan could add.</div>'
       + svg + '</div>';
   }
