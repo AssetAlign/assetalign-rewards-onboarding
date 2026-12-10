@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>AssetAlign — Get rewarded for the money decisions you already make</title>
+<!--
+  "CEO cut" onboarding — 2026-12-10, per Alex: "if you were getting paid on the adoption rate of users,
+  what would you come up with... develop your own separate onboarding... full creative power."
+  Separate from onboarding-replica/ (nothing there changes). Built on the patterns the big rewards
+  programs use: lead with the reward, hand it over instantly, one tap per screen, a running total that
+  climbs as you go, an "I could have this" number, then an immediate first win.
+  Rules still applied: credits only (no dollar value per credit), growth always hedged, vesting in the
+  fine print, ERISA-safe ("made available by"), no home-purchase/mortgage earning events (RESPA),
+  no invented stats or testimonials, no real names. Hands off to the existing dashboard at the end.
+-->
+<style>
+  :root { --navy: #1a3a5c; --gold: #c8a84b; --gold-d: #a07f22; --gold-bg: #faf3df; --ink: #1a1a1a; --muted: #6b6b6b; --line: rgba(0,0,0,0.1); --bg: #f5f5f3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .app { max-width: 440px; min-height: 100%; margin: 0 auto; background: #fff; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  @media (min-width: 520px) { body { padding: 28px 0; } .app { min-height: calc(100vh - 56px); border-radius: 18px; box-shadow: 0 2px 24px rgba(26,58,92,0.08); } }
+  .top { display: flex; align-items: center; gap: 12px; padding: 16px 20px 6px; }
+  .back { background: none; border: none; font-size: 22px; color: #999; cursor: pointer; width: 28px; visibility: hidden; }
+  .back.on { visibility: visible; }
+  .bar { flex: 1; height: 4px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--navy); border-radius: 4px; transition: width .45s ease; }
+  .wallet { font-size: 12px; font-weight: 700; color: var(--gold-d); background: var(--gold-bg); border-radius: 999px; padding: 4px 10px; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+  .wallet.on { opacity: 1; }
+  .wallet.bump { animation: bump .5s ease; }
+  @keyframes bump { 40% { transform: scale(1.18); } }
+
+  .screen { display: none; flex: 1; flex-direction: column; padding: 18px 24px 24px; animation: in .35s ease; }
+  .screen.on { display: flex; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .grow { flex: 1; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-d); margin-bottom: 10px; }
+  h1 { font-size: 34px; line-height: 1.08; letter-spacing: -0.02em; color: var(--navy); font-weight: 800; }
+  h2 { font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; color: var(--navy); font-weight: 800; }
+  .lead { font-size: 16px; line-height: 1.5; color: #333; margin-top: 14px; }
+  .small { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .cta { display: block; width: 100%; padding: 17px; border: none; border-radius: 14px; background: var(--navy); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: transform .1s, background .2s; }
+  .cta:active { transform: scale(.98); }
+  .cta.gold { background: var(--gold); color: var(--navy); }
+  .ghost { display: block; width: 100%; padding: 12px; margin-top: 6px; border: none; background: none; color: #888; font-family: inherit; font-size: 14px; cursor: pointer; }
+  .fine { font-size: 10.5px; color: #aaa; line-height: 1.45; margin-top: 14px; text-align: center; }
+  .fine a { color: #aaa; }
+
+  /* S1 hook */
+  .hero-card { margin: 26px 0 8px; border-radius: 18px; padding: 22px; background: linear-gradient(135deg, #1a3a5c 0%, #24507d 100%); color: #fff; position: relative; overflow: hidden; }
+  .hero-card::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(200,168,75,0.45), transparent 70%); }
+  .hc-k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+  .hc-v { font-size: 44px; font-weight: 800; color: #f1d68a; margin-top: 4px; letter-spacing: -0.02em; }
+  .hc-s { font-size: 14px; opacity: .9; margin-top: 2px; }
+  .ticks { display: grid; gap: 10px; margin: 18px 0 6px; }
+  .tick { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
+  .tick b { color: var(--navy); }
+  .tick .dot { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--gold-bg); color: var(--gold-d); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .made { display: inline-block; font-size: 12px; color: #2e6b3f; background: #e9f5ec; border-radius: 999px; padding: 5px 12px; margin-bottom: 18px; }
+
+  /* S2 reveal */
+  .gift { margin: 30px auto 10px; width: 230px; height: 150px; border-radius: 18px; background: repeating-linear-gradient(45deg, #24507d 0 14px, #1f4870 14px 28px); display: flex; align-items: center; justify-content: center; color: #f1d68a; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 10px 30px rgba(26,58,92,.25); user-select: none; transition: transform .2s; position: relative; }
+  .gift:hover { transform: translateY(-2px) rotate(-1deg); }
+  .gift.open { background: #fff; color: var(--navy); border: 2px solid var(--gold); cursor: default; transform: none; animation: pop .5s ease; flex-direction: column; }
+  @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .gift .gv { font-size: 52px; letter-spacing: -0.02em; color: var(--navy); }
+  .gift .gl { font-size: 13px; color: var(--gold-d); font-weight: 700; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.4s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(520px) rotate(540deg); opacity: 0; } }
+
+  /* S3 goal */
+  .goals { display: grid; gap: 10px; margin-top: 22px; }
+  .goal { display: flex; align-items: center; gap: 14px; padding: 15px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink); cursor: pointer; text-align: left; transition: border-color .15s, background .15s, transform .1s; }
+  .goal:hover { border-color: var(--navy); }
+  .goal.sel { border-color: var(--navy); background: #f2f6fa; transform: scale(.99); }
+  .goal span { font-size: 24px; }
+
+  /* S4 swipe deck */
+  .meter { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--gold-bg); }
+  .meter .mk { font-size: 12.5px; color: var(--gold-d); font-weight: 700; }
+  .meter .mv { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .meter .mv.bump { animation: bump .45s ease; display: inline-block; }
+  .deck { position: relative; height: 230px; margin: 18px 0 10px; }
+  .dcard { position: absolute; inset: 0; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(26,58,92,0.12); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px; touch-action: none; user-select: none; cursor: grab; transition: transform .3s ease, opacity .3s ease; }
+  .dcard.back1 { transform: translateY(10px) scale(.96); opacity: .7; }
+  .dcard.back2 { transform: translateY(20px) scale(.92); opacity: .4; }
+  .dcard .di { font-size: 46px; }
+  .dcard .dl { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 10px; line-height: 1.25; }
+  .dcard .dp { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--gold-d); background: var(--gold-bg); border-radius: 999px; padding: 4px 12px; }
+  .dcard .stamp { position: absolute; top: 18px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 8px; border: 2px solid; opacity: 0; }
+  .dcard .stamp.l { left: 16px; color: var(--navy); border-color: var(--navy); transform: rotate(-10deg); }
+  .dcard .stamp.r { right: 16px; color: var(--gold-d); border-color: var(--gold); transform: rotate(10deg); }
+  .deck-count { text-align: center; font-size: 12px; color: #999; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .choice { padding: 14px 10px; border-radius: 14px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .choice.r { border-color: var(--gold); color: var(--gold-d); }
+  .choice:active { transform: scale(.98); }
+  .skipone { display: block; margin: 8px auto 0; background: none; border: none; color: #999; font-family: inherit; font-size: 13px; cursor: pointer; }
+
+  /* S5 the number */
+  .bignum { font-size: 64px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; line-height: 1; margin-top: 18px; }
+  .bignum small { font-size: 18px; font-weight: 700; color: var(--gold-d); letter-spacing: 0; }
+  .spark { margin: 18px 0 6px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .split div { border-radius: 12px; background: #f7f7f5; padding: 12px; }
+  .split .k { font-size: 11.5px; color: var(--muted); }
+  .split .v { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .plus { margin-top: 14px; padding: 14px; border-radius: 14px; border: 1.5px dashed var(--gold); background: #fffdf6; font-size: 14px; line-height: 1.5; }
+  .plus b { color: var(--navy); }
+
+  /* S6 first win */
+  .win { margin-top: 20px; border-radius: 18px; border: 1px solid var(--line); padding: 18px; box-shadow: 0 6px 20px rgba(26,58,92,0.08); }
+  .win .wt { display: flex; justify-content: space-between; align-items: center; }
+  .win .wb { font-size: 12px; font-weight: 800; color: var(--gold-d); background: var(--gold-bg); border-radius: 999px; padding: 4px 10px; }
+  .win .wh { font-size: 19px; font-weight: 800; color: var(--navy); margin-top: 10px; line-height: 1.3; }
+  .win .ws { font-size: 14px; color: #444; line-height: 1.5; margin-top: 6px; }
+  .steps3 { display: flex; gap: 8px; margin-top: 12px; }
+  .steps3 div { flex: 1; text-align: center; font-size: 11.5px; color: var(--muted); padding: 8px 4px; background: #f7f7f5; border-radius: 10px; }
+  .steps3 b { display: block; font-size: 15px; color: var(--navy); }
+  sup a { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" onclick="prev()" aria-label="Back">‹</button>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="wallet" id="wallet">● <span id="walletN">0</span></div>
+  </div>
+
+  <!-- 1. HOOK: the reward first, the idea in one line, one button. -->
+  <section class="screen on" id="s1">
+    <div class="grow">
+      <div class="made" id="made">Made available to you by your employer</div>
+      <h1 id="hi">Get rewarded for the money decisions you already make.</h1>
+      <p class="lead">Think credit card points, but for checking your insurance, your 401(k), your will. Your rewards are invested for potential growth.</p>
+      <div class="hero-card">
+        <div class="hc-k">Waiting for you</div>
+        <div class="hc-v">25 credits</div>
+        <div class="hc-s">Yours just for joining. Zero cost to you.</div>
+      </div>
+    </div>
+    <button class="cta" onclick="next()">Claim my 25 credits →</button>
+    <div class="fine">About 2 minutes. No account linking, no passwords.</div>
+  </section>
+
+  <!-- 2. INSTANT WIN: hand the reward over before asking for anything. -->
+  <section class="screen" id="s2">
+    <div class="grow" style="text-align:center;">
+      <div class="eyebrow">Your welcome bonus</div>
+      <h2 id="s2h">Tap to open.</h2>
+      <div class="gift" id="gift" onclick="openGift()">🎁 Tap to open</div>
+      <p class="lead" id="s2p" style="opacity:0;transition:opacity .4s;">That's your first <b>25 Align Credits</b>, already invested for potential growth. Now let's see how many more you're leaving on the table.</p>
+    </div>
+    <div class="fine" style="margin:0 0 12px;">Credits are subject to vesting and program terms.</div>
+    <button class="cta" id="s2cta" onclick="next()" style="opacity:.35;pointer-events:none;">Show me →</button>
+  </section>
+
+  <!-- 3. ONE TAP: what the credits are working toward (personalizes everything after). -->
+  <section class="screen" id="s3">
+    <div class="grow">
+      <div class="eyebrow">One quick tap</div>
+      <h2>What should your credits work toward?</h2>
+      <div class="goals" id="goals"></div>
+    </div>
+  </section>
+
+  <!-- 4. THE GAME: one decision at a time, swipe or tap; the yearly total climbs. -->
+  <section class="screen" id="s4">
+    <div>
+      <div class="eyebrow">Your year of money decisions</div>
+      <h2>Do you do this?</h2>
+      <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits / year</span></span></div>
+    </div>
+    <div class="deck" id="deck"></div>
+    <div class="deck-count" id="deckCount"></div>
+    <div class="choices">
+      <button class="choice" onclick="decide('do')">✓ I already do</button>
+      <button class="choice r" onclick="decide('should')">I should →</button>
+    </div>
+    <button class="skipone" onclick="decide('skip')">Not for me</button>
+  </section>
+
+  <!-- 5. THE NUMBER: "I could have this." -->
+  <section class="screen" id="s5">
+    <div class="grow">
+      <div class="eyebrow" id="s5e">Your number</div>
+      <h2 id="s5h">Same decisions. Every year. Invested.</h2>
+      <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
+      <div class="small" id="bigSub" style="margin-top:6px;"></div>
+      <div class="spark" id="spark"></div>
+      <div class="split">
+        <div><div class="k">Credits a year</div><div class="v" id="perYr">0</div></div>
+        <div><div class="k">In 10 years</div><div class="v" id="in10">0</div></div>
+      </div>
+      <div class="plus">➕ <b>Want more?</b> Work with a vetted advisor through AssetAlign and you earn credits every year on the money they help you manage, too.</div>
+    </div>
+    <button class="cta" onclick="next()">Start earning →</button>
+    <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Credits are invested for potential growth, assumed at 7% a year; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
+  </section>
+
+  <!-- 6. FIRST WIN: the easiest real decision, right now. -->
+  <section class="screen" id="s6">
+    <div class="grow">
+      <div class="eyebrow">Your first credits</div>
+      <h2>Earn 10 more in about 2 minutes.</h2>
+      <div class="win">
+        <div class="wt"><span style="font-size:28px;">🚗</span><span class="wb">+10 credits</span></div>
+        <div class="wh">Are you overpaying for car insurance?</div>
+        <div class="ws">On average, The Zebra's customers save $440 a year<sup><a href="../sources/#src-9" target="_blank" rel="noopener">9</a></sup>. Checking is free, there's nothing to buy, and you earn 10 credits just for looking.</div>
+        <div class="steps3"><div><b>1</b>A few taps</div><div><b>2</b>See your rate</div><div><b>3</b>Get 10 credits</div></div>
+      </div>
+    </div>
+    <button class="cta gold" onclick="finish(true)">Check my rate, earn 10 →</button>
+    <button class="ghost" onclick="finish(false)">Take me to my dashboard</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var employer = qs.get('employer_name');
+  if (employer) document.getElementById('made').textContent = 'Made available to you by ' + employer;
+  var NAME = qs.get('name') || qs.get('first_name') || 'Sarah';
+  document.getElementById('hi').textContent = NAME + ', get rewarded for the money decisions you already make.';
+
+  var GOALS = [
+    { id: 'home', icon: '🏠', label: 'A home of my own', toward: 'your down payment' },
+    { id: 'debt', icon: '💳', label: 'Paying down debt', toward: 'paying down your debt' },
+    { id: 'retire', icon: '🌅', label: 'Retiring comfortably', toward: 'your retirement' },
+    { id: 'invest', icon: '📈', label: 'Building wealth', toward: 'building your wealth' },
+    { id: 'protect', icon: '🛡️', label: 'Protecting my family', toward: 'protecting your family' }
+  ];
+  // Same 14 decisions and point values as onboarding-replica's year screen (sum 150/yr = the calculator's
+  // 100 everyday + 50 life moves). Actions, never purchases: "requote", not "buy". No home-purchase items (RESPA).
+  var DECK = [
+    { id: 'car', icon: '🚗', label: 'Requote your car insurance (twice a year)', pts: 20 },
+    { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
+    { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 },
+    { id: 'benefits', icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
+    { id: 'homeins', icon: '🏠', label: 'Requote your home or renters insurance', pts: 10 },
+    { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
+    { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
+    { id: 'will', icon: '📜', label: 'Set up or update your will', pts: 25 },
+    { id: 'checkup', icon: '✅', label: 'Your yearly Financial Checkup', pts: 15 },
+    { id: 'loans', icon: '🎓', label: 'Review your student or car loan payments', pts: 10 },
+    { id: 'credit', icon: '💳', label: 'Check your credit report', pts: 5 },
+    { id: 'emerg', icon: '🛟', label: 'Top up your emergency fund', pts: 5 },
+    { id: 'subs', icon: '🔁', label: 'Cut subscriptions you don’t use', pts: 5 },
+    { id: 'rates', icon: '🔔', label: 'Watch for insurance rate changes', pts: 5 }
+  ];
+  var S = { step: 1, goal: null, picks: {}, i: 0, credits: 0 };
+  var TOTAL = 6;
+
+  function show(n) {
+    S.step = n;
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
+    document.getElementById('s' + n).classList.add('on');
+    document.getElementById('bar').style.width = Math.round((n - 1) / (TOTAL - 1) * 100) + '%';
+    document.getElementById('back').classList.toggle('on', n > 1 && n !== 2);
+    if (n === 4) renderDeck();
+    if (n === 5) renderNumber();
+    window.scrollTo(0, 0);
+  }
+  window.next = function () { show(Math.min(TOTAL, S.step + 1)); };
+  window.prev = function () { show(Math.max(1, S.step - (S.step === 3 ? 2 : 1))); };
+
+  function setWallet(v) {
+    var w = document.getElementById('wallet'); w.classList.add('on');
+    var from = S.credits; S.credits = v;
+    countUp(document.getElementById('walletN'), from, v, 700);
+    w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
+  }
+  function countUp(el, from, to, ms) {
+    var t0 = performance.now();
+    (function tick(t) { var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick); })(t0);
+  }
+
+  // 2. reveal
+  window.openGift = function () {
+    var g = document.getElementById('gift'); if (g.classList.contains('open')) return;
+    g.classList.add('open'); g.innerHTML = '<span class="gv">+25</span><span class="gl">ALIGN CREDITS</span>';
+    var c = document.createElement('div'); c.className = 'confetti';
+    var colors = ['#c8a84b', '#1a3a5c', '#f1d68a', '#7fa7d1'];
+    for (var i = 0; i < 40; i++) { var b = document.createElement('i'); b.style.left = Math.random() * 100 + '%'; b.style.background = colors[i % 4]; b.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(b); }
+    document.querySelector('.app').appendChild(c); setTimeout(function () { c.remove(); }, 2200);
+    document.getElementById('s2h').textContent = 'They’re yours.';
+    document.getElementById('s2p').style.opacity = 1;
+    var cta = document.getElementById('s2cta'); cta.style.opacity = 1; cta.style.pointerEvents = 'auto';
+    setWallet(25);
+  };
+
+  // 3. goal (one tap auto-advances)
+  document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.id + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
+  document.getElementById('goals').addEventListener('click', function (e) {
+    var b = e.target.closest('.goal'); if (!b) return;
+    S.goal = b.dataset.g;
+    document.querySelectorAll('.goal').forEach(function (x) { x.classList.toggle('sel', x === b); });
+    setTimeout(next, 260);
+  });
+
+  // 4. deck
+  function perYear() { return DECK.reduce(function (t, d) { var p = S.picks[d.id]; return t + (p === 'do' || p === 'should' ? d.pts : 0); }, 0); }
+  function renderDeck() {
+    var deck = document.getElementById('deck'); deck.innerHTML = '';
+    var rest = DECK.slice(S.i, S.i + 3);
+    if (!rest.length) { show(5); return; }
+    rest.slice().reverse().forEach(function (d, k) {
+      var pos = rest.length - 1 - k;
+      var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
+      el.innerHTML = '<span class="stamp l">Already do</span><span class="stamp r">I should</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+' + d.pts + ' credits / year</div>';
+      if (pos === 0) dragify(el);
+      deck.appendChild(el);
+    });
+    document.getElementById('deckCount').textContent = (S.i + 1) + ' of ' + DECK.length + ' · swipe left or right';
+  }
+  function dragify(el) {
+    var x0 = null, dx = 0;
+    el.addEventListener('pointerdown', function (e) { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+    el.addEventListener('pointermove', function (e) {
+      if (x0 === null) return; dx = e.clientX - x0;
+      el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)';
+      el.querySelector('.stamp.l').style.opacity = Math.max(0, Math.min(1, -dx / 80));
+      el.querySelector('.stamp.r').style.opacity = Math.max(0, Math.min(1, dx / 80));
+    });
+    function end() {
+      if (x0 === null) return; x0 = null; el.style.transition = '';
+      if (dx < -80) decide('do'); else if (dx > 80) decide('should');
+      else { el.style.transform = ''; el.querySelectorAll('.stamp').forEach(function (s) { s.style.opacity = 0; }); }
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  window.decide = function (how) {
+    var d = DECK[S.i]; if (!d) return;
+    S.picks[d.id] = how;
+    var top = document.querySelector('#deck .dcard:last-child');
+    if (top) { top.style.transition = 'transform .3s ease, opacity .3s ease'; top.style.transform = 'translateX(' + (how === 'do' ? -420 : how === 'should' ? 420 : 0) + 'px) ' + (how === 'skip' ? 'translateY(40px) scale(.9)' : 'rotate(' + (how === 'do' ? -18 : 18) + 'deg)'); top.style.opacity = 0; }
+    var m = document.getElementById('meter'), before = parseInt(m.textContent.replace(/,/g, ''), 10) || 0, after = perYear();
+    if (after !== before) { countUp(m, before, after, 400); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+    S.i++;
+    setTimeout(renderDeck, 260);
+  };
+
+  // 5. the number
+  function future(per, years) { var v = 25; for (var y = 0; y < years; y++) v = v * 1.07 + per; return v; }
+  function approx(v) { var s = v >= 100000 ? 1000 : v >= 1000 ? 100 : 10; return Math.round(v / s) * s; }
+  function renderNumber() {
+    var per = perYear() || 50, g = GOALS.filter(function (x) { return x.id === S.goal; })[0];
+    var n30 = approx(future(per, 30)), n10 = approx(future(per, 10));
+    document.getElementById('s5e').textContent = g ? 'Toward ' + g.toward : 'Your number';
+    countUp(document.getElementById('big'), 0, n30, 1200);
+    document.getElementById('bigSub').textContent = 'What your everyday decisions could grow to in 30 years, with your credits invested for potential growth.';
+    document.getElementById('perYr').textContent = '~' + per;
+    document.getElementById('in10').textContent = '~' + n10.toLocaleString('en-US');
+    var pts = [], W = 340, H = 90; for (var y = 0; y <= 30; y++) { var v = future(per, y); pts.push([6 + y / 30 * (W - 12), H - 6 - v / future(per, 30) * (H - 14)]); }
+    var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path><circle cx="' + pts[30][0] + '" cy="' + pts[30][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">30 years</text></svg>';
+  }
+
+  // 6. hand off to the existing dashboard
+  window.finish = function (startCar) {
+    var p = new URLSearchParams();
+    p.set('name', NAME); p.set('state', qs.get('state') || 'MA'); p.set('age', qs.get('age') || '38');
+    if (employer) p.set('employer_name', employer);
+    p.set('goal', S.goal || 'home'); p.set('credits', '25'); p.set('advisor_skipped', '1');
+    try { sessionStorage.setItem('aa_year_picks', JSON.stringify(S.picks)); } catch (e) {}
+    // startCar: the dashboard's first To Do is already the car-insurance check, so both buttons land there for now.
+    location.href = '../dashboard-replica/?' + p.toString();
+  };
+})();
+</script>
+</body>
+</html>
