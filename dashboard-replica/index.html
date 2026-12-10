@@ -941,7 +941,12 @@
     .nudge-calc-teaser .calc-peek-svg { margin: 0 0 0 auto; flex-shrink: 0; }
     .calc-focus-btn { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: var(--yellow); color: var(--navy); font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
     .calc-focus-btn:hover { background: #f7dd7e; }
-    #nudgeCard:not(.immersive) #nudgeLater .calc-back-link { display: none; }
+    #nudgeCard:not(.immersive) #nudgeLater .calc-back-link, #nudgeCard:not(.immersive) #nudgeLater .calc-focus { display: none; }
+    /* 2026-12-10: real calculator shown inline (sliders right there), decisions only. */
+    .calc-inline { text-align: left; }
+    .calc-inline .calc-focus-q, .calc-inline .calc-peek-cap { text-align: center; }
+    .calc-inline .aacalc { margin: 10px 0 0; padding: 0; background: transparent; border: none; box-shadow: none; }
+    .calc-inline .aacalc-top, .calc-inline .aacalc-sub, .calc-inline .aacalc-adv, .calc-inline .aacalc-legend { display: none; }
     .calc-back-link { display: block; margin: 12px auto 0; background: none; border: none; color: rgba(255,255,255,0.78); font-family: 'Outfit', sans-serif; font-size: 13px; text-decoration: underline; cursor: pointer; }
     .calc-back-link:hover { color: #fff; }
     .nudge-calc-teaser { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.88); font-family: 'Outfit', sans-serif; font-size: 13px; line-height: 1.45; text-align: left; cursor: pointer; }
@@ -2570,18 +2575,25 @@
   }
 
   function chart(p, age, on) {
-    var W = 220, H = 110, L = 4, R = 4, T = 8, B = 16, n = p.adv.length - 1, max = p.adv[n] || 1;
+    var decOnly = !!window.aacalcDecisionsOnly;
+    var W = 220, H = 110, L = 4, R = 4, T = 8, B = 16, n = p.adv.length - 1, max = (decOnly ? p.dec[n] : p.adv[n]) || 1;
     var x = function (i) { return L + (n ? i / n : 0) * (W - L - R); };
     var y = function (v) { return T + (1 - v / max) * (H - T - B); };
     var line = function (a) { return a.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); };
     var s = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="rgba(255,255,255,0.15)"/>';
+    if (decOnly) {
+      s += '<path d="' + line(p.dec) + ' L' + x(n) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z" fill="#F4D35E" opacity=".16"/>';
+      s += '<path d="' + line(p.dec) + '" fill="none" stroke="#F4D35E" stroke-width="2.4" stroke-linecap="round"/>';
+      s += '<circle cx="' + x(n) + '" cy="' + y(p.dec[n]) + '" r="3.5" fill="#F4D35E"/>';
+    } else {
     s += '<path d="' + line(p.adv) + ' L' + x(n) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z" fill="#F4D35E" opacity="' + (on ? .14 : .05) + '"/>';
     s += '<path d="' + line(p.adv) + '" fill="none" stroke="#F4D35E" stroke-width="2.2" stroke-linecap="round" ' + (on ? '' : 'stroke-dasharray="4 4" opacity=".5"') + '/>';
     s += '<path d="' + line(p.dec) + '" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round"/>';
     var end = on ? p.adv[n] : p.dec[n];
     s += '<circle cx="' + x(n) + '" cy="' + y(end) + '" r="3.5" fill="' + (on ? '#F4D35E' : '#fff') + '"/>';
-    s += '<text x="' + L + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)">Age ' + age + '</text>';
-    s += '<text x="' + (W - R) + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)" text-anchor="end">Age ' + (age + n) + '</text>';
+    }
+    s += '<text x="' + L + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)">Today</text>';
+    s += '<text x="' + (W - R) + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)" text-anchor="end">' + n + ' yrs</text>';
     g('aacalcChart').innerHTML = s;
   }
 
@@ -2595,18 +2607,22 @@
     var age = +ageEl.value, on = advEl.getAttribute('aria-checked') === 'true';
     var bal = roundNice(logFromSlider(+balEl.value, BAL_MIN, BAL_MAX));
     var pay = roundNice(logFromSlider(+payEl.value, PAY_MIN, PAY_MAX));
-    var years = Math.max(1, A.retire - age), endAge = age + years, p = project(age, bal, pay, years);
+    // 2026-12-10, per Alex: "32 years seems a little crazy" -- cap the horizon at 30 years and show it small on the chart axis.
+    // 2026-12-10: when the calculator is shown inline (dashboard reward / Maybe later screens) it's
+    // decisions-only: no advisor switch, and the chart scales to the person's own line.
+    if (window.aacalcDecisionsOnly) on = false;
+    var years = Math.max(1, Math.min(30, A.retire - age)), endAge = age + years, p = project(age, bal, pay, years);
     var dec = p.dec[years], adv = p.adv[years];
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
-    g('aacalcHead').innerHTML = 'In ' + years + ' years, your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    g('aacalcHead').innerHTML = 'Your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
     g('aacalcSub').innerHTML = on
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
-      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> over those ' + years + ' years.';
+      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b>.';
     chart(p, age, on);
     // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
     window.aacalcLast = { age: age, endAge: endAge, years: years, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
@@ -5430,8 +5446,10 @@
       const GOAL_TOWARD = { home: 'your down payment', debt: 'paying down your debt', invest: 'building your wealth', retire: 'your retirement', own: 'your home', protect: 'protecting your family' };
       const toward = GOAL_TOWARD[dashboardProgress.goal] || 'your goal';
       const cap = 'That\'s from the money decisions you already make, like checking your car insurance, with your credits invested for potential growth. Imagine what that could put toward ' + toward + '.';
-      laterPlan.innerHTML = '<div class="calc-focus"><div class="calc-focus-q">Here\'s what your everyday decisions could add up to.</div>' + calcPeekHtml(false, cap) + '<button type="button" class="calc-focus-btn" onclick="openCalcWithAdvisor()">See what a vetted advisor could add →</button></div>' + planOfferInlineHtml() + '<button type="button" class="calc-back-link" onclick="closeNudgeLater()">Back to my dashboard</button>';
+      parkCalc();
+      laterPlan.innerHTML = '<div class="calc-focus calc-inline"><div class="calc-focus-q">Here\'s what your everyday decisions could add up to.</div><div class="calc-peek-cap">' + cap + ' Move the sliders to make it yours.</div><div class="calc-inline-host"></div></div>' + planOfferInlineHtml() + '<button type="button" class="calc-back-link" onclick="closeNudgeLater()">Back to my dashboard</button>';
       fillPlanOfferTitle();
+      mountCalcInline(laterPlan.querySelector('.calc-inline-host'));
     }
     // SHELVED 2026-12-09, per Alex: no plan pop-up on "Maybe later" either; the offer
     // lives inline in the "Nice work." card now. Re-enable by restoring: showAdvisorIntroModal();
@@ -5591,6 +5609,7 @@
     captureZebraFormFields();
     document.getElementById('nudgeFinalize').style.display = 'none';
     const success = document.getElementById('nudgeSuccess');
+    parkCalc();
     success.innerHTML = `
       <div style="text-align:center; padding:16px 0;">
         <div style="font-size:28px; margin-bottom:10px;">🔍</div>
@@ -5615,6 +5634,7 @@
     const passportFields = aaPassportHandoffFields(PASSPORT_ALL_KEYS);
     const passportExplainer = "The Zebra's own quote engine has this from a real API connection — this is what already traveled ahead, so you won't be asked to re-enter it there.";
     const success = document.getElementById('nudgeSuccess');
+    parkCalc();
     success.innerHTML = `
       <div style="font-size:28px; margin-bottom:10px;">🛑</div>
       <div class="nudge-success-title">This is where it goes live.</div>
@@ -5624,13 +5644,14 @@
       <div class="passport-popover">${aaPassportPopoverHtml(passportExplainer, passportFields, PASSPORT_ALL_KEYS.length)}</div>
       <div class="nudge-credits-badge" style="margin-top:10px;">● +10 Align Credits added</div>
       <!-- 2026-12-10, per Alex: the calculator is THE focus point after the car requote. -->
-      <div class="calc-focus">
+      <div class="calc-focus calc-inline">
         <div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>
-        ${calcPeekHtml()}
-        <button type="button" class="calc-focus-btn" onclick="openCalc()">📈 Show me →</button>
+        <div class="calc-peek-cap">Move the sliders to make it yours. Credits are invested for potential growth.</div>
+        <div class="calc-inline-host"></div>
       </div>
       <button type="button" class="calc-back-link" onclick="returnToDashboardChecklist()">Back to my dashboard</button>
     `;
+    mountCalcInline(success.querySelector('.calc-inline-host'));
   }
 
   // ── WORKFLOW ROUTING ──
@@ -5722,19 +5743,22 @@
     if (typeof window.aacalcRefresh === 'function') { try { window.aacalcRefresh(); } catch (e) {} }
     const L = window.aacalcLast;
     if (!L || !L.decSeries || L.decSeries.length < 2) return '';
-    const W = compact ? 150 : 300, H = compact ? 44 : 84, pad = 3;
+    const W = compact ? 150 : 300, PH = compact ? 44 : 84, H = compact ? PH : PH + 14, pad = 3;
+    const yrs = L.years || (L.decSeries.length - 1);
     const max = Math.max.apply(null, L.decSeries) || 1, n = L.decSeries.length - 1;
-    const pts = function (arr) { return arr.map(function (v, i) { return (pad + i / n * (W - 2 * pad)).toFixed(1) + ' ' + (H - pad - v / max * (H - 2 * pad)).toFixed(1); }); };
+    const pts = function (arr) { return arr.map(function (v, i) { return (pad + i / n * (W - 2 * pad)).toFixed(1) + ' ' + (PH - pad - v / max * (PH - 2 * pad)).toFixed(1); }); };
     const dec = pts(L.decSeries);
-    const area = 'M' + dec.join(' L') + ' L' + (W - pad) + ' ' + (H - pad) + ' L' + pad + ' ' + (H - pad) + ' Z';
+    const area = 'M' + dec.join(' L') + ' L' + (W - pad) + ' ' + (PH - pad) + ' L' + pad + ' ' + (PH - pad) + ' Z';
     const end = dec[dec.length - 1].split(' ');
     const svg = '<svg class="calc-peek-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">'
       + '<path d="' + area + '" fill="rgba(244,211,94,0.16)"/>'
       + '<path d="M' + dec.join(' L') + '" fill="none" stroke="#F4D35E" stroke-width="' + (compact ? 2 : 2.5) + '" stroke-linecap="round"/>'
-      + '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="' + (compact ? 3 : 4) + '" fill="#F4D35E"/></svg>';
+      + '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="' + (compact ? 3 : 4) + '" fill="#F4D35E"/>'
+      + (compact ? '' : '<text x="' + pad + '" y="' + (H - 2) + '" font-size="10" fill="rgba(255,255,255,0.55)">Today</text><text x="' + (W - pad) + '" y="' + (H - 2) + '" font-size="10" fill="rgba(255,255,255,0.55)" text-anchor="end">' + yrs + ' yrs</text>')
+      + '</svg>';
     if (compact) return svg;
     return '<div class="calc-peek">'
-      + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits in ' + (L.years || (L.endAge - L.age)) + ' years</span></div>'
+      + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits</span></div>'
       + '<div class="calc-peek-cap">' + (cap || 'What decisions like this one could add up to, with your credits invested for potential growth. Tap below to see what a financial plan could add.') + '</div>'
       + svg + '</div>';
   }
@@ -5743,11 +5767,27 @@
     const adv = document.getElementById('aacalcAdv');
     if (adv && adv.getAttribute('aria-checked') !== 'true') adv.click();
   }
+  // The calculator is one DOM node (#aacalc). Inline screens borrow it; parkCalc() puts it back in
+  // the pop-in before anything re-renders those screens, so it's never destroyed.
+  function mountCalcInline(host) {
+    const c = document.getElementById('aacalc');
+    if (!host || !c) return;
+    host.appendChild(c);
+    window.aacalcDecisionsOnly = true;
+    if (typeof window.aacalcRefresh === 'function') window.aacalcRefresh();
+  }
+  function parkCalc() {
+    const c = document.getElementById('aacalc'), box = document.querySelector('#calcModal .calc-modal-box');
+    if (c && box && c.parentElement !== box) box.appendChild(c);
+    window.aacalcDecisionsOnly = false;
+  }
   function closeNudgeLater() {
+    parkCalc();
     setNudgeImmersive(false);
     setTimeout(function () { const c = document.getElementById('nudgeCard'); if (c) c.scrollIntoView({ behavior: 'auto', block: 'start' }); }, 150);
   }
   function openCalc() {
+    parkCalc();
     document.getElementById('calcModal').classList.add('show');
     if (typeof aaLockBodyScroll === 'function') aaLockBodyScroll();
     if (typeof window.aacalcRefresh === 'function') window.aacalcRefresh();
@@ -5783,6 +5823,7 @@
   // planning) — Alex: going pitch-to-pitch felt like jumping between
   // unrelated things rather than landing back somewhere coherent.
   function returnToDashboardChecklist() {
+    parkCalc();
     setNudgeImmersive(false);
     // 2026-12-09, per Alex ("where is the calculator?"): land on the "Nice work" card (calculator
     // link + plan offer) instead of the top of the page, where it was out of view.
