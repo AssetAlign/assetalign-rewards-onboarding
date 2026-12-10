@@ -220,18 +220,25 @@
   }
 
   function chart(p, age, on) {
-    var W = 220, H = 110, L = 4, R = 4, T = 8, B = 16, n = p.adv.length - 1, max = p.adv[n] || 1;
+    var decOnly = !!window.aacalcDecisionsOnly;
+    var W = 220, H = 110, L = 4, R = 4, T = 8, B = 16, n = p.adv.length - 1, max = (decOnly ? p.dec[n] : p.adv[n]) || 1;
     var x = function (i) { return L + (n ? i / n : 0) * (W - L - R); };
     var y = function (v) { return T + (1 - v / max) * (H - T - B); };
     var line = function (a) { return a.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' '); };
     var s = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="rgba(255,255,255,0.15)"/>';
+    if (decOnly) {
+      s += '<path d="' + line(p.dec) + ' L' + x(n) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z" fill="#F4D35E" opacity=".16"/>';
+      s += '<path d="' + line(p.dec) + '" fill="none" stroke="#F4D35E" stroke-width="2.4" stroke-linecap="round"/>';
+      s += '<circle cx="' + x(n) + '" cy="' + y(p.dec[n]) + '" r="3.5" fill="#F4D35E"/>';
+    } else {
     s += '<path d="' + line(p.adv) + ' L' + x(n) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + ' Z" fill="#F4D35E" opacity="' + (on ? .14 : .05) + '"/>';
     s += '<path d="' + line(p.adv) + '" fill="none" stroke="#F4D35E" stroke-width="2.2" stroke-linecap="round" ' + (on ? '' : 'stroke-dasharray="4 4" opacity=".5"') + '/>';
     s += '<path d="' + line(p.dec) + '" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" stroke-linecap="round"/>';
     var end = on ? p.adv[n] : p.dec[n];
     s += '<circle cx="' + x(n) + '" cy="' + y(end) + '" r="3.5" fill="' + (on ? '#F4D35E' : '#fff') + '"/>';
-    s += '<text x="' + L + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)">Age ' + age + '</text>';
-    s += '<text x="' + (W - R) + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)" text-anchor="end">Age ' + (age + n) + '</text>';
+    }
+    s += '<text x="' + L + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)">Today</text>';
+    s += '<text x="' + (W - R) + '" y="' + (H - 3) + '" font-size="9" fill="rgba(255,255,255,0.4)" text-anchor="end">' + n + ' yrs</text>';
     g('aacalcChart').innerHTML = s;
   }
 
@@ -245,18 +252,22 @@
     var age = +ageEl.value, on = advEl.getAttribute('aria-checked') === 'true';
     var bal = roundNice(logFromSlider(+balEl.value, BAL_MIN, BAL_MAX));
     var pay = roundNice(logFromSlider(+payEl.value, PAY_MIN, PAY_MAX));
-    var years = Math.max(1, A.retire - age), endAge = age + years, p = project(age, bal, pay, years);
+    // 2026-12-10, per Alex: "32 years seems a little crazy" -- cap the horizon at 30 years and show it small on the chart axis.
+    // 2026-12-10: when the calculator is shown inline (dashboard reward / Maybe later screens) it's
+    // decisions-only: no advisor switch, and the chart scales to the person's own line.
+    if (window.aacalcDecisionsOnly) on = false;
+    var years = Math.max(1, Math.min(30, A.retire - age)), endAge = age + years, p = project(age, bal, pay, years);
     var dec = p.dec[years], adv = p.adv[years];
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
-    g('aacalcHead').innerHTML = 'In ' + years + ' years, your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    g('aacalcHead').innerHTML = 'Your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
     g('aacalcSub').innerHTML = on
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
-      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> over those ' + years + ' years.';
+      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b>.';
     chart(p, age, on);
     // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
     window.aacalcLast = { age: age, endAge: endAge, years: years, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
