@@ -250,16 +250,16 @@
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
-    g('aacalcHead').innerHTML = 'By ' + endAge + ', your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    g('aacalcHead').innerHTML = 'In ' + years + ' years, your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
     g('aacalcSub').innerHTML = on
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
-      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> by ' + endAge + '.';
+      : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> over those ' + years + ' years.';
     chart(p, age, on);
     // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
-    window.aacalcLast = { age: age, endAge: endAge, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
+    window.aacalcLast = { age: age, endAge: endAge, years: years, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
 
     // Citation superscripts -> ../sources/ (numbers match sources/index.html; "a" = AssetAlign assumption)
     var c = function (n) { return '<sup><a href="../sources/#' + (n === 'a' ? 'assumptions' : 'src-' + n) + '" target="_blank" rel="noopener" style="color:inherit;">' + (n === 'a' ? '†' : n) + '</a></sup>'; };
