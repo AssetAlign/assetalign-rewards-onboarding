@@ -87,7 +87,7 @@
 
 <div class="aacalc" id="aacalc">
   <div class="aacalc-top"><div class="aacalc-tag">Your credits, invested</div></div>
-  <div class="aacalc-head" id="aacalcHead">By 65, your credits could reach <b>~0</b></div>
+  <div class="aacalc-head" id="aacalcHead">Your credits could reach <b>~0</b></div>
   <div class="aacalc-sub" id="aacalcSub"></div>
 
   <div class="aacalc-body">
@@ -278,7 +278,7 @@
       ? 'put the 401(k) maximum in each year (' + c(6) + '$24,500 in 2026, more at 50+)'
       : 'save ' + A.deferPct + '% of pay' + c(5) + ' (up to the 401(k) limit' + c(6) + ')';
     g('aacalcFoot').innerHTML =
-      '<p><b>Illustrative only. Not a guarantee.</b> You earn about ' + A.decisions + ' credits a year from everyday decisions' + c('a') + ', starting from your current ' + p.start + '. ' +
+      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years (30 years, or until age ' + A.retire + ' if that comes first)' + c('a') + '. You earn about ' + A.decisions + ' credits a year from everyday decisions' + c('a') + ', starting from your current ' + p.start + '. ' +
       'With an advisor, you also earn credits each year on the savings your advisor manages. We assume you ' + saveLine +
       ', plus a ' + A.match + '% employer contribution' + c(4) + '. Money in a current employer’s plan usually can’t move until you leave, so we assume your first job change about ' +
       (Math.round(A.tenure / 2 * 10) / 10) + ' years in, then one about every ' + A.tenure + ' years' + c(7) + '. Each time, your 401(k) rolls over to your advisor.</p>' +
