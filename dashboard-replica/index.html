@@ -5423,7 +5423,8 @@
     // gates on session.advisor_skipped && !session.advisorIntroShown, so
     // this can't show it twice or show it to someone who kept an advisor.
     const laterPlan = document.getElementById('nudgeLaterPlan');
-    if (laterPlan) { laterPlan.innerHTML = planOfferInlineHtml(); fillPlanOfferTitle(); }
+    // 2026-12-10, per Alex: "Maybe later" should lead to the calculator too, so skippers still see why it's worth coming back.
+    if (laterPlan) { laterPlan.innerHTML = '<div class="calc-focus"><div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>' + calcPeekHtml() + '<button type="button" class="calc-focus-btn" onclick="openCalc()">📈 Show me →</button></div>' + planOfferInlineHtml(); fillPlanOfferTitle(); }
     // SHELVED 2026-12-09, per Alex: no plan pop-up on "Maybe later" either; the offer
     // lives inline in the "Nice work." card now. Re-enable by restoring: showAdvisorIntroModal();
   }
