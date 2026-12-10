@@ -178,6 +178,46 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
 .btn-p-lg { padding: 16px; font-size: 16px; font-weight: 700; }
 .btn-o-sm { padding: 9px; font-size: 12.5px; }
 .screen { display: none; }
+/* 2026-12-10, per Alex: "a screen that shows all the decisions someone can make in a year... drag them
+   to the left or the right" -- clean white, in the intro (before the dashboard tutorial). Credits only
+   (no dollars); no home-purchase / mortgage items (RESPA). Values are examples and sum to the
+   calculator's ~150/yr when every item is sorted. */
+.yo-head { text-align: center; margin-bottom: 14px; }
+.yo-title { font-size: 18px; font-weight: 600; color: #1a3a5c; margin-bottom: 6px; }
+.yo-sub { font-size: 13px; color: #666; line-height: 1.6; }
+.yo-grid { user-select: none; -webkit-user-select: none; display: grid; grid-template-columns: 66px 1fr 66px; gap: 8px; align-items: stretch; }
+.yo-zone { min-height: 300px; padding: 8px 4px; border-radius: 10px; border: 1.5px dashed rgba(26,58,92,0.22); background: #fafaf8; transition: background .15s, border-color .15s; text-align: center; }
+.yo-zone.over { background: #f0f4f9; border-color: #1a3a5c; }
+.yo-zone[data-zone="should"].over { background: #fbf6e8; border-color: #c8a84b; }
+.yo-zone-h { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #1a3a5c; line-height: 1.3; }
+.yo-zone[data-zone="should"] .yo-zone-h { color: #a07f22; }
+.yo-zone-n { display: inline-block; margin-top: 3px; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #1a3a5c; color: #fff; font-size: 10.5px; }
+.yo-zone[data-zone="should"] .yo-zone-n { background: #c8a84b; }
+.yo-list { display: flex; flex-direction: column; gap: 7px; }
+.yo-zone .yo-list { align-items: center; margin-top: 8px; }
+.yo-mid-h { font-size: 11.5px; color: #999; text-align: center; margin: 0 0 8px; }
+.yo-empty { font-size: 13px; color: #999; text-align: center; padding: 30px 8px; }
+.yo-chip { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); box-shadow: 0 1px 3px rgba(0,0,0,0.05); font-size: 13px; color: #1a1a1a; cursor: grab; user-select: none; touch-action: none; transition: box-shadow .15s, transform .15s; }
+.yo-chip:hover { box-shadow: 0 3px 10px rgba(26,58,92,0.12); transform: translateY(-1px); }
+.yo-ico { font-size: 16px; }
+.yo-lbl { flex: 1; line-height: 1.35; }
+.yo-pts { font-size: 11px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.yo-arr { display: none; border: none; background: #f5f5f3; color: #1a3a5c; border-radius: 6px; width: 26px; height: 26px; font-size: 14px; cursor: pointer; flex-shrink: 0; font-family: inherit; }
+@media (hover: none) { .yo-mid .yo-arr { display: block; } }
+.yo-zone .yo-chip { width: 42px; padding: 6px; gap: 0; justify-content: center; }
+.yo-zone .yo-lbl, .yo-zone .yo-pts, .yo-zone .yo-arr { display: none !important; }
+.yo-chip.ghost { position: fixed; z-index: 4000; pointer-events: none; width: 260px; box-shadow: 0 10px 24px rgba(26,58,92,0.25); transform: rotate(-1.5deg); }
+.yo-chip.lifted { opacity: .25; }
+.yo-foot { position: sticky; bottom: 0; z-index: 2; margin: 16px -1.75rem 0; padding: 12px 1.75rem 12px; background: #fff; border-top: 0.5px solid rgba(0,0,0,0.1); border-radius: 0 0 12px 12px; text-align: center; }
+.yo-total-a { font-size: 14px; color: #1a1a1a; line-height: 1.5; }
+.yo-total-a b { color: #1a3a5c; font-size: 18px; }
+.yo-total-b { font-size: 13px; color: #444; line-height: 1.5; margin-top: 3px; }
+.yo-total-b b { color: #a07f22; font-size: 16px; }
+.yo-yrs { display: inline-flex; gap: 6px; margin-top: 8px; }
+.yo-yrs button { padding: 4px 11px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.15); background: #fff; font-family: inherit; font-size: 12px; color: #666; cursor: pointer; }
+.yo-yrs button.on { background: #1a3a5c; border-color: #1a3a5c; color: #fff; }
+.yo-fine { font-size: 10px; color: #aaa; line-height: 1.45; margin-top: 6px; }
+@media (max-width: 420px) { .yo-grid { grid-template-columns: 56px 1fr 56px; gap: 6px; } .yo-chip { font-size: 12.5px; padding: 8px; gap: 6px; } .yo-foot { margin: 12px -1.25rem 0; padding: 8px 1rem 8px; } .yo-total-a { font-size: 12.5px; } .yo-total-a b { font-size: 15px; } .yo-total-b { font-size: 12px; } .yo-total-b b { font-size: 14px; } .yo-yrs { margin-top: 4px; } .yo-yrs button { padding: 3px 8px; font-size: 11px; } .yo-foot .btn-p { margin-top: 6px; padding: 9px; } }
 .screen.active { display: block; }
 .nav-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .back { font-size: 13px; color: #999; background: none; border: none; cursor: pointer; font-family: inherit; }
@@ -909,7 +949,29 @@ body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Seg
       <!-- 2026-12-08, per Alex: neighbor / advisor / Section 1 complete / questions are on the shelf
            for now ("what would it look like if we jumped right into the tutorial"). Those screens are
            still in the file, just not reached. Restore by pointing this button back to go(6). -->
-      <button class="btn-p" onclick="skipAdvisorForNow()" style="margin-top:1rem;">Take me to my dashboard →</button>
+      <button class="btn-p" onclick="go(5)" style="margin-top:1rem;">Continue →</button>
+    </div>
+  </div>
+
+  <!-- S5 -- YOUR YEAR OF MONEY DECISIONS (2026-12-10, per Alex: in the intro, before the tutorial).
+       Sorted picks are saved to sessionStorage 'aa_year_picks' for the dashboard to use later. -->
+  <div class="screen" id="s5">
+    <div class="nav-row"><button class="back" onclick="go(4)">← Back</button><span class="step-ct">Section 1 — Setup</span></div>
+    <div class="card">
+      <div class="yo-head">
+        <div class="yo-title">Your year of money decisions</div>
+        <div class="yo-sub">The money decisions most people make every year. Drag each one left if you already do it, or right if you know you should.</div>
+      </div>
+      <div class="yo-grid">
+        <div class="yo-zone" data-zone="do"><div class="yo-zone-h">✓ Already<br>do</div><span class="yo-zone-n" id="yoDoN">0</span><div class="yo-list" id="yoDo"></div></div>
+        <div class="yo-mid"><div class="yo-mid-h">← Drag left or right →</div><div class="yo-list" id="yoPool"></div></div>
+        <div class="yo-zone" data-zone="should"><div class="yo-zone-h">Should<br>do</div><span class="yo-zone-n" id="yoShouldN">0</span><div class="yo-list" id="yoShould"></div></div>
+      </div>
+      <div class="yo-foot">
+        <div id="yoTotal"></div>
+        <button class="btn-p" onclick="yoFinish()">Take me to my dashboard →</button>
+      </div>
+        <div class="yo-fine" style="text-align:center;margin-top:10px;">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Credits are invested for potential growth, assumed at 7% a year; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
     </div>
   </div>
 
@@ -2002,6 +2064,7 @@ function go(n, fromPopState){
   // 12/8: keep the member's own drag order when they come back to S3, instead of rebuilding to the age default.
   if(n===3 && !priUserOrdered) buildGrid();
   if(n===4) paintFocus();
+  if(n===5) yoRender();
   if(n===6){
     setTimeout(buildChart,300);
     // SKUNKWORKS, 2026-09-12 — real personalization for the new "now that
@@ -3366,6 +3429,85 @@ function goToDashboard(){
 // advisor_skipped=1 is the one explicit signal the dashboard needs; see
 // shared.js's aaResolveSession(), which uses it to suppress the
 // fake-default advisor name that would otherwise still show up.
+// ── S5: year of money decisions ──
+const YO_DECISIONS = [
+  { id: 'car', icon: '🚗', label: 'Requote car insurance (twice a year)', pts: 20 },
+  { id: 'homeins', icon: '🏠', label: 'Requote home or renters insurance', pts: 10 },
+  { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
+  { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
+  { id: 'will', icon: '📜', label: 'Set up or update your will', pts: 25 },
+  { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 },
+  { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
+  { id: 'benefits', icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
+  { id: 'checkup', icon: '✅', label: 'Your yearly Financial Checkup', pts: 15 },
+  { id: 'credit', icon: '💳', label: 'Check your credit report', pts: 5 },
+  { id: 'emerg', icon: '🛟', label: 'Top up your emergency fund', pts: 5 },
+  { id: 'subs', icon: '🔁', label: 'Cut subscriptions you don\'t use', pts: 5 },
+  { id: 'loans', icon: '🎓', label: 'Review student or car loan payments', pts: 10 },
+  { id: 'rates', icon: '🔔', label: 'Watch for insurance rate changes', pts: 5 }
+];
+const yoPlace = {}; let yoYears = 30;
+function yoChip(d){
+  return '<div class="yo-chip" data-id="'+d.id+'" title="'+d.label+'">'
+    + '<button type="button" class="yo-arr" aria-label="Already do" onclick="event.stopPropagation();yoPlace[\''+d.id+'\']=\'do\';yoRender()">←</button>'
+    + '<span class="yo-ico">'+d.icon+'</span><span class="yo-lbl">'+d.label+'</span><span class="yo-pts">+'+d.pts+'/yr</span>'
+    + '<button type="button" class="yo-arr" aria-label="Should do" onclick="event.stopPropagation();yoPlace[\''+d.id+'\']=\'should\';yoRender()">→</button></div>';
+}
+function yoFuture(perYear, years){
+  let v = 25; // welcome bonus
+  for(let y=0;y<years;y++) v = v*1.07 + perYear;
+  const step = v>=100000?1000:v>=1000?100:10;
+  return (Math.round(v/step)*step).toLocaleString('en-US');
+}
+function yoRender(){
+  const L = { pool:[], do:[], should:[] };
+  YO_DECISIONS.forEach(d=>L[yoPlace[d.id]||'pool'].push(yoChip(d)));
+  document.getElementById('yoPool').innerHTML = L.pool.join('') || '<div class="yo-empty">All sorted. Nice.</div>';
+  document.getElementById('yoDo').innerHTML = L.do.join('');
+  document.getElementById('yoShould').innerHTML = L.should.join('');
+  document.getElementById('yoDoN').textContent = L.do.length;
+  document.getElementById('yoShouldN').textContent = L.should.length;
+  const per = YO_DECISIONS.reduce((t,d)=>t+(yoPlace[d.id]?d.pts:0),0);
+  const n = L.do.length + L.should.length;
+  const yrs = [10,20,30].map(y=>'<button type="button" class="'+(y===yoYears?'on':'')+'" onclick="yoYears='+y+';yoRender()">'+y+' years</button>').join('');
+  document.getElementById('yoTotal').innerHTML = n===0
+    ? '<div class="yo-total-a">Sort a few to see what they could earn you.</div>'
+    : '<div class="yo-total-a">Making these '+n+' decision'+(n>1?'s':'')+' through AssetAlign could earn you about <b>'+per+' Align Credits</b> a year.</div>'
+      + '<div class="yo-total-b">Same decisions, every year, invested for potential growth: <b>~'+yoFuture(per,yoYears)+' credits</b> in '+yoYears+' years</div><div class="yo-yrs">'+yrs+'</div>';
+}
+function yoMove(id){ const c=yoPlace[id]; yoPlace[id] = !c?'do':c==='do'?'should':undefined; yoRender(); }
+(function yoDrag(){
+  let drag=null;
+  const inRect=(el,e)=>{ const r=el.getBoundingClientRect(); return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; };
+  document.addEventListener('pointerdown',function(e){
+    if(e.target.closest&&e.target.closest('.yo-arr')) return;
+    const chip=e.target.closest&&e.target.closest('#s5 .yo-chip:not(.ghost)'); if(!chip) return;
+    drag={chip:chip,id:chip.dataset.id,x:e.clientX,y:e.clientY,ghost:null};
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    if(!drag.ghost && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return;
+    e.preventDefault();
+    if(!drag.ghost){ drag.ghost=drag.chip.cloneNode(true); drag.ghost.classList.add('ghost'); document.body.appendChild(drag.ghost); drag.chip.classList.add('lifted'); }
+    drag.ghost.style.left=(e.clientX-20)+'px'; drag.ghost.style.top=(e.clientY-18)+'px';
+    document.querySelectorAll('#s5 .yo-zone').forEach(z=>z.classList.toggle('over',inRect(z,e)));
+  },{passive:false});
+  document.addEventListener('pointerup',function(e){
+    if(!drag) return; const d=drag; drag=null;
+    document.querySelectorAll('#s5 .yo-zone').forEach(z=>z.classList.remove('over'));
+    if(!d.ghost){ yoMove(d.id); return; }
+    d.ghost.remove();
+    let t; document.querySelectorAll('#s5 .yo-zone').forEach(z=>{ if(inRect(z,e)) t=z.dataset.zone; });
+    if(!t && inRect(document.querySelector('#s5 .yo-mid'),e)) t = Math.abs(e.clientX-d.x)>60 ? (e.clientX<d.x?'do':'should') : 'pool';
+    if(t) yoPlace[d.id] = t==='pool'?undefined:t;
+    yoRender();
+  });
+})();
+function yoFinish(){
+  try { sessionStorage.setItem('aa_year_picks', JSON.stringify(yoPlace)); } catch(e){}
+  skipAdvisorForNow();
+}
+
 function skipAdvisorForNow(){
   const handoffParams = buildBaseHandoffParams();
   handoffParams.set('advisor_skipped', '1');
