@@ -258,6 +258,8 @@
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
       : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b> by ' + endAge + '.';
     chart(p, age, on);
+    // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
+    window.aacalcLast = { age: age, endAge: endAge, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
 
     // Citation superscripts -> ../sources/ (numbers match sources/index.html; "a" = AssetAlign assumption)
     var c = function (n) { return '<sup><a href="../sources/#' + (n === 'a' ? 'assumptions' : 'src-' + n) + '" target="_blank" rel="noopener" style="color:inherit;">' + (n === 'a' ? '†' : n) + '</a></sup>'; };
