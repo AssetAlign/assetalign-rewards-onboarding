@@ -732,6 +732,10 @@
     .credit-projection-plain .cp-hero-line { color: var(--muted); }
     .credit-projection-plain .cp-hero-line em { color: var(--navy); }
     .credit-projection-plain .cp-hero-number { color: var(--navy); font-size: 40px; text-shadow: none; }
+    .credit-projection-plain .cp-adv-line { margin-top: 6px; padding: 10px 14px; border-radius: 10px; background: var(--yellow-bg); border: 1px solid var(--yellow-dark); font-size: 14px; color: var(--navy); }
+    .credit-projection-plain .cp-adv-line b { font-size: 18px; }
+    .credit-projection-plain .cp-open-calc { margin-top: 12px; width: 100%; padding: 11px 14px; border: none; border-radius: 10px; background: var(--navy); color: #fff; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .credit-projection-plain .cp-open-calc:hover { opacity: .9; }
     .credit-projection-plain .cp-goal-payoff { background: var(--yellow-bg); border-color: var(--yellow-dark); color: var(--navy); }
     .credit-projection-plain .cp-goal-payoff strong { color: var(--navy); }
     .credit-projection-plain .cp-outcomes { border-top-color: var(--border); }
@@ -3170,52 +3174,15 @@
        treatment moved to the Marketplace hero card instead. -->
   <div class="credit-projection credit-projection-plain">
     <div class="cp-eyebrow">● The Power of Your Align Credits</div>
-    <div class="cp-hero-line">Over <em>25 years</em>, <span id="cpNameSpan"></span>, your invested credits could grow to</div>
-    <div class="cp-hero-number" id="cpHeroNumber">$10,350</div>
-    <!-- SKUNKWORKS -- 2026-09-13, per Alex, after a first attempt to fix
-         this same box's "disjointed" wording: "get rid of the 'thats real
-         value' little box. you can't get the format right and it looks
-         awful." Removed outright rather than trying a third version --
-         the hero number + outcomes table below already carry this card's
-         real point without needing an extra line to reconcile. -->
-
-    <!-- 2026-09-03 — Alex: replaced the interactive AUM slider + 3/5/10yr
-         tile comparison + assumptions dropdown entirely with a flat,
-         structured "here's what it could get you" table, closer to an
-         airline/hotel points redemption chart than a projection tool.
-         See renderCreditProjection() — the underlying 5-year dollar value
-         (creditsThroughYear(5)) is unchanged, only the presentation below
-         the hero number is new. The 3 rows are alternatives ("this OR
-         that"), not simultaneous uses of the same credits. -->
-    <div class="cp-outcomes">
-      <div class="cp-outcomes-label">Here's what that could mean</div>
-      <div class="cp-outcome-row">
-        <div class="cp-outcome-icon">🏠</div>
-        <div class="cp-outcome-text">
-          <div class="cp-outcome-title">Toward a home down payment</div>
-          <div class="cp-outcome-sub">Applied directly toward the service</div>
-        </div>
-        <div class="cp-outcome-value" id="cpOutcomeHome">$10,350</div>
-      </div>
-      <div class="cp-outcome-row">
-        <div class="cp-outcome-icon">🎓</div>
-        <div class="cp-outcome-text">
-          <div class="cp-outcome-title">In a 529 college plan</div>
-          <div class="cp-outcome-sub">Kept invested 10 more years</div>
-        </div>
-        <div class="cp-outcome-value" id="cpOutcome529">$79,556</div>
-      </div>
-      <div class="cp-outcome-row">
-        <div class="cp-outcome-icon">💳</div>
-        <div class="cp-outcome-text">
-          <div class="cp-outcome-title">Toward paying off debt</div>
-          <div class="cp-outcome-sub">Applied directly toward the service</div>
-        </div>
-        <div class="cp-outcome-value" id="cpOutcomeDebt">$10,350</div>
-      </div>
-    </div>
-
-    <div class="cp-citations">Illustrative only — not financial advice or a guarantee of returns.</div>
+    <!-- 2026-12-10, per Alex: this card used to run its own 25-year projection in DOLLARS ($10,350, a
+         529 row), which disagreed with the calculator and broke the no-dollar-value rule. It now shows
+         the calculator's own numbers (credits) and opens it. Old version: index.dash-before-power-card-2026-12-10.html.bak -->
+    <div class="cp-hero-line">Your lifetime credits could reach<span id="cpNameSpan" hidden></span></div>
+    <div class="cp-hero-number" id="cpHeroNumber">~0</div>
+    <div id="cpPeekChart" style="margin:6px 0 4px;"></div>
+    <div class="cp-adv-line" id="cpAdvLine"></div>
+    <button type="button" class="cp-open-calc" onclick="openCalc()">Play with the numbers →</button>
+    <div class="cp-citations">Illustrative only. Not a guarantee. Credits are invested for potential growth; actual returns vary and can be negative.</div>
   </div>
 
   <!-- ── GIVE THE GIFT OF FINANCIAL PLANNING — 2026-09-09, per Alex's idea
@@ -4210,36 +4177,24 @@
   // baseAUM = null means nothing was provided (onboarding's balance
   // questions were skipped entirely) — falls back to the $250k illustrative
   // default rather than showing a placeholder $0.
-  function renderCreditProjection(baseAUM, startingCredits) {
-    const usingDefault = baseAUM === null || isNaN(baseAUM);
-    const aum0 = usingDefault ? 250000 : Math.max(baseAUM, CP_AUM_MIN);
-    const credits0 = (startingCredits === null || isNaN(startingCredits)) ? 25 : startingCredits;
-    const AUM_GROWTH_RATE = 0.07, CREDIT_GROWTH_RATE = 0.08, REL_CREDIT_RATE = 0.01 * 0.375 * 0.25, ENGAGEMENT_PER_YEAR = 100;
-
-    function creditsThroughYear(years) {
-      let total = credits0;
-      for (let y = 1; y <= years; y++) {
-        const aumThisYear = aum0 * Math.pow(1 + AUM_GROWTH_RATE, y);
-        total = total * (1 + CREDIT_GROWTH_RATE) + aumThisYear * REL_CREDIT_RATE + ENGAGEMENT_PER_YEAR;
-      }
-      return Math.round(total);
-    }
-    const fmtMoney = v => '$' + Math.round(v).toLocaleString();
-
-    const value5yr = creditsThroughYear(25);
-    document.getElementById('cpHeroNumber').textContent = fmtMoney(value5yr);
-
-    // Three alternative uses of the same 5-year value — "this OR that,"
-    // not simultaneous. Home/debt are direct 1:1 (immediate use, no
-    // growth); the 529 example uses a standard long-horizon balanced-fund
-    // assumption (6%/yr, same illustrative spirit as the 10%/yr AUM growth
-    // rate above) over the 35-year horizon Alex specified.
-    const CP_529_RATE = 0.06, CP_529_YEARS = 10;
-    const value529 = value5yr * Math.pow(1 + CP_529_RATE, CP_529_YEARS);
-    document.getElementById('cpOutcomeHome').textContent = fmtMoney(value5yr);
-    document.getElementById('cpOutcome529').textContent = fmtMoney(value529);
-    document.getElementById('cpOutcomeDebt').textContent = fmtMoney(value5yr);
+  function renderCreditProjection() {
+    // 2026-12-10: mirrors the calculator (same model, same 30-year horizon), in credits only.
+    if (typeof window.aacalcRefresh === 'function') { try { window.aacalcRefresh(); } catch (e) {} }
+    const L = window.aacalcLast, hero = document.getElementById('cpHeroNumber');
+    if (!L || !hero) return;
+    hero.textContent = '~' + L.fmt(L.dec);
+    document.getElementById('cpAdvLine').innerHTML = 'With a vetted advisor: <b>~' + L.fmt(L.adv) + '</b> lifetime credits';
+    const W = 300, H = 74, PH = 60, pad = 3, n = L.decSeries.length - 1, max = Math.max.apply(null, L.decSeries) || 1;
+    const pts = L.decSeries.map(function (v, i) { return (pad + i / n * (W - 2 * pad)).toFixed(1) + ' ' + (PH - pad - v / max * (PH - 2 * pad)).toFixed(1); });
+    const end = pts[n].split(' ');
+    document.getElementById('cpPeekChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;max-width:420px;" aria-hidden="true">'
+      + '<path d="M' + pts.join(' L') + ' L' + (W - pad) + ' ' + (PH - pad) + ' L' + pad + ' ' + (PH - pad) + ' Z" fill="rgba(244,211,94,0.25)"/>'
+      + '<path d="M' + pts.join(' L') + '" fill="none" stroke="#d4a72c" stroke-width="2.5" stroke-linecap="round"/>'
+      + '<circle cx="' + end[0] + '" cy="' + end[1] + '" r="4" fill="#d4a72c"/>'
+      + '<text x="' + pad + '" y="' + (H - 2) + '" font-size="10" fill="#6b7a90">Today</text>'
+      + '<text x="' + (W - pad) + '" y="' + (H - 2) + '" font-size="10" fill="#6b7a90" text-anchor="end">' + (L.years || n) + ' yrs</text></svg>';
   }
+  window.addEventListener('load', function () { setTimeout(renderCreditProjection, 50); });
 
   // SKUNKWORKS -- real fix, 2026-09-13, per Alex: "when someone logs them
   // out, it should bring them to a screen that says they successfully
