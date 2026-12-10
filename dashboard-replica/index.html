@@ -1825,6 +1825,10 @@
       overflow-y: auto; padding: 32px 36px; box-shadow: 0 24px 60px rgba(0,0,0,0.4);
     }
     @media (max-width: 700px) { .nudge-sidebar.immersive { padding: 24px 20px; width: calc(100vw - 24px); } }
+    .nudge-sidebar.immersive.calc-wide { width: min(780px, calc(100vw - 40px)); max-height: 94vh; padding-top: 24px; padding-bottom: 20px; }
+    .nudge-sidebar.calc-wide .calc-focus { margin-top: 12px; padding: 16px 20px; }
+    .nudge-sidebar.calc-wide .calc-inline .aacalc-body { margin-top: 8px; }
+    @media (max-width: 700px) { .nudge-sidebar.immersive.calc-wide { width: calc(100vw - 24px); } }
     .nudge-sidebar .nudge-eyebrow { font-size: 10px; color: var(--yellow); }
     /* Zebra flow contrast pass 2026-12-09: nothing in the car-insurance flow should blend into its background */
     #nudgeCard .checklist-sub, #nudgeCard .btn-nudge-no, #nudgeCard .nudge-upload { color: rgba(255,255,255,0.78); }
@@ -5445,7 +5449,7 @@
     if (laterPlan) {
       const GOAL_TOWARD = { home: 'your down payment', debt: 'paying down your debt', invest: 'building your wealth', retire: 'your retirement', own: 'your home', protect: 'protecting your family' };
       const toward = GOAL_TOWARD[dashboardProgress.goal] || 'your goal';
-      const cap = 'That\'s from the money decisions you already make, like checking your car insurance, with your credits invested for potential growth. Imagine what that could put toward ' + toward + '.';
+      const cap = 'Your credit card rewards you for spending. We reward you for the money decisions you already make, like checking your car insurance, and invest your credits for potential growth. Imagine what that could put toward ' + toward + '.';
       parkCalc();
       laterPlan.innerHTML = '<div class="calc-focus calc-inline"><div class="calc-focus-q">Here\'s what your everyday decisions could add up to.</div><div class="calc-peek-cap">' + cap + ' Move the sliders to make it yours.</div><div class="calc-inline-host"></div></div>' + planOfferInlineHtml() + '<button type="button" class="calc-back-link" onclick="closeNudgeLater()">Back to my dashboard</button>';
       fillPlanOfferTitle();
@@ -5646,7 +5650,7 @@
       <!-- 2026-12-10, per Alex: the calculator is THE focus point after the car requote. -->
       <div class="calc-focus calc-inline">
         <div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>
-        <div class="calc-peek-cap">Move the sliders to make it yours. Credits are invested for potential growth.</div>
+        <div class="calc-peek-cap">Like credit card points, but for smart money decisions, and invested for potential growth. Move the sliders to make it yours.</div>
         <div class="calc-inline-host"></div>
       </div>
       <button type="button" class="calc-back-link" onclick="returnToDashboardChecklist()">Back to my dashboard</button>
@@ -5773,6 +5777,7 @@
     const c = document.getElementById('aacalc');
     if (!host || !c) return;
     host.appendChild(c);
+    document.getElementById('nudgeCard').classList.add('calc-wide');
     window.aacalcDecisionsOnly = true;
     if (typeof window.aacalcRefresh === 'function') window.aacalcRefresh();
   }
@@ -5780,6 +5785,7 @@
     const c = document.getElementById('aacalc'), box = document.querySelector('#calcModal .calc-modal-box');
     if (c && box && c.parentElement !== box) box.appendChild(c);
     window.aacalcDecisionsOnly = false;
+    const card = document.getElementById('nudgeCard'); if (card) card.classList.remove('calc-wide');
   }
   function closeNudgeLater() {
     parkCalc();
@@ -5798,6 +5804,9 @@
   }
   window.addEventListener('load', function () { if (new URLSearchParams(location.search).get('calc') === '1') setTimeout(openCalc, 400); });
   function planOfferInlineHtml() {
+    // 2026-12-10, per Alex: take the plan offer out of this flow for now; it'll go in a follow-up
+    // email the next week instead. Re-enable by deleting the next line.
+    return '';
     const session = aaLoadSession();
     if (!session.advisor_skipped || session.advisorIntroShown) return '';
     return '<div class="nudge-plan-offer">'
