@@ -87,7 +87,7 @@
 
 <div class="aacalc" id="aacalc">
   <div class="aacalc-top"><div class="aacalc-tag">Your credits, invested</div></div>
-  <div class="aacalc-head" id="aacalcHead">Your credits could reach <b>~0</b></div>
+  <div class="aacalc-head" id="aacalcHead">Your lifetime credits could reach <b>~0</b></div>
   <div class="aacalc-sub" id="aacalcSub"></div>
 
   <div class="aacalc-body">
@@ -261,7 +261,7 @@
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
-    g('aacalcHead').innerHTML = 'Your credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    g('aacalcHead').innerHTML = 'Your lifetime credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
