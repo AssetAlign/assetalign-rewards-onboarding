@@ -2400,6 +2400,16 @@
   .aacalc-sub b { color: rgba(255,255,255,0.9); font-weight: 600; }
   .aacalc-body { display: grid; grid-template-columns: 1fr 220px; gap: 22px; align-items: center; margin-top: 16px; }
   .aacalc-ctl { margin-bottom: 10px; }
+  /* 2026-12-10, per Alex: inline (dashboard) mode = a game people play. Sliders that actually move
+     the number (decisions a year, years) + the advisor number featured prominently. */
+  .aacalc-dec-only { display: none; }
+  .aacalc.aacalc-inline .aacalc-dec-only { display: block; }
+  .aacalc.aacalc-inline .aacalc-full-only { display: none; }
+  .aacalc-advcall { margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: rgba(244,211,94,0.14); border: 1.5px solid rgba(244,211,94,0.7); }
+  .aacalc-advcall .advc-k { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #F4D35E; }
+  .aacalc-advcall .advc-v { font-size: 26px; font-weight: 800; color: #F4D35E; line-height: 1.15; margin-top: 2px; }
+  .aacalc-advcall .advc-v span { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .aacalc-advcall .advc-s { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.45; margin-top: 4px; }
   .aacalc-ctl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
   .aacalc-lbl { font-size: 11.5px; color: rgba(255,255,255,0.55); }
   .aacalc-lbl i { font-style: normal; color: rgba(244,211,94,0.7); margin-left: 4px; }
@@ -2448,19 +2458,28 @@
   <div class="aacalc-top"><div class="aacalc-tag">Your credits, invested</div></div>
   <div class="aacalc-head" id="aacalcHead">Your lifetime credits could reach <b>~0</b></div>
   <div class="aacalc-sub" id="aacalcSub"></div>
+  <div class="aacalc-advcall aacalc-dec-only" id="aacalcAdvCall"></div>
 
   <div class="aacalc-body">
     <div>
-      <div class="aacalc-ctl">
+      <div class="aacalc-ctl aacalc-dec-only">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Money decisions a year</span><span class="aacalc-val" id="aacalcNDecVal">10</span></div>
+        <input type="range" id="aacalcNDec" min="1" max="20" step="1" value="10" aria-label="Money decisions a year">
+      </div>
+      <div class="aacalc-ctl aacalc-dec-only">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Years</span><span class="aacalc-val" id="aacalcYrsVal">30</span></div>
+        <input type="range" id="aacalcYrs" min="5" max="30" step="1" value="30" aria-label="Years">
+      </div>
+      <div class="aacalc-ctl aacalc-full-only">
         <div class="aacalc-ctl-row"><span class="aacalc-lbl">Your age<i id="aacalcAgeSrc"></i></span><span class="aacalc-val" id="aacalcAgeVal">40</span></div>
         <input type="range" id="aacalcAge" min="22" max="64" step="1" value="40" aria-label="Your age">
       </div>
-      <div class="aacalc-ctl">
+      <div class="aacalc-ctl aacalc-full-only">
         <div class="aacalc-ctl-row"><span class="aacalc-lbl">Retirement savings today<i id="aacalcBalSrc"></i></span><span class="aacalc-val" id="aacalcBalVal">$100,000</span></div>
         <input type="range" id="aacalcBal" min="0" max="1000" step="1" value="500" aria-label="Retirement savings today">
         <div class="aacalc-ticks" id="aacalcTicks"></div>
       </div>
-      <div class="aacalc-ctl">
+      <div class="aacalc-ctl aacalc-full-only">
         <div class="aacalc-ctl-row"><span class="aacalc-lbl">Yearly pay<i id="aacalcPaySrc"></i></span><span class="aacalc-val" id="aacalcPayVal">$70,000</span></div>
         <input type="range" id="aacalcPay" min="0" max="1000" step="1" value="500" aria-label="Yearly pay">
       </div>
@@ -2607,7 +2626,19 @@
     if (!payTouched) { payEl.value = sliderFromLog(interp(AGE_PAY, age), PAY_MIN, PAY_MAX); g('aacalcPaySrc').textContent = '· typical for your age'; }
   }
 
+  // Each decision earns about a tenth of the yearly default (100/yr ~ 10 decisions ~ 10 credits each).
+  var nDecEl = g('aacalcNDec'), yrsEl = g('aacalcYrs'), yrsTouched = false;
+  function inlineYears(age) {
+    if (!yrsTouched) yrsEl.value = Math.max(5, Math.min(30, A.retire - age));
+    return +yrsEl.value;
+  }
   function render() {
+    var inline = !!window.aacalcDecisionsOnly, saved = A.decisions;
+    g('aacalc').classList.toggle('aacalc-inline', inline);
+    if (inline) A.decisions = +nDecEl.value * (AACALC_DEFAULTS.decisions / 10);
+    try { renderCore(inline); } finally { A.decisions = saved; }
+  }
+  function renderCore(inline) {
     var age = +ageEl.value, on = advEl.getAttribute('aria-checked') === 'true';
     var bal = roundNice(logFromSlider(+balEl.value, BAL_MIN, BAL_MAX));
     var pay = roundNice(logFromSlider(+payEl.value, PAY_MIN, PAY_MAX));
@@ -2615,7 +2646,7 @@
     // 2026-12-10: when the calculator is shown inline (dashboard reward / Maybe later screens) it's
     // decisions-only: no advisor switch, and the chart scales to the person's own line.
     if (window.aacalcDecisionsOnly) on = false;
-    var years = Math.max(1, Math.min(30, A.retire - age)), endAge = age + years, p = project(age, bal, pay, years);
+    var years = inline ? inlineYears(age) : Math.max(1, Math.min(30, A.retire - age)), endAge = age + years, p = project(age, bal, pay, years);
     var dec = p.dec[years], adv = p.adv[years];
     g('aacalcAgeVal').textContent = age;
     g('aacalcBalVal').textContent = money(bal);
@@ -2628,6 +2659,14 @@
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
       : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b>.';
     chart(p, age, on);
+    if (inline) {
+      g('aacalcNDecVal').textContent = nDecEl.value;
+      g('aacalcYrsVal').textContent = years;
+      var mult = dec > 0 ? Math.round(adv / dec) : 0;
+      g('aacalcAdvCall').innerHTML = '<div class="advc-k">With a vetted advisor</div>' +
+        '<div class="advc-v">~' + fmt(adv) + ' <span>lifetime credits</span></div>' +
+        '<div class="advc-s">' + (mult >= 2 ? 'About ' + mult + '× more. ' : '') + 'You also earn credits on the savings your advisor manages, based on typical savings and pay for your age.</div>';
+    }
     // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
     window.aacalcLast = { age: age, endAge: endAge, years: years, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
 
@@ -2675,6 +2714,8 @@
   payEl.addEventListener('input', function () { payTouched = true; g('aacalcPaySrc').textContent = ''; render(); });
   var advTouched = false;
   function toggle() { advTouched = true; advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); render(); }
+  nDecEl.addEventListener('input', render);
+  yrsEl.addEventListener('input', function () { yrsTouched = true; render(); });
   advEl.addEventListener('click', toggle);
   advEl.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
 
