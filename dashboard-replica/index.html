@@ -941,6 +941,7 @@
     .nudge-calc-teaser .calc-peek-svg { margin: 0 0 0 auto; flex-shrink: 0; }
     .calc-focus-btn { width: 100%; padding: 13px 16px; border: none; border-radius: 10px; background: var(--yellow); color: var(--navy); font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
     .calc-focus-btn:hover { background: #f7dd7e; }
+    #nudgeCard:not(.immersive) #nudgeLater .calc-back-link { display: none; }
     .calc-back-link { display: block; margin: 12px auto 0; background: none; border: none; color: rgba(255,255,255,0.78); font-family: 'Outfit', sans-serif; font-size: 13px; text-decoration: underline; cursor: pointer; }
     .calc-back-link:hover { color: #fff; }
     .nudge-calc-teaser { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); color: rgba(255,255,255,0.88); font-family: 'Outfit', sans-serif; font-size: 13px; line-height: 1.45; text-align: left; cursor: pointer; }
@@ -2814,10 +2815,7 @@
         <div style="font-size:22px; margin-bottom:10px;">👋</div>
         <div class="nudge-title" style="margin-bottom:8px;">No problem.</div>
         <div class="nudge-body" style="margin-bottom:14px;">We'll follow up with an email tomorrow morning so you can pick up right where you left off — no need to start over.</div>
-        <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:12px 14px;">
-          <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--yellow); margin-bottom:6px;">● Remember</div>
-          <div style="font-size:12px; color:rgba(255,255,255,0.75); line-height:1.5;">Every step you take here — even just checking your rate — earns Align Credits, invested for potential growth, for use in the Marketplace as they vest.</div>
-        </div>
+        <!-- 2026-12-10: "Remember" box removed; the calculator box below now carries that message. -->
         <div id="nudgeLaterPlan"></div>
       </div>
 
@@ -5408,7 +5406,10 @@
     // stay blocked with nothing actually spotlighted anymore.
     document.getElementById('tutClickBlocker').classList.remove('show');
     document.getElementById('nudgeLater').style.display = 'block';
-    setNudgeImmersive(false);
+    // 2026-12-10, per Alex: Maybe later dropped people back onto the page behind, off-center.
+    // Keep it as the centered pop-in (like the reward screen) with its own way back.
+    setNudgeImmersive(true);
+    document.getElementById('nudgeCard').scrollTop = 0;
     // SKUNKWORKS V2 -- 2026-09-15, per Alex ("after i clicked on maybe
     // later on the check my car insurance rates or if i went through that
     // workflow.. this is where the let's now get a time that works to get
@@ -5423,8 +5424,15 @@
     // gates on session.advisor_skipped && !session.advisorIntroShown, so
     // this can't show it twice or show it to someone who kept an advisor.
     const laterPlan = document.getElementById('nudgeLaterPlan');
-    // 2026-12-10, per Alex: "Maybe later" should lead to the calculator too, so skippers still see why it's worth coming back.
-    if (laterPlan) { laterPlan.innerHTML = '<div class="calc-focus"><div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>' + calcPeekHtml() + '<button type="button" class="calc-focus-btn" onclick="openCalc()">📈 Show me →</button></div>' + planOfferInlineHtml(); fillPlanOfferTitle(); }
+    // 2026-12-10, per Alex: Maybe later should reinforce what AssetAlign does (same decisions you already
+    // make + credits invested for potential growth = X credits), then offer the advisor view of the calculator.
+    if (laterPlan) {
+      const GOAL_TOWARD = { home: 'your down payment', debt: 'paying down your debt', invest: 'building your wealth', retire: 'your retirement', own: 'your home', protect: 'protecting your family' };
+      const toward = GOAL_TOWARD[dashboardProgress.goal] || 'your goal';
+      const cap = 'That\'s from the money decisions you already make, like checking your car insurance, with your credits invested for potential growth. Imagine what that could put toward ' + toward + '.';
+      laterPlan.innerHTML = '<div class="calc-focus"><div class="calc-focus-q">Here\'s what your everyday decisions could add up to.</div>' + calcPeekHtml(false, cap) + '<button type="button" class="calc-focus-btn" onclick="openCalcWithAdvisor()">See what a vetted advisor could add →</button></div>' + planOfferInlineHtml() + '<button type="button" class="calc-back-link" onclick="closeNudgeLater()">Back to my dashboard</button>';
+      fillPlanOfferTitle();
+    }
     // SHELVED 2026-12-09, per Alex: no plan pop-up on "Maybe later" either; the offer
     // lives inline in the "Nice work." card now. Re-enable by restoring: showAdvisorIntroModal();
   }
@@ -5710,7 +5718,7 @@
   // 2026-12-10, per Alex: "tease the calculator with a graph... people should think, wow, if I
   // just do this stuff here I'm good." Their own decisions-only number + a rising line, with the
   // advisor path as a faint dashed line above it (no number) so the calculator has more to show.
-  function calcPeekHtml(compact) {
+  function calcPeekHtml(compact, cap) {
     if (typeof window.aacalcRefresh === 'function') { try { window.aacalcRefresh(); } catch (e) {} }
     const L = window.aacalcLast;
     if (!L || !L.decSeries || L.decSeries.length < 2) return '';
@@ -5727,8 +5735,17 @@
     if (compact) return svg;
     return '<div class="calc-peek">'
       + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits in ' + (L.years || (L.endAge - L.age)) + ' years</span></div>'
-      + '<div class="calc-peek-cap">What decisions like this one could add up to, with your credits invested for potential growth. Tap below to see what a financial plan could add.</div>'
+      + '<div class="calc-peek-cap">' + (cap || 'What decisions like this one could add up to, with your credits invested for potential growth. Tap below to see what a financial plan could add.') + '</div>'
       + svg + '</div>';
+  }
+  function openCalcWithAdvisor() {
+    openCalc();
+    const adv = document.getElementById('aacalcAdv');
+    if (adv && adv.getAttribute('aria-checked') !== 'true') adv.click();
+  }
+  function closeNudgeLater() {
+    setNudgeImmersive(false);
+    setTimeout(function () { const c = document.getElementById('nudgeCard'); if (c) c.scrollIntoView({ behavior: 'auto', block: 'start' }); }, 150);
   }
   function openCalc() {
     document.getElementById('calcModal').classList.add('show');
