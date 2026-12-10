@@ -2414,6 +2414,15 @@
   .aacalc-advcall .advc-v { font-size: 26px; font-weight: 800; color: #F4D35E; line-height: 1.15; margin-top: 2px; }
   .aacalc-advcall .advc-v span { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.85); }
   .aacalc-advcall .advc-s { font-size: 12px; color: rgba(255,255,255,0.8); line-height: 1.45; margin-top: 4px; }
+  /* 2026-12-10, per Alex: let people type exact numbers (e.g. "$1M with an advisor, age 50"). */
+  .aacalc-exactbtn { margin-top: 10px; background: none; border: none; padding: 0; color: #F4D35E; font-family: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .aacalc-exact { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); }
+  .aacalc-exact summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #F4D35E; }
+  .aacalc-exact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px; }
+  .aacalc-exact-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: rgba(255,255,255,0.8); }
+  .aacalc-exact-grid input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.95); color: #0D3B66; font-family: inherit; font-size: 15px; font-weight: 600; }
+  .aacalc-exact-note { font-size: 11px; color: rgba(255,255,255,0.65); line-height: 1.45; margin-top: 8px; }
+  @media (max-width: 420px) { .aacalc-exact-grid { grid-template-columns: 1fr; } }
   .aacalc-ctl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
   .aacalc-lbl { font-size: 11.5px; color: rgba(255,255,255,0.55); }
   .aacalc-lbl i { font-style: normal; color: rgba(244,211,94,0.7); margin-left: 4px; }
@@ -2463,6 +2472,7 @@
   <div class="aacalc-head" id="aacalcHead">Your lifetime credits could reach <b>~0</b></div>
   <div class="aacalc-sub" id="aacalcSub"></div>
   <div class="aacalc-advcall aacalc-dec-only" id="aacalcAdvCall"></div>
+  <button type="button" class="aacalc-exactbtn aacalc-dec-only" id="aacalcExactBtn">Enter my own numbers →</button>
 
   <div class="aacalc-body">
     <div>
@@ -2491,6 +2501,16 @@
         <div class="aacalc-sw" aria-hidden="true"></div>
         <div class="aacalc-adv-t">Working with an advisor</div>
       </div>
+      <details class="aacalc-exact aacalc-full-only" id="aacalcExact">
+        <summary>Enter my own numbers</summary>
+        <div class="aacalc-exact-grid">
+          <label>Your age<input type="number" id="aacalcXAge" min="22" max="64" step="1" inputmode="numeric"></label>
+          <label>Yearly pay ($)<input type="number" id="aacalcXPay" min="0" step="1000" inputmode="numeric"></label>
+          <label>Savings in your workplace plan ($)<input type="number" id="aacalcXBal" min="0" step="1000" inputmode="numeric"></label>
+          <label>Already with an advisor ($)<input type="number" id="aacalcXMgd" min="0" step="1000" inputmode="numeric"></label>
+        </div>
+        <div class="aacalc-exact-note">Money already with an advisor earns advisor credits from the first year. Workplace-plan savings move to your advisor when you change jobs.</div>
+      </details>
     </div>
     <div class="aacalc-chart">
       <svg id="aacalcChart" viewBox="0 0 220 110" role="img" aria-label="Projected credits by age"></svg>
@@ -2550,6 +2570,7 @@
   var g = function (id) { return document.getElementById(id); };
   var ageEl = g('aacalcAge'), balEl = g('aacalcBal'), payEl = g('aacalcPay'), advEl = g('aacalcAdv');
   var sessionCredits = 25, ageTouched = false, balTouched = false, payTouched = false;
+  var exactBal = null, exactPay = null, mgd0 = 0;  // typed values (Enter my own numbers)
 
   // Vanguard HAS 2025, Fig. 54, AVERAGE balance by age band, at band midpoints.
   var AGE_BAL = [[22, 6899], [29.5, 42640], [39.5, 103552], [49.5, 188643], [59.5, 271320], [67, 299442]];
@@ -2590,7 +2611,7 @@
     // Today's savings sit in the current employer's plan and can't roll out mid-job.
     // First job change is assumed halfway through a typical tenure (tenure/2 years in),
     // then one every `tenure` years. Each change rolls the whole 401(k) to the advisor.
-    var managed = 0, k401 = bal, rollovers = 0, nextRoll = A.tenure / 2;
+    var managed = mgd0, k401 = bal, rollovers = 0, nextRoll = A.tenure / 2;
     for (var y = 1; y <= years; y++) {
       var a = age + y - 1, p = pay * Math.pow(1 + A.payGrow / 100, y - 1);
       k401 = k401 * (1 + gr) + Math.min(p * A.deferPct / 100, limitAt(a)) + p * A.match / 100;
@@ -2646,8 +2667,8 @@
   }
   function renderCore(inline) {
     var age = +ageEl.value, on = advEl.getAttribute('aria-checked') === 'true';
-    var bal = roundNice(logFromSlider(+balEl.value, BAL_MIN, BAL_MAX));
-    var pay = roundNice(logFromSlider(+payEl.value, PAY_MIN, PAY_MAX));
+    var bal = exactBal !== null ? exactBal : roundNice(logFromSlider(+balEl.value, BAL_MIN, BAL_MAX));
+    var pay = exactPay !== null ? exactPay : roundNice(logFromSlider(+payEl.value, PAY_MIN, PAY_MAX));
     // 2026-12-10, per Alex: "32 years seems a little crazy" -- cap the horizon at 30 years and show it small on the chart axis.
     // 2026-12-10: when the calculator is shown inline (dashboard reward / Maybe later screens) it's
     // decisions-only: no advisor switch, and the chart scales to the person's own line.
@@ -2655,12 +2676,14 @@
     var years = inline ? inlineYears(age) : Math.max(1, Math.min(30, A.retire - age)), endAge = age + years, p = project(age, bal, pay, years);
     var dec = p.dec[years], adv = p.adv[years];
     g('aacalcAgeVal').textContent = age;
+    [['aacalcXAge', age], ['aacalcXPay', pay], ['aacalcXBal', bal], ['aacalcXMgd', mgd0]].forEach(function (x) { var e = g(x[0]); if (e && document.activeElement !== e) e.value = Math.round(x[1]); });
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
     g('aacalcHead').innerHTML = 'Your lifetime credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
-    var lead = goal ? 'Every decision toward ' + goal.toLowerCase() + ' adds to it. ' : '';
+    // 2026-12-10: was 'Every decision toward buying a home adds to it' -- read as home buying earning credits (RESPA). Goal-neutral now.
+    var lead = goal ? 'Every money decision you make adds to it. ' : '';
     g('aacalcSub').innerHTML = on
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
       : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b>.';
@@ -2716,8 +2739,19 @@
   }
 
   ageEl.addEventListener('input', function () { ageTouched = true; g('aacalcAgeSrc').textContent = ''; applyAgeDefaults(); render(); });
-  balEl.addEventListener('input', function () { balTouched = true; g('aacalcBalSrc').textContent = ''; render(); });
-  payEl.addEventListener('input', function () { payTouched = true; g('aacalcPaySrc').textContent = ''; render(); });
+  balEl.addEventListener('input', function () { balTouched = true; exactBal = null; g('aacalcBalSrc').textContent = ''; render(); });
+  payEl.addEventListener('input', function () { payTouched = true; exactPay = null; g('aacalcPaySrc').textContent = ''; render(); });
+  var num = function (el) { var v = parseFloat(String(el.value).replace(/[^0-9.]/g, '')); return isNaN(v) ? null : v; };
+  g('aacalcXAge').addEventListener('input', function () { var v = num(this); if (v === null || v < 22 || v > 64) return; ageEl.value = Math.round(v); ageTouched = true; g('aacalcAgeSrc').textContent = ''; applyAgeDefaults(); render(); });
+  g('aacalcXPay').addEventListener('input', function () { var v = num(this); if (v === null) return; exactPay = v; payTouched = true; payEl.value = sliderFromLog(v, PAY_MIN, PAY_MAX); g('aacalcPaySrc').textContent = ''; render(); });
+  g('aacalcXBal').addEventListener('input', function () { var v = num(this); if (v === null) return; exactBal = v; balTouched = true; balEl.value = sliderFromLog(v, BAL_MIN, BAL_MAX); g('aacalcBalSrc').textContent = ''; render(); });
+  g('aacalcXMgd').addEventListener('input', function () { var v = num(this); mgd0 = v === null ? 0 : Math.max(0, v); if (mgd0 > 0 && advEl.getAttribute('aria-checked') !== 'true') { advTouched = true; advEl.setAttribute('aria-checked', 'true'); } render(); });
+  g('aacalcExactBtn').addEventListener('click', function () {
+    if (typeof window.openCalc === 'function') window.openCalc();
+    g('aacalcExact').open = true;
+    if (advEl.getAttribute('aria-checked') !== 'true') toggle();
+    setTimeout(function () { g('aacalcXAge').focus(); g('aacalcXAge').select(); }, 300);
+  });
   var advTouched = false;
   function toggle() { advTouched = true; advEl.setAttribute('aria-checked', advEl.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); render(); }
   nDecEl.addEventListener('input', render);
