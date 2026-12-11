@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AssetAlign welcome email for Beem members</title>
+<meta name="claude:search" content="A draft welcome email from AssetAlign to Beem cardholders, shown inside a simple mail-app frame. It explains what AssetAlign is, why the member has access, and what they get, with a button that opens the member onboarding flow.">
+<!--
+  2026-12-11, per Alex: faux welcome email for Beem cardholders ("welcome, here's what it is, you get access because
+  you're a Beem member") with the link into ../ceo-beem/. Draft mockup, not sent. AssetAlign is the sender; Beem is
+  named only as the reason for access (no Beem logo or branding). Wording rules: "financial decisions", never "money
+  decisions"; "at zero cost", not "free"; credits invested "for potential growth"; vesting in the footer.
+-->
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #e9e7e1; font: 16px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+  .draft { background: #1a3a5c; color: #fff; font-size: 13px; text-align: center; padding: 8px 12px; }
+  .draft b { color: #f1d68a; }
+  .client { max-width: 760px; margin: 24px auto 40px; background: #fff; border-radius: 14px; box-shadow: 0 20px 50px rgba(20,30,50,.12); overflow: hidden; }
+  .meta { padding: 18px 24px 14px; border-bottom: 1px solid #ecebe6; }
+  .subj { font-size: 20px; font-weight: 600; color: #1a1a1a; line-height: 1.3; margin: 0 0 12px; }
+  .from { display: flex; gap: 12px; align-items: center; }
+  .av { width: 40px; height: 40px; border-radius: 50%; background: #1a3a5c; display: grid; place-items: center; flex: none; }
+  .who { font-size: 14px; line-height: 1.4; color: #555; }
+  .who b { color: #1a1a1a; }
+  .when { margin-left: auto; font-size: 13px; color: #888; white-space: nowrap; align-self: flex-start; }
+  .mail { padding: 28px 24px 8px; }
+  .inner { max-width: 560px; margin: 0 auto; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.01em; }
+  .logo .wm { font-weight: 700; }
+  .logo span { color: #c8a84b; }
+  .tag { display: inline-block; margin-top: 14px; padding: 4px 10px; border-radius: 99px; background: #eef6ea; color: #2e5d32; font-size: 13px; font-weight: 600; }
+  h1 { font-size: 28px; line-height: 1.2; color: #1a3a5c; margin: 16px 0 12px; letter-spacing: -0.015em; }
+  p { margin: 0 0 14px; color: #333; }
+  .what { margin: 20px 0; padding: 18px 20px; border-radius: 14px; background: #f5f8fc; border: 1px solid rgba(26,58,92,0.12); }
+  .what h2 { font-size: 16px; color: #1a3a5c; margin: 0 0 6px; }
+  .what p { margin: 0; font-size: 15px; }
+  .gets { list-style: none; padding: 0; margin: 8px 0 22px; display: grid; gap: 10px; }
+  .gets li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: #333; }
+  .gets .n { flex: none; min-width: 52px; padding: 6px 0; border-radius: 10px; background: #fcf7ec; border: 1px solid rgba(200,168,75,0.5); color: #1a3a5c; font-weight: 700; text-align: center; font-size: 15px; }
+  .gets b { color: #1a1a1a; }
+  .gets s { color: #999; }
+  .cta { display: block; text-align: center; background: #1a3a5c; color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; padding: 16px 20px; border-radius: 12px; margin: 6px 0 10px; }
+  .cta:hover, .cta:focus-visible { background: #234b75; outline: 3px solid #c8a84b; outline-offset: 2px; }
+  .mins { text-align: center; font-size: 13px; color: #777; margin-bottom: 22px; }
+  .sig { margin-top: 18px; }
+  .foot { margin-top: 26px; padding: 18px 24px 24px; background: #fafaf8; border-top: 1px solid #ecebe6; font-size: 13px; line-height: 1.55; color: #777; }
+  .foot p { color: #777; margin: 0 0 10px; font-size: 13px; }
+  .foot u { color: #555; }
+  @media (max-width: 600px) {
+    .client { margin: 0; border-radius: 0; box-shadow: none; }
+    .meta { padding: 14px 16px 12px; }
+    .subj { font-size: 18px; }
+    .mail { padding: 22px 16px 4px; }
+    .foot { padding: 16px 16px 22px; }
+    h1 { font-size: 25px; }
+  }
+</style>
+</head>
+<body>
+  <div class="draft"><b>Draft mockup</b> · not sent · tap the button to go through the member flow</div>
+
+  <div class="client">
+    <div class="meta">
+      <h2 class="subj">Your Beem membership now includes AssetAlign</h2>
+      <div class="from">
+        <div class="av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 26 26" fill="none"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+        <div class="who"><b>AssetAlign</b><br>to Sarah</div>
+        <div class="when">9:02 AM</div>
+      </div>
+    </div>
+
+    <div class="mail">
+      <div class="inner">
+        <div class="logo"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#1a3a5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.5" stroke-linecap="round"/></svg><b class="wm">Asset<span>Align</span></b></div>
+        <div class="tag">Included with your Beem membership</div>
+
+        <h1>Hi Sarah, your Beem membership now includes AssetAlign.</h1>
+        <p>As a Beem member, you now have access to AssetAlign, at zero cost to you. Nothing to buy. It’s already part of your membership.</p>
+
+        <div class="what">
+          <h2>What is AssetAlign?</h2>
+          <p>You’re used to earning points for flights, hotels and credit cards. AssetAlign rewards you for taking care of your finances, from shopping your insurance to filing your taxes. Your credits are invested, so they can potentially grow over time.</p>
+        </div>
+
+        <p><b>What you get as a Beem member:</b></p>
+        <ul class="gets">
+          <li><span class="n">25</span><span><b>Welcome credits</b>, yours just for joining.</span></li>
+          <li><span class="n">+10</span><span><b>Credits for the financial decisions you already make</b>, like checking whether you’re overpaying for car insurance.</span></li>
+          <li><span class="n">$0</span><span><b>A financial plan with a vetted, independent advisor</b>, built around your goals. It normally costs <s>$2,500–$3,500</s>.</span></li>
+        </ul>
+
+        <a class="cta" id="go" href="../ceo-beem/?name=Sarah&amp;email=sarah%40email.com&amp;state=MA&amp;age=38">Claim my 25 credits →</a>
+        <div class="mins">About 2 minutes. We’ve filled in what we could.</div>
+
+        <p class="sig">Welcome aboard,<br>The AssetAlign team</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <p><b>Why am I getting this?</b> You’re a Beem member, and your membership includes access to AssetAlign. Using it is completely optional.</p>
+      <p>AssetAlign is operated by ABTW Corporation, an investment adviser registered with the Massachusetts Securities Division. Align Credits are a loyalty reward with no cash value. Credits are invested for potential growth; actual returns vary and can be negative. Credits are subject to vesting and program terms.</p>
+      <p><u>Privacy Policy</u> · <u>Program terms</u> · <u>Unsubscribe</u></p>
+    </div>
+  </div>
+</body>
+</html>
