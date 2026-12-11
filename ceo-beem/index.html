@@ -309,24 +309,6 @@
           <div class="goals" id="goals"></div>
         </div>
       </section>
-
-      <!-- 6. First win, right now. -->
-      <section class="screen" id="s6">
-        <div class="content">
-          <div class="eyebrow">Your first credits</div>
-          <div class="h">Earn 10 more in about 2 minutes.</div>
-          <div class="win">
-            <div class="wt"><span style="font-size:24px;">🚗</span><span class="wb">+10 credits</span></div>
-            <div class="wh">Are you overpaying for car insurance?</div>
-            <div class="ws">On average, The Zebra's customers save $440 a year<sup><a href="../sources/#src-9" target="_blank" rel="noopener">9</a></sup>. Checking is free, there's nothing to buy, and you earn 10 credits just for looking.</div>
-            <div class="steps3"><div><b>1</b>A few taps</div><div><b>2</b>See your rate</div><div><b>3</b>Get 10 credits</div></div>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn-p" onclick="finish(true)">Check my rate, earn 10 →</button>
-          <button class="btn-ghost" onclick="finish(false)">Take me to my dashboard</button>
-        </div>
-      </section>
     </div>
   </div>
   <div class="stage-note">Prototype · Beem member experience</div>
@@ -368,7 +350,7 @@
 
   ];
   var S = { step: 1, goal: null, picks: {}, i: 0, credits: 0 };
-  var TOTAL = 6;
+  var TOTAL = 5;
   document.getElementById('segs').innerHTML = new Array(TOTAL + 1).join('<div class="ps"></div>');
 
   setTimeout(function () { document.getElementById('splash').classList.add('gone'); document.getElementById('topbar').classList.remove('hide'); }, 1500);
@@ -421,13 +403,15 @@
     setTimeout(function () { document.getElementById('landed').classList.add('on'); }, 250);
   }
 
-  // 5. goal, near the end (one tap auto-advances to the first win)
+  // 5. goal, the last screen (one tap hands off to the dashboard)
   document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.id + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
   document.getElementById('goals').addEventListener('click', function (e) {
     var b = e.target.closest('.goal'); if (!b) return;
     S.goal = b.dataset.g;
     document.querySelectorAll('.goal').forEach(function (x) { x.classList.toggle('sel', x === b); });
-    setTimeout(next, 260);
+    // 2026-12-11, per Alex: going straight from the focus pick into car insurance felt disconnected. Hand off to
+    // the dashboard instead; its tour ends on "Make your first decision", which opens the car insurance check there.
+    setTimeout(function () { finish(false); }, 300);
   });
 
   // 3. deck
