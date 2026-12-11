@@ -7512,6 +7512,10 @@
     const session = aaLoadSession();
     if (session.tutorialSeen) return;
     aaSaveSession({ tutorialSeen: true });
+    // 2026-12-10, per Alex (GoodTrust CEO-cut onboarding, ../ceo-goodtrust/): its
+    // "Check my rate, earn 10" button sends ?first=car, which skips the tour and
+    // opens the car-insurance check straight away. Opt-in; no other link changes.
+    if (new URLSearchParams(location.search).get('first') === 'car' && startFirstCredits()) return;
     showTutStep(0);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
