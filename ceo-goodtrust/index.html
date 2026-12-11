@@ -166,6 +166,15 @@
   .split .v { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-top: 2px; }
   .plus { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f2f6fb; border-left: 3px solid #2d5a86; font-size: 13px; line-height: 1.55; color: #1a1a1a; }
   .plus b { color: #1a3a5c; }
+  .plan { margin-top: 14px; padding: 16px; border-radius: 14px; background: #1a3a5c; color: #fff; }
+  .plan .pe { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #e3c873; }
+  .plan .ph { font-size: 20px; font-weight: 600; margin-top: 4px; letter-spacing: -0.01em; }
+  .plan .pt { font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.88); margin-top: 6px; }
+  .plan .pt s { color: rgba(255,255,255,.6); }
+  .plan .pt.sm { font-size: 11.5px; color: rgba(255,255,255,.65); margin-top: 10px; }
+  .plan-btn { display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 10px; border: none; background: #c8a84b; color: #1a2a3c; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .plan-btn:hover { background: #d6b85c; }
+  .plan-btn.on { background: rgba(255,255,255,.12); color: #fff; cursor: default; }
 
   /* 7 first win */
   .win { margin-top: 18px; border-radius: 14px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); padding: 16px; }
@@ -297,7 +306,13 @@
             <div><div class="k">Credits a year</div><div class="v" id="perYr">0</div></div>
             <div><div class="k">In 10 years</div><div class="v" id="in10">0</div></div>
           </div>
-          <div class="plus"><b>Want more?</b> Work with a vetted advisor through AssetAlign and you earn credits every year on the money they help you manage, too.</div>
+          <div class="plan">
+            <div class="pe">The most important money decision</div>
+            <div class="ph">Having a plan.</div>
+            <div class="pt">A vetted, independent advisor builds one with you, around your goals. It normally costs <s>$2,500–$3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup>. Through AssetAlign, it’s at zero cost to you.</div>
+            <button class="plan-btn" id="planBtn" onclick="wantPlan()">Yes, I want my plan</button>
+            <div class="pt sm">Work with your advisor and you earn credits every year on the money they help you manage, too.</div>
+          </div>
           <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Credits are invested for potential growth, assumed at 7% a year; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
         </div>
         <div class="actions">
@@ -493,6 +508,12 @@
     document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path><circle cx="' + pts[30][0] + '" cy="' + pts[30][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">30 years</text></svg>';
   }
 
+  // 6b. plan interest (recorded; passed to the dashboard as plan=1)
+  window.wantPlan = function () {
+    S.plan = true;
+    var b = document.getElementById('planBtn'); b.classList.add('on'); b.textContent = '✓ Added. We’ll match you with an advisor after your first credits.';
+  };
+
   // 7. hand off to the existing dashboard
   window.finish = function (startCar) {
     var p = new URLSearchParams();
@@ -500,6 +521,7 @@
     p.set('independent', '1'); p.set('partner', 'goodtrust');
     p.set('goal', S.goal || 'protect'); p.set('credits', String(S.credits || 25)); p.set('advisor_skipped', '1');
     if (startCar) p.set('first', 'car');
+    if (S.plan) p.set('plan', '1');
     try { sessionStorage.setItem('aa_year_picks', JSON.stringify(S.picks)); } catch (e) {}
     location.href = '../dashboard-replica/?' + p.toString();
   };
