@@ -395,10 +395,7 @@
   var landedOnce = false;
   function landCredits() {
     if (landedOnce) return; landedOnce = true;
-    var c = document.createElement('div'); c.className = 'confetti';
-    var colors = ['#c8a84b', '#1a3a5c', '#f1d68a', '#7fa7d1'];
-    for (var i = 0; i < 28; i++) { var b = document.createElement('i'); b.style.left = Math.random() * 100 + '%'; b.style.background = colors[i % 4]; b.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(b); }
-    document.getElementById('phone').appendChild(c); setTimeout(function () { c.remove(); }, 2200);
+    // 2026-12-11, per Alex: confetti removed. The quiet "25 welcome credits are in" line is enough.
     setWallet(25);
     setTimeout(function () { document.getElementById('landed').classList.add('on'); }, 250);
   }
