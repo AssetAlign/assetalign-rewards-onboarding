@@ -24,6 +24,9 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
+  /* 2026-12-11: no double-tap zoom on iPhone when tapping choice buttons quickly (pinch zoom still works) */
+  html, body, button, a, label, .goal, .choice { touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: transparent; }
   body { background: #e9e7e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
 
   /* Phone frame on desktop, full screen on phones */
