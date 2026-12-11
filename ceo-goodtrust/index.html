@@ -87,8 +87,8 @@
   @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
 
   /* 1 welcome */
-  .cc-line { font-size: 13.5px; color: #1a1a1a; line-height: 1.55; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #f2f6fb; border-left: 3px solid #2d5a86; }
-  .welcome-tile { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px; border-radius: 12px; background: #fcf7ec; border-left: 3px solid #c8a84b; }
+  .cc-line { font-size: 13.5px; color: #1a1a1a; line-height: 1.55; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #f2f6fb; border: 1px solid rgba(45,90,134,0.18); }
+  .welcome-tile { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px; border-radius: 12px; background: #fcf7ec; border: 1px solid rgba(200,168,75,0.4); }
   .welcome-tile .wn { font-size: 36px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; }
   .welcome-tile .wk { font-size: 13px; color: #5b4a1a; line-height: 1.45; }
   .welcome-tile .wk b { color: #1a3a5c; display: block; font-size: 14px; }
@@ -133,7 +133,7 @@
   .goal span { font-size: 20px; }
 
   /* 5 deck */
-  .meter { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fcf7ec; border-left: 3px solid #c8a84b; }
+  .meter { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fcf7ec; border: 1px solid rgba(200,168,75,0.4); }
   .meter .mk { font-size: 12.5px; color: #5b4a1a; }
   .meter .mv { font-size: 20px; font-weight: 700; color: #1a3a5c; display: inline-block; }
   .meter .mv.bump { animation: bump .45s ease; }
@@ -164,7 +164,7 @@
   .split > div { border-radius: 10px; background: #fff; border: 0.5px solid rgba(0,0,0,0.08); padding: 10px 12px; }
   .split .k { font-size: 11.5px; color: #777; }
   .split .v { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-top: 2px; }
-  .plus { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f2f6fb; border-left: 3px solid #2d5a86; font-size: 13px; line-height: 1.55; color: #1a1a1a; }
+  .plus { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f2f6fb; border: 1px solid rgba(45,90,134,0.18); font-size: 13px; line-height: 1.55; color: #1a1a1a; }
   .plus b { color: #1a3a5c; }
   .plan { margin-top: 14px; padding: 16px; border-radius: 14px; background: #1a3a5c; color: #fff; }
   .plan .pe { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #e3c873; }
@@ -193,7 +193,7 @@
     <div class="splash" id="splash">
       <svg width="64" height="64" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
       <div class="st">Asset<span>Align</span></div>
-      <div class="ss">Rewards for your money decisions</div>
+      <div class="ss">Rewards for your financial decisions</div>
     </div>
 
     <div class="app">
@@ -214,8 +214,8 @@
           </div>
           <div class="made">Available to you through GoodTrust</div>
           <div class="hello" id="hello">Hi Sarah 👋</div>
-          <div class="h">Get rewarded for the money decisions you already make.</div>
-          <div class="cc-line">💳 Think credit card points, but for checking your insurance, your 401(k), your will. Your credits are invested for potential growth.</div>
+          <div class="h">Get rewarded for the financial decisions you already make.</div>
+          <div class="cc-line">💳 You already earn points for flights, hotels and credit cards. Now earn them for taking care of your finances too, from shopping your insurance to updating your will. Your credits are invested, so they can potentially grow over time.</div>
           <div class="welcome-tile">
             <div class="wn">25</div>
             <div class="wk"><b>Welcome credits are waiting for you</b>Yours just for joining. Zero cost to you.</div>
@@ -256,7 +256,7 @@
           <p class="sub" id="s3p" style="opacity:0;transition:opacity .4s;">That's your first <b style="color:#1a3a5c;">25 Align Credits</b>, invested for potential growth.</p>
           <div class="bonus" id="bonus">
             <span class="bi">📜</span>
-            <span class="bt"><b>Your will is already done</b>That's one of the biggest money decisions there is, and you made it with GoodTrust.</span>
+            <span class="bt"><b>Your will is already done</b>That's one of the biggest financial decisions there is, and you made it with GoodTrust.</span>
             <span class="bp">+25</span>
           </div>
         </div>
@@ -270,7 +270,8 @@
       <section class="screen" id="s4">
         <div class="content">
           <div class="eyebrow">One quick tap</div>
-          <div class="h">What should your credits work toward?</div>
+          <div class="h">What’s been on your mind lately?</div>
+          <div class="sub">Pick the one that comes up most.</div>
           <div class="goals" id="goals"></div>
         </div>
       </section>
@@ -278,7 +279,7 @@
       <!-- 5. The decision deck. -->
       <section class="screen" id="s5">
         <div class="content">
-          <div class="eyebrow">Your year of money decisions</div>
+          <div class="eyebrow">Your year of financial decisions</div>
           <div class="h">Do you do this?</div>
           <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits a year</span></span></div>
           <div class="counted" id="counted" style="display:none;">✓ Keeping your will up to date is already counted</div>
@@ -307,7 +308,7 @@
             <div><div class="k">In 10 years</div><div class="v" id="in10">0</div></div>
           </div>
           <div class="plan">
-            <div class="pe">The most important money decision</div>
+            <div class="pe">The most important financial decision</div>
             <div class="ph">Having a plan.</div>
             <div class="pt">A vetted, independent advisor builds one with you, around your goals. It normally costs <s>$2,500–$3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup>. Through AssetAlign, it’s at zero cost to you.</div>
             <button class="plan-btn" id="planBtn" onclick="wantPlan()">Yes, I want my plan</button>
@@ -355,11 +356,13 @@
   document.getElementById('fState').value = STATE;
 
   var GOALS = [
-    { id: 'protect', icon: '🛡️', label: 'Protecting my family', toward: 'protecting your family' },
-    { id: 'retire', icon: '🌅', label: 'Retiring comfortably', toward: 'your retirement' },
-    { id: 'home', icon: '🏠', label: 'A home of my own', toward: 'your down payment' },
-    { id: 'debt', icon: '💳', label: 'Paying down debt', toward: 'paying down your debt' },
-    { id: 'invest', icon: '📈', label: 'Building wealth', toward: 'building your wealth' }
+    // 2026-12-11, per Alex: people respond to "what's on my mind," not goal-setting. Labels are first-person
+    // worries; ids are unchanged so the dashboard hand-off (?goal=) still works.
+    { id: 'protect', icon: '🛡️', label: 'Making sure my family would be okay', toward: 'your family' },
+    { id: 'retire', icon: '🌅', label: 'Whether I’m saving enough for later', toward: 'your retirement' },
+    { id: 'debt', icon: '💳', label: 'Getting out from under my debt', toward: 'paying down your debt' },
+    { id: 'home', icon: '🏠', label: 'Getting into a place of my own', toward: 'your down payment' },
+    { id: 'invest', icon: '📈', label: 'Making my money do more', toward: 'building your wealth' }
   ];
   // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values), ordered for an estate-minded GoodTrust
   // member: car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
