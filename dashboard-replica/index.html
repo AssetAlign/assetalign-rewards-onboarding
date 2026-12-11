@@ -2413,10 +2413,10 @@
      flip it themselves right above the plan offer. ?calc=1 opens it directly for review. To
      backtrack: delete this wrapper div (and its two closing divs after END AACALC). -->
 <div class="disclosure-overlay" id="yearModal" onclick="if (event.target === this) closeYear()">
-  <div class="yr-box" role="dialog" aria-label="Your year of money decisions">
+  <div class="yr-box" role="dialog" aria-label="Your year of financial decisions">
     <button type="button" class="yr-close" onclick="closeYear()" aria-label="Close">×</button>
-    <div class="yr-title">Your year of money decisions</div>
-    <div class="yr-sub">The money decisions most people make every year. Drag each one left if you already do it, or right if you know you should.</div>
+    <div class="yr-title">Your year of financial decisions</div>
+    <div class="yr-sub">The financial decisions most people make every year. Drag each one left if you already do it, or right if you know you should.</div>
     <div class="yr-grid">
       <div class="yr-zone" data-zone="do"><div class="yr-zone-h">✓ Already do<span class="yr-zone-n" id="yrDoN">0</span></div><div class="yr-zone-s">Keep doing it, and earn credits for it here.</div><div class="yr-list" id="yrDo"></div></div>
       <div class="yr-mid"><div class="yr-mid-h">← Drag left or right →</div><div class="yr-list" id="yrPool"></div></div>
@@ -2548,8 +2548,8 @@
   <div class="aacalc-body">
     <div>
       <div class="aacalc-ctl aacalc-dec-only">
-        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Money decisions a year</span><span class="aacalc-val" id="aacalcNDecVal">10</span></div>
-        <input type="range" id="aacalcNDec" min="1" max="20" step="1" value="10" aria-label="Money decisions a year">
+        <div class="aacalc-ctl-row"><span class="aacalc-lbl">Financial decisions a year</span><span class="aacalc-val" id="aacalcNDecVal">10</span></div>
+        <input type="range" id="aacalcNDec" min="1" max="20" step="1" value="10" aria-label="Financial decisions a year">
       </div>
       <div class="aacalc-ctl aacalc-dec-only">
         <div class="aacalc-ctl-row"><span class="aacalc-lbl">Years</span><span class="aacalc-val" id="aacalcYrsVal">30</span></div>
@@ -2635,6 +2635,15 @@
     start: null       // null = the member's current credit balance
   };
   var A = Object.assign({}, AACALC_DEFAULTS);
+  // 2026-12-11, per Alex: when onboarding passes ?per= (the person's own yearly credits from the decisions they
+  // picked), use exactly that so the dashboard number matches onboarding's. No separate life-moves add-on then.
+  var PER_OVERRIDE = (function () {
+    var v = parseInt(new URLSearchParams(location.search).get('per'), 10);
+    try { if (v >= 0) sessionStorage.setItem('aa_per_year', String(v)); else v = parseInt(sessionStorage.getItem('aa_per_year'), 10); } catch (e) {}
+    return v >= 0 ? v : null;
+  })();
+  function applyPerOverride() { if (PER_OVERRIDE !== null) { A.decisions = PER_OVERRIDE; A.lifeMoves = 0; } }
+  applyPerOverride();
   // 2026 IRS limits (IR-2025-111). Held flat (today's dollars) over the projection.
   var LIMIT = 24500, CATCHUP_50 = 8000, CATCHUP_60_63 = 11250;
   var BAL_MIN = 10000, BAL_MAX = 5000000, PAY_MIN = 25000, PAY_MAX = 500000;
@@ -2754,7 +2763,7 @@
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     // 2026-12-10: was 'Every decision toward buying a home adds to it' -- read as home buying earning credits (RESPA). Goal-neutral now.
-    var lead = goal ? 'Every money decision you make adds to it. ' : '';
+    var lead = goal ? 'Every financial decision you make adds to it. ' : '';
     g('aacalcSub').innerHTML = on
       ? lead + 'Decisions alone: <b>~' + fmt(dec) + '</b>. Your advisor adds <b>~' + fmt(adv - dec) + '</b>.'
       : lead + 'Add an advisor and earn <b>~' + fmt(adv - dec) + ' more</b>.';
@@ -2776,7 +2785,7 @@
       ? 'put the 401(k) maximum in each year (' + c(6) + '$24,500 in 2026, more at 50+)'
       : 'save ' + A.deferPct + '% of pay' + c(5) + ' (up to the 401(k) limit' + c(6) + ')';
     g('aacalcFoot').innerHTML =
-      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years' + (inline ? '' : ' (30 years, or until age ' + A.retire + ' if that comes first)') + c('a') + '. You earn about ' + A.decisions + ' credits a year from everyday decisions, plus about ' + A.lifeMoves + ' a year on average from bigger life moves like getting a life insurance policy or setting up an estate plan' + c('a') + ', starting from your current ' + p.start + '. ' +
+      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years' + (inline ? '' : ' (30 years, or until age ' + A.retire + ' if that comes first)') + c('a') + '. You earn about ' + A.decisions + ' credits a year from everyday decisions' + (A.lifeMoves ? ', plus about ' + A.lifeMoves + ' a year on average from bigger life moves like getting a life insurance policy or setting up an estate plan' : '') + c('a') + ', starting from your current ' + p.start + '. ' +
       'With an advisor, you also earn credits each year on the savings your advisor manages. We assume you ' + saveLine +
       ', plus a ' + A.match + '% employer contribution' + c(4) + '. Money in a current employer’s plan usually can’t move until you leave, so we assume your first job change about ' +
       (Math.round(A.tenure / 2 * 10) / 10) + ' years in, then one about every ' + A.tenure + ' years' + c(7) + '. Each time, your 401(k) rolls over to your advisor.</p>' +
@@ -2842,7 +2851,7 @@
         if (!isNaN(v) && v >= 0 && !(MAP[id] === 'tenure' && v < 1)) { A[MAP[id]] = v; render(); }
       });
     });
-    g('aacalcTReset').addEventListener('click', function () { A = Object.assign({}, AACALC_DEFAULTS); fillTune(); render(); });
+    g('aacalcTReset').addEventListener('click', function () { A = Object.assign({}, AACALC_DEFAULTS); applyPerOverride(); fillTune(); render(); });
   }
 
   window.aacalcRefresh = function () { prefill(); if (!g('aacalcTune').hidden) fillTune(); render(); };
@@ -5552,7 +5561,7 @@
     if (laterPlan) {
       const GOAL_TOWARD = { home: 'your down payment', debt: 'paying down your debt', invest: 'building your wealth', retire: 'your retirement', own: 'your home', protect: 'protecting your family' };
       const toward = GOAL_TOWARD[dashboardProgress.goal] || 'your goal';
-      const cap = 'Your credit card rewards you for spending. We reward you for the money decisions you already make, like checking your car insurance, and invest your credits for potential growth. Imagine what that could put toward ' + toward + '.';
+      const cap = 'Your credit card rewards you for spending. We reward you for the financial decisions you already make, like checking your car insurance, and invest your credits for potential growth. Imagine what that could put toward ' + toward + '.';
       parkCalc();
       laterPlan.innerHTML = '<div class="calc-focus calc-inline"><div class="calc-focus-q">Here\'s what your everyday decisions could add up to.</div><div class="calc-peek-cap">' + cap + ' Move the sliders to make it yours.</div><div class="calc-inline-host"></div></div>' + planOfferInlineHtml() + '<button type="button" class="calc-back-link" onclick="closeNudgeLater()">Back to my dashboard</button>';
       fillPlanOfferTitle();
@@ -5753,7 +5762,7 @@
       <!-- 2026-12-10, per Alex: the calculator is THE focus point after the car requote. -->
       <div class="calc-focus calc-inline">
         <div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>
-        <div class="calc-peek-cap">Like credit card points, but for smart money decisions, and invested for potential growth. Move the sliders to make it yours.</div>
+        <div class="calc-peek-cap">Like credit card points, but for smart financial decisions, and invested for potential growth. Move the sliders to make it yours.</div>
         <div class="calc-inline-host"></div>
       </div>
       <button type="button" class="calc-back-link" onclick="returnToDashboardChecklist()">Back to my dashboard</button>
@@ -5993,7 +6002,7 @@
     if (typeof aaUnlockBodyScroll === 'function') aaUnlockBodyScroll();
   }
   window.addEventListener('load', function () { if (new URLSearchParams(location.search).get('year') === '1') setTimeout(openYear, 400); });
-  window.addEventListener('load', function () { if (new URLSearchParams(location.search).get('calc') === '1') setTimeout(openCalc, 400); });
+  window.addEventListener('load', function () { var cq = new URLSearchParams(location.search).get('calc'); if (cq === '1') setTimeout(openCalc, 400); else if (cq === 'adv') setTimeout(openCalcWithAdvisor, 400); });
   function planOfferInlineHtml() {
     // 2026-12-10, per Alex: take the plan offer out of this flow for now; it'll go in a follow-up
     // email the next week instead. Re-enable by deleting the next line.
@@ -6809,8 +6818,8 @@
     id: 'nudgeCard',
     icon: '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#0D3B66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     title: "That's the idea: less scrambling.",
-    body: "AssetAlign takes the busywork out of money decisions you already make, and rewards you for making them. There's nothing you have to buy. Your To Do list shows one thing at a time, and first up is a quick check: are you overpaying for car insurance?",
-    bodyMobile: "We take the busywork out of money decisions you already make. Nothing you have to buy. First up on your To Do list: are you overpaying for car insurance?",
+    body: "AssetAlign takes the busywork out of financial decisions you already make, and rewards you for making them. There's nothing you have to buy. Your To Do list shows one thing at a time, and first up is a quick check: are you overpaying for car insurance?",
+    bodyMobile: "We take the busywork out of financial decisions you already make. Nothing you have to buy. First up on your To Do list: are you overpaying for car insurance?",
     cta: 'Show me how simple it is →',
     skip: "I'll look around first",
     skipAction: 'end',
