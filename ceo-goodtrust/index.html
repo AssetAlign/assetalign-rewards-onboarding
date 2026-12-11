@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a5c">
+<title>AssetAlign — Welcome</title>
+<!--
+  "CEO cut", GoodTrust app version — 2026-12-10, per Alex: pretend AssetAlign is a fintech app people are
+  downloading; the main audience is GoodTrust's ~7M card members arriving through the partnership, so we
+  already have some of their info. Built from ../ceo-aa/ (same look, same compliance rules) with:
+  - phone-app shell (splash, top bar, bottom-pinned buttons; phone frame on desktop, full screen on mobile)
+  - no employer language; GoodTrust named only as the way in ("Available to you through GoodTrust").
+    AssetAlign speaks, GoodTrust never recommends or endorses (see GoodTrust partnership compliance note).
+  - new "Is this you?" step: basics GoodTrust passed over, editable, creates the account
+  - optional will bonus (+25) when the member already has a will with GoodTrust (?will=0 turns it off)
+  - 8 decision cards instead of 14
+  - first-win button opens the dashboard's car-insurance check directly (?first=car)
+  Link params: name, email, state, will (1 default / 0), goal-less by default.
+  Compliance: credits only, hedged growth ("invested for potential growth"), vesting in fine print,
+  actions not purchases, no home-purchase earning events (RESPA).
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #e9e7e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+
+  /* Phone frame on desktop, full screen on phones */
+  .stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; }
+  .stage-note { font-size: 12px; color: #8a877f; letter-spacing: .04em; text-align: center; }
+  .phone { position: relative; width: 390px; height: 844px; max-height: calc(100vh - 80px); border-radius: 46px; border: 11px solid #15171a; background: #f5f5f3; overflow: hidden; box-shadow: 0 30px 70px rgba(20,30,50,.25); }
+  @media (max-width: 560px) {
+    body { background: #f5f5f3; }
+    .stage { padding: 0; display: block; }
+    .stage-note { display: none; }
+    .phone { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; box-shadow: none; }
+  }
+
+  .app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .topbar { flex: none; padding: 14px 18px 8px; padding-top: max(14px, env(safe-area-inset-top)); background: #f5f5f3; }
+  .topbar.hide { visibility: hidden; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+  .back { font-size: 14px; color: #1a3a5c; background: none; border: none; cursor: pointer; font-family: inherit; font-weight: 500; visibility: hidden; padding: 4px 0; }
+  .back.on { visibility: visible; }
+  .wallet { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 11px; opacity: 0; transition: opacity .3s; }
+  .wallet.on { opacity: 1; }
+  .wallet.bump { animation: bump .5s ease; }
+  @keyframes bump { 40% { transform: scale(1.15); } }
+  .progress-bar { display: flex; gap: 5px; margin-top: 10px; }
+  .ps { flex: 1; height: 4px; border-radius: 2px; background: #e0ddd6; transition: background 0.3s; }
+  .ps.done { background: #1a3a5c; }
+  .ps.active { background: #c8a84b; }
+
+  .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .screen.on { display: flex; animation: in .3s ease; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 22px 12px; }
+  .actions { flex: none; padding: 10px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); background: linear-gradient(rgba(245,245,243,0), #f5f5f3 18px); }
+
+  .logo-wrap { display: flex; align-items: center; gap: 9px; }
+  .logo-text { font-size: 19px; font-weight: 600; color: #1a1a1a; letter-spacing: -0.01em; line-height: 1; }
+  .logo-text span { color: #c8a84b; }
+  .made { display: inline-block; background: #eaf3de; color: #27500a; font-size: 11.5px; font-weight: 500; padding: 4px 11px; border-radius: 99px; margin-top: 12px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin: 8px 0; }
+  .hello { font-size: 15px; color: #555; margin-top: 22px; }
+  .h { font-size: 24px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.015em; }
+  .hello + .h { margin-top: 4px; }
+  .sub { font-size: 14px; color: #555; line-height: 1.6; margin-top: 10px; }
+  .fine { font-size: 10.5px; color: #aaa; line-height: 1.45; margin-top: 10px; text-align: center; }
+  .note { font-size: 12px; color: #777; text-align: center; margin-top: 10px; }
+  sup a { color: inherit; text-decoration: none; }
+
+  .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; font-family: inherit; transition: background 0.15s, transform .1s, opacity .2s; }
+  .btn-p:hover { background: #14304f; }
+  .btn-p:active { transform: scale(.985); }
+  .btn-p:disabled { opacity: .35; pointer-events: none; }
+  .btn-ghost { display: block; width: 100%; padding: 10px; background: transparent; color: #888; border: none; font-size: 14px; text-align: center; cursor: pointer; margin-top: 2px; font-family: inherit; }
+
+  /* splash */
+  .splash { position: absolute; inset: 0; z-index: 20; background: #1a3a5c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .45s ease; }
+  .splash.gone { opacity: 0; pointer-events: none; }
+  .splash .st { font-size: 26px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+  .splash .st span { color: #c8a84b; }
+  .splash .ss { font-size: 13px; color: rgba(255,255,255,.65); }
+  .splash svg { animation: rise .7s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+
+  /* 1 welcome */
+  .cc-line { font-size: 13.5px; color: #1a1a1a; line-height: 1.55; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #f2f6fb; border-left: 3px solid #2d5a86; }
+  .welcome-tile { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px; border-radius: 12px; background: #fcf7ec; border-left: 3px solid #c8a84b; }
+  .welcome-tile .wn { font-size: 36px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; }
+  .welcome-tile .wk { font-size: 13px; color: #5b4a1a; line-height: 1.45; }
+  .welcome-tile .wk b { color: #1a3a5c; display: block; font-size: 14px; }
+  .trust { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; font-size: 12px; color: #666; }
+  .trust span::before { content: '✓ '; color: #3b7a1e; font-weight: 700; }
+
+  /* 2 account */
+  .fields { margin-top: 18px; background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; overflow: hidden; }
+  .field { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 0.5px solid rgba(0,0,0,0.07); }
+  .field:first-child { border-top: none; }
+  .field label { flex: none; width: 58px; font-size: 12px; color: #888; }
+  .field input { flex: 1; min-width: 0; border: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 500; color: #1a1a1a; padding: 4px 0; outline: none; border-bottom: 1.5px solid transparent; }
+  .field input:focus { border-bottom-color: #c8a84b; }
+  .field .ed { flex: none; font-size: 12.5px; color: #1a3a5c; font-weight: 600; background: none; border: none; cursor: pointer; font-family: inherit; }
+  .from { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 12.5px; color: #555; line-height: 1.5; }
+  .from b { color: #1a3a5c; }
+  .terms { font-size: 11px; color: #999; text-align: center; margin-top: 10px; line-height: 1.5; }
+  .terms u { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 3 gift */
+  .gift { margin: 26px auto 8px; width: 250px; height: 150px; border-radius: 14px; border: 1.5px dashed rgba(26,58,92,0.3); background: #fafaf8; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; color: #1a3a5c; font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; transition: border-color .15s, background .15s, transform .15s; }
+  .gift:hover { border-color: #1a3a5c; background: #f2f6fb; transform: translateY(-1px); }
+  .gift.open { border: 1.5px solid #c8a84b; background: #fcf7ec; cursor: default; transform: none; animation: pop .5s ease; gap: 2px; }
+  @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .gift .gv { font-size: 48px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; }
+  .gift .gl { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #a07f22; }
+  .bonus { display: flex; gap: 12px; align-items: center; text-align: left; margin-top: 14px; padding: 14px; border-radius: 12px; background: #fff; border: 0.5px solid rgba(0,0,0,0.1); opacity: 0; transform: translateY(8px); transition: opacity .4s ease, transform .4s ease; }
+  .bonus.on { opacity: 1; transform: none; }
+  .bonus .bi { font-size: 26px; }
+  .bonus .bt { font-size: 13px; color: #555; line-height: 1.45; flex: 1; }
+  .bonus .bt b { display: block; font-size: 14px; color: #1a3a5c; }
+  .bonus .bp { flex: none; font-size: 12px; font-weight: 700; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 10px; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+  .confetti i { position: absolute; top: -10px; width: 7px; height: 10px; border-radius: 2px; animation: fall 1.4s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(900px) rotate(540deg); opacity: 0; } }
+
+  /* 4 goal */
+  .goals { display: grid; gap: 9px; margin-top: 18px; }
+  .goal { display: flex; align-items: center; gap: 12px; padding: 15px 14px; border: 0.5px solid rgba(0,0,0,0.14); border-radius: 12px; background: #fff; font-family: inherit; font-size: 15px; font-weight: 500; color: #1a1a1a; cursor: pointer; text-align: left; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .goal:hover { border-color: #1a3a5c; box-shadow: 0 2px 8px rgba(26,58,92,0.08); }
+  .goal.sel { border: 1.5px solid #1a3a5c; background: #f2f6fb; }
+  .goal span { font-size: 20px; }
+
+  /* 5 deck */
+  .meter { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fcf7ec; border-left: 3px solid #c8a84b; }
+  .meter .mk { font-size: 12.5px; color: #5b4a1a; }
+  .meter .mv { font-size: 20px; font-weight: 700; color: #1a3a5c; display: inline-block; }
+  .meter .mv.bump { animation: bump .45s ease; }
+  .counted { font-size: 11.5px; color: #3b7a1e; margin-top: 6px; }
+  .deck { position: relative; height: 210px; margin: 16px 0 8px; }
+  .dcard { position: absolute; inset: 0; border-radius: 16px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); box-shadow: 0 4px 16px rgba(26,58,92,0.10); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; touch-action: none; user-select: none; cursor: grab; transition: transform .3s ease, opacity .3s ease; }
+  .dcard.back1 { transform: translateY(8px) scale(.965); opacity: .7; }
+  .dcard.back2 { transform: translateY(16px) scale(.93); opacity: .4; }
+  .dcard .di { font-size: 38px; }
+  .dcard .dl { font-size: 17px; font-weight: 600; color: #1a3a5c; margin-top: 10px; line-height: 1.35; }
+  .dcard .dp { margin-top: 10px; font-size: 11.5px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 10px; }
+  .dcard .stamp { position: absolute; top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1.5px solid; opacity: 0; }
+  .dcard .stamp.l { left: 14px; color: #1a3a5c; border-color: #1a3a5c; transform: rotate(-8deg); }
+  .dcard .stamp.r { right: 14px; color: #a07f22; border-color: #c8a84b; transform: rotate(8deg); }
+  .deck-count { text-align: center; font-size: 11.5px; color: #999; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice { padding: 14px 8px; border-radius: 12px; border: 1px solid #1a3a5c; background: #fff; color: #1a3a5c; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .choice:hover { background: #f0f6fc; }
+  .choice.r { border-color: #c8a84b; color: #8a6d1f; }
+  .choice.r:hover { background: #fcf7ec; }
+  .skipone { display: block; margin: 8px auto 0; background: none; border: none; color: #999; font-family: inherit; font-size: 13px; cursor: pointer; }
+
+  /* 6 number */
+  .bignum { font-size: 48px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; margin-top: 16px; }
+  .bignum small { font-size: 15px; font-weight: 600; color: #a07f22; letter-spacing: 0; }
+  .spark { margin: 14px 0 4px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .split > div { border-radius: 10px; background: #fff; border: 0.5px solid rgba(0,0,0,0.08); padding: 10px 12px; }
+  .split .k { font-size: 11.5px; color: #777; }
+  .split .v { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-top: 2px; }
+  .plus { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f2f6fb; border-left: 3px solid #2d5a86; font-size: 13px; line-height: 1.55; color: #1a1a1a; }
+  .plus b { color: #1a3a5c; }
+
+  /* 7 first win */
+  .win { margin-top: 18px; border-radius: 14px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); padding: 16px; }
+  .win .wt { display: flex; justify-content: space-between; align-items: center; }
+  .win .wb { font-size: 11.5px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 10px; }
+  .win .wh { font-size: 17px; font-weight: 600; color: #1a3a5c; margin-top: 8px; line-height: 1.35; }
+  .win .ws { font-size: 13px; color: #555; line-height: 1.55; margin-top: 6px; }
+  .steps3 { display: flex; gap: 6px; margin-top: 12px; }
+  .steps3 div { flex: 1; text-align: center; font-size: 11px; color: #777; padding: 8px 4px; background: #f5f5f3; border-radius: 8px; }
+  .steps3 b { display: block; font-size: 14px; color: #1a3a5c; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="splash" id="splash">
+      <svg width="64" height="64" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
+      <div class="st">Asset<span>Align</span></div>
+      <div class="ss">Rewards for your money decisions</div>
+    </div>
+
+    <div class="app">
+      <div class="topbar hide" id="topbar">
+        <div class="toprow">
+          <button class="back" id="back" onclick="prev()">‹ Back</button>
+          <div class="wallet" id="wallet">● <span id="walletN">0</span> credits</div>
+        </div>
+        <div class="progress-bar" id="segs"></div>
+      </div>
+
+      <!-- 1. Welcome: who we are, why you're here, what you get. -->
+      <section class="screen on" id="s1">
+        <div class="content">
+          <div class="logo-wrap">
+            <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#1a3a5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <span class="logo-text">Asset<span>Align</span></span>
+          </div>
+          <div class="made">Available to you through GoodTrust</div>
+          <div class="hello" id="hello">Hi Sarah 👋</div>
+          <div class="h">Get rewarded for the money decisions you already make.</div>
+          <div class="cc-line">💳 Think credit card points, but for checking your insurance, your 401(k), your will. Your credits are invested for potential growth.</div>
+          <div class="welcome-tile">
+            <div class="wn">25</div>
+            <div class="wk"><b>Welcome credits are waiting for you</b>Yours just for joining. Zero cost to you.</div>
+          </div>
+          <div class="trust"><span>Zero cost</span><span>Nothing to buy</span><span>Your info stays private</span></div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" onclick="next()">Claim my 25 credits →</button>
+          <div class="note">We brought over your basics from GoodTrust, so this takes about 2 minutes.</div>
+        </div>
+      </section>
+
+      <!-- 2. Is this you? Basics carried over, one tap to confirm = account created. -->
+      <section class="screen" id="s2">
+        <div class="content">
+          <div class="eyebrow">Your account</div>
+          <div class="h">Is this you?</div>
+          <div class="sub">We filled this in so you don't have to type it. Fix anything that's off.</div>
+          <div class="fields">
+            <div class="field"><label for="fName">Name</label><input id="fName" autocomplete="given-name"><button class="ed" onclick="focusField('fName')">Edit</button></div>
+            <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email"><button class="ed" onclick="focusField('fEmail')">Edit</button></div>
+            <div class="field"><label for="fState">State</label><input id="fState" autocomplete="address-level1"><button class="ed" onclick="focusField('fState')">Edit</button></div>
+          </div>
+          <div class="from"><span>🔒</span><span>GoodTrust shared these with your OK when you tapped through. <b>We never sell your information.</b></span></div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" id="s2cta" onclick="confirmAccount()">Looks right, create my account →</button>
+          <div class="terms">By continuing you agree to AssetAlign's <u>Terms</u> and <u>Privacy Policy</u>.</div>
+        </div>
+      </section>
+
+      <!-- 3. Hand the reward over before asking for anything else. -->
+      <section class="screen" id="s3">
+        <div class="content" style="text-align:center;">
+          <div class="eyebrow">Your welcome credits</div>
+          <div class="h" id="s3h">Tap to open.</div>
+          <div class="gift" id="gift" onclick="openGift()"><svg width="30" height="30" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#1a3a5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.5" stroke-linecap="round"/></svg>Tap to open</div>
+          <p class="sub" id="s3p" style="opacity:0;transition:opacity .4s;">That's your first <b style="color:#1a3a5c;">25 Align Credits</b>, invested for potential growth.</p>
+          <div class="bonus" id="bonus">
+            <span class="bi">📜</span>
+            <span class="bt"><b>Your will is already done</b>That's one of the biggest money decisions there is, and you made it with GoodTrust.</span>
+            <span class="bp">+25</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" id="s3cta" onclick="next()" disabled>See how many more you could earn →</button>
+          <div class="fine">Credits are subject to vesting and program terms.</div>
+        </div>
+      </section>
+
+      <!-- 4. One tap. -->
+      <section class="screen" id="s4">
+        <div class="content">
+          <div class="eyebrow">One quick tap</div>
+          <div class="h">What should your credits work toward?</div>
+          <div class="goals" id="goals"></div>
+        </div>
+      </section>
+
+      <!-- 5. The decision deck. -->
+      <section class="screen" id="s5">
+        <div class="content">
+          <div class="eyebrow">Your year of money decisions</div>
+          <div class="h">Do you do this?</div>
+          <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits a year</span></span></div>
+          <div class="counted" id="counted" style="display:none;">✓ Keeping your will up to date is already counted</div>
+          <div class="deck" id="deck"></div>
+          <div class="deck-count" id="deckCount"></div>
+        </div>
+        <div class="actions">
+          <div class="choices">
+            <button class="choice" onclick="decide('do')">✓ I already do</button>
+            <button class="choice r" onclick="decide('should')">I should →</button>
+          </div>
+          <button class="skipone" onclick="decide('skip')">Not for me</button>
+        </div>
+      </section>
+
+      <!-- 6. The number. -->
+      <section class="screen" id="s6">
+        <div class="content">
+          <div class="eyebrow" id="s6e">Your number</div>
+          <div class="h">Same decisions. Every year. Invested.</div>
+          <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
+          <div class="sub" style="font-size:12.5px;margin-top:6px;">What your everyday decisions could grow to in 30 years, with your credits invested for potential growth.</div>
+          <div class="spark" id="spark"></div>
+          <div class="split">
+            <div><div class="k">Credits a year</div><div class="v" id="perYr">0</div></div>
+            <div><div class="k">In 10 years</div><div class="v" id="in10">0</div></div>
+          </div>
+          <div class="plus"><b>Want more?</b> Work with a vetted advisor through AssetAlign and you earn credits every year on the money they help you manage, too.</div>
+          <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Credits are invested for potential growth, assumed at 7% a year; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" onclick="next()">Start earning →</button>
+        </div>
+      </section>
+
+      <!-- 7. First win, right now. -->
+      <section class="screen" id="s7">
+        <div class="content">
+          <div class="eyebrow">Your first credits</div>
+          <div class="h">Earn 10 more in about 2 minutes.</div>
+          <div class="win">
+            <div class="wt"><span style="font-size:24px;">🚗</span><span class="wb">+10 credits</span></div>
+            <div class="wh">Are you overpaying for car insurance?</div>
+            <div class="ws">On average, The Zebra's customers save $440 a year<sup><a href="../sources/#src-9" target="_blank" rel="noopener">9</a></sup>. Checking is free, there's nothing to buy, and you earn 10 credits just for looking.</div>
+            <div class="steps3"><div><b>1</b>A few taps</div><div><b>2</b>See your rate</div><div><b>3</b>Get 10 credits</div></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" onclick="finish(true)">Check my rate, earn 10 →</button>
+          <button class="btn-ghost" onclick="finish(false)">Take me to my dashboard</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="stage-note">Prototype · GoodTrust member experience</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var NAME = qs.get('name') || qs.get('first_name') || 'Sarah';
+  var EMAIL = qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
+  var STATE = qs.get('state_name') || qs.get('state') || 'Massachusetts';
+  var HAS_WILL = qs.get('will') !== '0';
+  document.getElementById('hello').textContent = 'Hi ' + NAME + ' 👋';
+  document.getElementById('fName').value = NAME;
+  document.getElementById('fEmail').value = EMAIL;
+  document.getElementById('fState').value = STATE;
+
+  var GOALS = [
+    { id: 'protect', icon: '🛡️', label: 'Protecting my family', toward: 'protecting your family' },
+    { id: 'retire', icon: '🌅', label: 'Retiring comfortably', toward: 'your retirement' },
+    { id: 'home', icon: '🏠', label: 'A home of my own', toward: 'your down payment' },
+    { id: 'debt', icon: '💳', label: 'Paying down debt', toward: 'paying down your debt' },
+    { id: 'invest', icon: '📈', label: 'Building wealth', toward: 'building your wealth' }
+  ];
+  // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values), ordered for an estate-minded GoodTrust
+  // member: car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
+  var DECK = [
+    { id: 'car', icon: '🚗', label: 'Requote your car insurance (twice a year)', pts: 20 },
+    { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
+    { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
+    { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
+    { id: 'benefits', icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
+    { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 },
+    { id: 'homeins', icon: '🏠', label: 'Requote your home or renters insurance', pts: 10 },
+    { id: 'checkup', icon: '✅', label: 'Your yearly Financial Checkup', pts: 15 }
+  ];
+  var WILL_PTS = 25;
+  var S = { step: 1, goal: null, picks: {}, i: 0, credits: 0 };
+  var TOTAL = 7;
+  document.getElementById('segs').innerHTML = new Array(TOTAL + 1).join('<div class="ps"></div>');
+
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); document.getElementById('topbar').classList.remove('hide'); }, 1500);
+
+  function show(n) {
+    S.step = n;
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
+    document.getElementById('s' + n).classList.add('on');
+    document.querySelectorAll('#segs .ps').forEach(function (p, i) { p.className = 'ps' + (i < n - 1 ? ' done' : i === n - 1 ? ' active' : ''); });
+    document.getElementById('back').classList.toggle('on', n > 1 && n !== 3);
+    if (n === 5) renderDeck();
+    if (n === 6) renderNumber();
+    var c = document.querySelector('#s' + n + ' .content'); if (c) c.scrollTop = 0;
+  }
+  window.next = function () { show(Math.min(TOTAL, S.step + 1)); };
+  // Back from the goal screen skips the one-time credits reveal.
+  window.prev = function () { show(Math.max(1, S.step - (S.step === 4 ? 2 : 1))); };
+
+  window.focusField = function (id) { var f = document.getElementById(id); f.focus(); f.select(); };
+  function validate() {
+    var ok = document.getElementById('fName').value.trim() && /\S+@\S+\.\S+/.test(document.getElementById('fEmail').value) && document.getElementById('fState').value.trim();
+    document.getElementById('s2cta').disabled = !ok;
+  }
+  ['fName', 'fEmail', 'fState'].forEach(function (id) { document.getElementById(id).addEventListener('input', validate); });
+  window.confirmAccount = function () {
+    NAME = document.getElementById('fName').value.trim();
+    next();
+  };
+
+  function setWallet(v) {
+    var w = document.getElementById('wallet'); w.classList.add('on');
+    var from = S.credits; S.credits = v;
+    countUp(document.getElementById('walletN'), from, v, 700);
+    w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
+  }
+  function countUp(el, from, to, ms) {
+    var t0 = performance.now();
+    (function tick(t) { var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick); })(t0);
+  }
+
+  // 3. reveal (+ will bonus for members who already have a will with GoodTrust)
+  window.openGift = function () {
+    var g = document.getElementById('gift'); if (g.classList.contains('open')) return;
+    g.classList.add('open'); g.innerHTML = '<span class="gv">+25</span><span class="gl">ALIGN CREDITS</span>';
+    var c = document.createElement('div'); c.className = 'confetti';
+    var colors = ['#c8a84b', '#1a3a5c', '#f1d68a', '#7fa7d1'];
+    for (var i = 0; i < 28; i++) { var b = document.createElement('i'); b.style.left = Math.random() * 100 + '%'; b.style.background = colors[i % 4]; b.style.animationDelay = Math.random() * .4 + 's'; c.appendChild(b); }
+    document.getElementById('phone').appendChild(c); setTimeout(function () { c.remove(); }, 2200);
+    document.getElementById('s3h').textContent = 'They’re yours.';
+    document.getElementById('s3p').style.opacity = 1;
+    setWallet(25);
+    var cta = document.getElementById('s3cta');
+    if (HAS_WILL) {
+      setTimeout(function () { document.getElementById('bonus').classList.add('on'); setWallet(25 + WILL_PTS); }, 1100);
+      setTimeout(function () { cta.disabled = false; }, 1500);
+    } else {
+      document.getElementById('bonus').style.display = 'none';
+      cta.disabled = false;
+    }
+  };
+
+  // 4. goal (one tap auto-advances)
+  document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.id + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
+  document.getElementById('goals').addEventListener('click', function (e) {
+    var b = e.target.closest('.goal'); if (!b) return;
+    S.goal = b.dataset.g;
+    document.querySelectorAll('.goal').forEach(function (x) { x.classList.toggle('sel', x === b); });
+    setTimeout(next, 260);
+  });
+
+  // 5. deck
+  function perYear() {
+    var base = HAS_WILL ? WILL_PTS : 0;
+    return DECK.reduce(function (t, d) { var p = S.picks[d.id]; return t + (p === 'do' || p === 'should' ? d.pts : 0); }, base);
+  }
+  function renderDeck() {
+    if (HAS_WILL) document.getElementById('counted').style.display = '';
+    var m = document.getElementById('meter'); if (S.i === 0) m.textContent = perYear();
+    var deck = document.getElementById('deck'); deck.innerHTML = '';
+    var rest = DECK.slice(S.i, S.i + 3);
+    if (!rest.length) { show(6); return; }
+    rest.slice().reverse().forEach(function (d, k) {
+      var pos = rest.length - 1 - k;
+      var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
+      el.innerHTML = '<span class="stamp l">Already do</span><span class="stamp r">I should</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+' + d.pts + ' credits / year</div>';
+      if (pos === 0) dragify(el);
+      deck.appendChild(el);
+    });
+    document.getElementById('deckCount').textContent = (S.i + 1) + ' of ' + DECK.length + ' · swipe left or right';
+  }
+  function dragify(el) {
+    var x0 = null, dx = 0;
+    el.addEventListener('pointerdown', function (e) { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+    el.addEventListener('pointermove', function (e) {
+      if (x0 === null) return; dx = e.clientX - x0;
+      el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)';
+      el.querySelector('.stamp.l').style.opacity = Math.max(0, Math.min(1, -dx / 80));
+      el.querySelector('.stamp.r').style.opacity = Math.max(0, Math.min(1, dx / 80));
+    });
+    function end() {
+      if (x0 === null) return; x0 = null; el.style.transition = '';
+      if (dx < -80) decide('do'); else if (dx > 80) decide('should');
+      else { el.style.transform = ''; el.querySelectorAll('.stamp').forEach(function (s) { s.style.opacity = 0; }); }
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  window.decide = function (how) {
+    var d = DECK[S.i]; if (!d) return;
+    S.picks[d.id] = how;
+    var top = document.querySelector('#deck .dcard:last-child');
+    if (top) { top.style.transition = 'transform .3s ease, opacity .3s ease'; top.style.transform = 'translateX(' + (how === 'do' ? -420 : how === 'should' ? 420 : 0) + 'px) ' + (how === 'skip' ? 'translateY(40px) scale(.9)' : 'rotate(' + (how === 'do' ? -18 : 18) + 'deg)'); top.style.opacity = 0; }
+    var m = document.getElementById('meter'), before = parseInt(m.textContent.replace(/,/g, ''), 10) || 0, after = perYear();
+    if (after !== before) { countUp(m, before, after, 400); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+    S.i++;
+    setTimeout(renderDeck, 260);
+  };
+
+  // 6. the number
+  function future(per, years) { var v = S.credits || 25; for (var y = 0; y < years; y++) v = v * 1.07 + per; return v; }
+  function approx(v) { var s = v >= 100000 ? 1000 : v >= 1000 ? 100 : 10; return Math.round(v / s) * s; }
+  function renderNumber() {
+    var per = perYear() || 50, g = GOALS.filter(function (x) { return x.id === S.goal; })[0];
+    var n30 = approx(future(per, 30)), n10 = approx(future(per, 10));
+    document.getElementById('s6e').textContent = g ? 'Toward ' + g.toward : 'Your number';
+    countUp(document.getElementById('big'), 0, n30, 1200);
+    document.getElementById('perYr').textContent = '~' + per;
+    document.getElementById('in10').textContent = '~' + n10.toLocaleString('en-US');
+    var pts = [], W = 340, H = 90; for (var y = 0; y <= 30; y++) { var v = future(per, y); pts.push([6 + y / 30 * (W - 12), H - 6 - v / future(per, 30) * (H - 14)]); }
+    var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path><circle cx="' + pts[30][0] + '" cy="' + pts[30][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">30 years</text></svg>';
+  }
+
+  // 7. hand off to the existing dashboard
+  window.finish = function (startCar) {
+    var p = new URLSearchParams();
+    p.set('name', NAME); p.set('email', document.getElementById('fEmail').value.trim()); p.set('state', qs.get('state') || 'MA'); p.set('age', qs.get('age') || '38');
+    p.set('independent', '1'); p.set('partner', 'goodtrust');
+    p.set('goal', S.goal || 'protect'); p.set('credits', String(S.credits || 25)); p.set('advisor_skipped', '1');
+    if (startCar) p.set('first', 'car');
+    try { sessionStorage.setItem('aa_year_picks', JSON.stringify(S.picks)); } catch (e) {}
+    location.href = '../dashboard-replica/?' + p.toString();
+  };
+})();
+</script>
+</body>
+</html>
