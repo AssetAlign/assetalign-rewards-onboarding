@@ -272,7 +272,7 @@
           <div class="eyebrow" id="s4e">Your number</div>
           <div class="h">Same decisions. Every year. Invested.</div>
           <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
-          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions could grow to in 30 years, with your credits invested for potential growth.</div>
+          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions could grow to over the long run, with your credits invested for potential growth.</div>
           <div class="spark" id="spark"></div>
           <div class="split">
             <div><div class="k">Credits a year</div><div class="v" id="perYr">0</div></div>
@@ -290,7 +290,7 @@
             <button class="plan-btn" id="planBtn" onclick="wantPlan()">Yes, I want my plan</button>
             <div class="pt sm">Work with your advisor and you earn credits every year on the money they help you manage, too.</div>
           </div>
-          <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Credits are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
+          <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Projection runs to age 65, up to 30 years. Credits are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
         </div>
         <div class="actions">
           <button class="btn-p" onclick="next()">Start earning →</button>
@@ -506,14 +506,14 @@
     var nEnd = approx(sr[YEARS]), n10 = approx(sr[Math.min(10, YEARS)]);
     document.getElementById('s4e').textContent = g ? 'Toward ' + g.toward : 'Your number';
     countUp(document.getElementById('big'), toggled ? shownBig : 0, nEnd, toggled ? 800 : 1200); shownBig = nEnd;
-    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your advisor could grow to in ' : 'What your everyday decisions could grow to in ') + YEARS + ' years, with your credits invested for potential growth.';
+    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your advisor could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your credits invested for potential growth.';
     var br = document.getElementById('advBreak'); br.classList.toggle('on', adv);
     br.innerHTML = 'Your decisions: <b>~' + approx(dec[YEARS]).toLocaleString('en-US') + '</b> · Your advisor adds: <b>~' + (nEnd - approx(dec[YEARS])).toLocaleString('en-US') + '</b>';
     document.getElementById('perYr').textContent = '~' + per;
     document.getElementById('in10').textContent = '~' + n10.toLocaleString('en-US');
     var pts = [], W = 340, H = 90; for (var y = 0; y <= YEARS; y++) { var v = sr[y]; pts.push([6 + y / YEARS * (W - 12), H - 6 - v / sr[YEARS] * (H - 14)]); }
     var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
-    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path><circle cx="' + pts[YEARS][0] + '" cy="' + pts[YEARS][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">' + YEARS + ' years</text></svg>';
+    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path><circle cx="' + pts[YEARS][0] + '" cy="' + pts[YEARS][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">Long term</text></svg>';
   };
 
   // 6b. plan interest (recorded; passed to the dashboard as plan=1)
