@@ -246,24 +246,13 @@
       </section>
 
 
-      <!-- 3. One tap. 2026-12-11, per Alex: the separate "tap to open your 25 credits" screen is gone (screen 1
-           already shows them); they land on account creation, confirmed in the green line here. Question reframed
-           from "what's on your mind" to "financial decisions are stressful, what can we check off your list". -->
+      <!-- 3. Where you are: the decision deck. 2026-12-11, per Alex: frame it as "let's take a look at where you are and
+           what decisions you're already making"; the welcome-credits confirmation lands here now. -->
       <section class="screen" id="s3">
         <div class="content">
           <div class="landed" id="landed">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
-          <div class="h">Financial decisions can be stressful. Let’s check one off your list.</div>
-          <div class="sub">Which would you most like off your plate?</div>
-          <div class="goals" id="goals"></div>
-          <div class="fine">Credits are subject to vesting and program terms.</div>
-        </div>
-      </section>
-
-      <!-- 4. The decision deck. -->
-      <section class="screen" id="s4">
-        <div class="content">
-          <div class="eyebrow">Your year of financial decisions</div>
-          <div class="h">Do you do this?</div>
+          <div class="h">Let’s take a look at where you are.</div>
+          <div class="sub" style="margin-top:4px;">Which of these financial decisions are you already making?</div>
           <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits a year</span></span></div>
           <div class="deck" id="deck"></div>
           <div class="deck-count" id="deckCount"></div>
@@ -277,10 +266,10 @@
         </div>
       </section>
 
-      <!-- 6. The number. -->
-      <section class="screen" id="s5">
+      <!-- 4. The number. -->
+      <section class="screen" id="s4">
         <div class="content">
-          <div class="eyebrow" id="s5e">Your number</div>
+          <div class="eyebrow" id="s4e">Your number</div>
           <div class="h">Same decisions. Every year. Invested.</div>
           <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
           <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions could grow to in 30 years, with your credits invested for potential growth.</div>
@@ -308,7 +297,18 @@
         </div>
       </section>
 
-      <!-- 7. First win, right now. -->
+      <!-- 5. One tap, at the end (moved here 2026-12-11, per Alex: it felt out of place up front). Sets the goal the
+           dashboard leads with. -->
+      <section class="screen" id="s5">
+        <div class="content">
+          <div class="eyebrow">One last tap</div>
+          <div class="h">Financial decisions can be stressful. Let’s check one off your list.</div>
+          <div class="sub">Which would you most like off your plate?</div>
+          <div class="goals" id="goals"></div>
+        </div>
+      </section>
+
+      <!-- 6. First win, right now. -->
       <section class="screen" id="s6">
         <div class="content">
           <div class="eyebrow">Your first credits</div>
@@ -376,8 +376,8 @@
     document.getElementById('s' + n).classList.add('on');
     document.querySelectorAll('#segs .ps').forEach(function (p, i) { p.className = 'ps' + (i < n - 1 ? ' done' : i === n - 1 ? ' active' : ''); });
     document.getElementById('back').classList.toggle('on', n > 1);
-    if (n === 4) renderDeck();
-    if (n === 5) renderNumber();
+    if (n === 3) renderDeck();
+    if (n === 4) renderNumber();
     var c = document.querySelector('#s' + n + ' .content'); if (c) c.scrollTop = 0;
   }
   window.next = function () { show(Math.min(TOTAL, S.step + 1)); };
@@ -418,7 +418,7 @@
     setTimeout(function () { document.getElementById('landed').classList.add('on'); }, 250);
   }
 
-  // 4. goal (one tap auto-advances)
+  // 5. goal, near the end (one tap auto-advances to the first win)
   document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.id + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
   document.getElementById('goals').addEventListener('click', function (e) {
     var b = e.target.closest('.goal'); if (!b) return;
@@ -427,7 +427,7 @@
     setTimeout(next, 260);
   });
 
-  // 5. deck
+  // 3. deck
   function perYear() {
     return DECK.reduce(function (t, d) { var p = S.picks[d.id]; return t + (p === 'do' || p === 'should' ? d.pts : 0); }, 0);
   }
@@ -435,7 +435,7 @@
     var m = document.getElementById('meter'); if (S.i === 0) m.textContent = perYear();
     var deck = document.getElementById('deck'); deck.innerHTML = '';
     var rest = DECK.slice(S.i, S.i + 3);
-    if (!rest.length) { show(5); return; }
+    if (!rest.length) { show(4); return; }
     rest.slice().reverse().forEach(function (d, k) {
       var pos = rest.length - 1 - k;
       var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
@@ -504,7 +504,7 @@
     var adv = document.getElementById('advChk').checked;
     var dec = series(per, YEARS, false), sr = adv ? series(per, YEARS, true) : dec;
     var nEnd = approx(sr[YEARS]), n10 = approx(sr[Math.min(10, YEARS)]);
-    document.getElementById('s5e').textContent = g ? 'Toward ' + g.toward : 'Your number';
+    document.getElementById('s4e').textContent = g ? 'Toward ' + g.toward : 'Your number';
     countUp(document.getElementById('big'), toggled ? shownBig : 0, nEnd, toggled ? 800 : 1200); shownBig = nEnd;
     document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your advisor could grow to in ' : 'What your everyday decisions could grow to in ') + YEARS + ' years, with your credits invested for potential growth.';
     var br = document.getElementById('advBreak'); br.classList.toggle('on', adv);
