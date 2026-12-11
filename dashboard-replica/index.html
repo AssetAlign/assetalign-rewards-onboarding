@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AssetAlign — Your Align Credits</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet" />
   <!-- SKUNKWORKS V2 -- 2026-09-15, per Alex: porting the onboarding neighbor
@@ -1888,6 +1888,14 @@
     .nudge-sidebar.calc-wide .calc-focus { margin-top: 12px; padding: 16px 20px; }
     .nudge-sidebar.calc-wide .calc-inline .aacalc-body { margin-top: 8px; }
     @media (max-width: 700px) { .nudge-sidebar.immersive.calc-wide { width: calc(100vw - 24px); } }
+    /* 2026-12-11, per Alex (iPhone): the centered pop-in was sized off 94vh, which on iOS Safari runs under the
+       toolbars, so the bottom of the card (Back to my dashboard) could not be reached. On phones it is now a
+       full-screen sheet sized to the visible area (dvh), and the way back stays pinned at the bottom. */
+    @media (max-width: 700px) {
+      .nudge-sidebar.immersive, .nudge-sidebar.immersive.calc-wide { top: 0; left: 0; transform: none; width: 100%; max-height: none; height: 100vh; height: 100dvh; border-radius: 0; padding: 20px 16px 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+      .nudge-sidebar.immersive .calc-back-link { position: sticky; bottom: 0; z-index: 2; width: calc(100% + 32px); margin: 16px -16px 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: #0f2a4a; border-top: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+    }
+    html, body, button, a, label { touch-action: manipulation; }
     .nudge-sidebar .nudge-eyebrow { font-size: 10px; color: var(--yellow); }
     /* Zebra flow contrast pass 2026-12-09: nothing in the car-insurance flow should blend into its background */
     #nudgeCard .checklist-sub, #nudgeCard .btn-nudge-no, #nudgeCard .nudge-upload { color: rgba(255,255,255,0.78); }
@@ -2735,6 +2743,9 @@
 
   // Each decision earns about a tenth of the yearly default (100/yr ~ 10 decisions ~ 10 credits each).
   var nDecEl = g('aacalcNDec'), yrsEl = g('aacalcYrs'), yrsTouched = false;
+  // 2026-12-11: the inline calculator (car-check reward / Maybe later) starts from the person's own yearly credits
+  // from onboarding (?per=), so it shows the same number they just saw there.
+  if (PER_OVERRIDE !== null) nDecEl.value = Math.max(1, Math.min(20, Math.round(PER_OVERRIDE / (AACALC_DEFAULTS.decisions / 10))));
   function inlineYears(age) {
     if (!yrsTouched) yrsEl.value = Math.max(5, Math.min(30, A.retire - age));
     return +yrsEl.value;
