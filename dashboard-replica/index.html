@@ -6941,7 +6941,7 @@
     tutScrollLock();
     document.body.classList.add('tut-locked');
     document.getElementById('tutClickBlocker').classList.add('show');
-    if (tutActiveEl) { tutActiveEl.classList.remove('tut-target'); tutActiveEl = null; }
+    if (tutActiveEl) { tutActiveEl.classList.remove('tut-target'); restoreTutFit(tutActiveEl); tutActiveEl = null; }
     // Cancel any arrow-draw still pending from the previous step — without
     // this, advancing/ending the tour quickly (before the delayed draw
     // fires) let a stale arrow render *after* the tour had already moved on
@@ -7144,6 +7144,29 @@
   // both point the same fixed card at a target and need the same
   // wait-for-scrollend timing to avoid drawing the arrow against a target
   // rect that hasn't settled yet.
+  // 2026-12-11 tour-fit: on phones, put the highlighted card's top just under the nav (instead of a fixed
+  // 170px margin that assumed the to-do strip was showing), so as much of it as possible clears the tour box.
+  function fitTutTarget(el) {
+    const nav = document.querySelector('nav') || document.querySelector('.nav');
+    const navBottom = nav ? nav.getBoundingClientRect().bottom : 70;
+    const r = el.getBoundingClientRect();
+    window.scrollTo({ top: Math.max(0, window.scrollY + r.top - navBottom - 8), behavior: 'auto' });
+    // A panel taller than the room above the tour box (the favorites bar) scrolls on its own, so cap its
+    // height for this step instead of letting the box cover its bottom. Restored when the step ends.
+    setTimeout(function () {
+      const card = document.getElementById('tutCard');
+      if (!card || !el.classList.contains('tut-target')) return;
+      const room = card.getBoundingClientRect().top - 10 - el.getBoundingClientRect().top;
+      const oy = getComputedStyle(el).overflowY;
+      if (el.getBoundingClientRect().height > room && (oy === 'auto' || oy === 'scroll')) {
+        if (el.dataset.tutMh === undefined) el.dataset.tutMh = el.style.maxHeight || '';
+        el.style.maxHeight = Math.max(160, Math.floor(room)) + 'px';
+      }
+    }, 120);
+  }
+  function restoreTutFit(el) {
+    if (el && el.dataset && el.dataset.tutMh !== undefined) { el.style.maxHeight = el.dataset.tutMh; delete el.dataset.tutMh; }
+  }
   function focusTutTarget(el, noArrow) {
     // 2026-09-08 — the arrow connects the floating card to a target
     // elsewhere on a wide screen; on mobile the card docks as a bottom
@@ -7160,7 +7183,7 @@
       // TOP instead keeps the target's beginning clear of the nav above
       // and the card below, even if a tall target's tail end scrolls
       // under the fold — better than the top overlapping either.
-      el.scrollIntoView({ behavior: 'smooth', block: tutMobile ? 'start' : 'center' });
+      if (tutMobile) { fitTutTarget(el); } else el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (skipArrow) {
         document.getElementById('tutArrowSvg').style.display = 'none';
       } else {
@@ -7379,7 +7402,7 @@
     document.body.classList.remove('tut-locked');
     clearTimeout(tutArrowTimer1); clearTimeout(tutArrowTimer2);
     if (tutScrollendHandler) { window.removeEventListener('scrollend', tutScrollendHandler); tutScrollendHandler = null; }
-    if (tutActiveEl) { tutActiveEl.classList.remove('tut-target'); tutActiveEl = null; }
+    if (tutActiveEl) { tutActiveEl.classList.remove('tut-target'); restoreTutFit(tutActiveEl); tutActiveEl = null; }
     document.getElementById('tutCard').style.display = 'none';
     document.getElementById('tutArrowSvg').style.display = 'none';
     const nudgeEl = document.getElementById('nudgeCard');
@@ -7676,6 +7699,16 @@
        it, so scrollIntoView's block:'start' (see focusTutTarget()) lands
        the target's top BELOW both, not hidden underneath them. */
     .tut-target { scroll-margin-top: 170px; }
+  }
+  /* 2026-12-11 tour-fit, per Alex (iPhone): the tour box at the bottom sat on top of the lower half of the
+     highlighted card, and the screen is locked during the tour, so it read as two screens stacked. On phones:
+     the to-do strip under the nav is hidden while the tour runs, the box is slimmer (no icon), and
+     fitTutTarget() lines the highlighted card up just under the nav so it ends above the box. */
+  @media (max-width: 700px) {
+    body.tut-locked .goal-checklist-strip { display: none !important; }
+    #tutCard #tutIcon { display: none; }
+    #tutCard { padding: 14px 16px 12px; bottom: calc(10px + env(safe-area-inset-bottom)); }
+    #tutCard .tut-dots, #tutCard [class*=tut-progress] { margin-bottom: 8px; }
   }
 
   /* ═══════════════════════════════════════════════════════════════════
