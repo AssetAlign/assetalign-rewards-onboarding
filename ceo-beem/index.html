@@ -75,6 +75,41 @@
 
   /* splash */
   .splash { position: absolute; inset: 0; z-index: 20; background: #1a3a5c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .45s ease; }
+
+  /* 2026-12-11, per Alex: interactive opening screen. Dark navy + gold (our colors), the person's yearly
+     decisions are tappable and the number and bars re-grow. Then a name screen only if no name came over. */
+  .intro { position: absolute; inset: 0; z-index: 19; background: #0d1f33; color: #fff; display: flex; flex-direction: column; transition: opacity .45s ease; }
+  .intro.gone { opacity: 0; pointer-events: none; }
+  .intro-top { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 26px 26px 0; padding-top: max(26px, env(safe-area-inset-top)); }
+  .intro-mark { align-self: center; margin-bottom: 26px; }
+  .intro-h { font-size: 25px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+  .intro-pick { display: inline-flex; align-items: center; gap: 6px; margin: 0 2px; padding: 1px 10px; border-radius: 10px; border: 1.5px solid rgba(232,197,106,0.55); background: rgba(232,197,106,0.1); color: #fff; font: inherit; cursor: pointer; vertical-align: baseline; }
+  .intro-pick .pv { display: inline-block; min-width: 0.7em; text-align: center; }
+  .intro-pick .pv.roll { animation: roll .35s ease; }
+  @keyframes roll { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .intro-pick .chev { font-size: 12px; color: #e8c56a; }
+  .intro-tap { font-size: 11.5px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+  .intro-big { font-size: 44px; font-weight: 700; color: #e8c56a; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .intro-big small { font-size: 18px; font-weight: 600; color: #c8a84b; margin-left: 6px; letter-spacing: 0; }
+  .intro-bars { flex: 1; min-height: 70px; display: flex; align-items: flex-end; gap: 3px; margin-top: 18px; }
+  .intro-bars i { flex: 1; border-radius: 2px 2px 0 0; background: rgba(232,197,106,0.35); height: 3px; transition: height .7s cubic-bezier(.2,.8,.2,1); }
+  .intro-bars i:last-child { background: #e8c56a; }
+  .intro-like { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85); margin-top: 14px; }
+  .intro-like b { color: #e8c56a; font-weight: 600; }
+  .intro-fine { font-size: 11px; color: rgba(255,255,255,0.45); margin: 8px 0 18px; }
+  .intro-fine u { cursor: pointer; text-underline-offset: 2px; }
+  .intro-fine-more { display: none; font-size: 10.5px; line-height: 1.45; color: rgba(255,255,255,0.45); margin: -10px 0 16px; }
+  .intro-fine-more.on { display: block; }
+  .intro-sheet { flex: none; background: #fff; color: #1a1a1a; border-radius: 26px 26px 0 0; padding: 24px 24px 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); text-align: center; }
+  .intro-sheet .q { font-size: 22px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.01em; }
+  .intro-sheet .incl { font-size: 12.5px; color: #777; margin: 6px 0 16px; }
+  .namescr { position: absolute; inset: 0; z-index: 18; background: #f5f5f3; display: none; flex-direction: column; }
+  .namescr.on { display: flex; animation: in .3s ease; }
+  .namescr .content { padding-top: max(40px, env(safe-area-inset-top)); }
+  .name-box { margin-top: 22px; background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 12px 14px; }
+  .name-box label { display: block; font-size: 12px; font-weight: 600; color: #1a3a5c; }
+  .name-box input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 17px; color: #1a1a1a; padding: 6px 0 2px; }
+  .name-why { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: #666; line-height: 1.5; margin-bottom: 12px; }
   .splash.gone { opacity: 0; pointer-events: none; }
   .splash .st { font-size: 26px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
   .splash .st span { color: #c8a84b; }
@@ -196,6 +231,37 @@
       <svg width="64" height="64" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
       <div class="st">Asset<span>Align</span></div>
       <div class="ss">Rewards for your financial decisions</div>
+    </div>
+
+    <!-- 2026-12-11, per Alex: interactive opening screen (inspired by investing apps' opener, in our own look). -->
+    <div class="intro" id="intro">
+      <div class="intro-top">
+        <svg class="intro-mark" width="34" height="34" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
+        <div class="intro-h">Making <button type="button" class="intro-pick" id="introPick" onclick="introStep()" aria-label="Change how many financial decisions a year"><span class="pv" id="introN">6</span><span class="chev">▾</span></button> financial decisions a year could grow into</div>
+        <div class="intro-big"><span id="introBig">0</span><small>credits</small></div>
+        <div class="intro-tap">Tap the number to try another.</div>
+        <div class="intro-bars" id="introBars"></div>
+        <div class="intro-like">Just like an investment, <b>your Align Credits are invested in a portfolio</b> for potential growth.</div>
+        <div class="intro-fine">Example over the long run. <u onclick="document.getElementById('introMore').classList.toggle('on')">See details</u></div>
+        <div class="intro-fine-more" id="introMore"><span id="introYrs">27</span> years at an assumed 7% a year. Illustration only, not a guarantee. Growth isn’t certain and credits can lose value.</div>
+      </div>
+      <div class="intro-sheet">
+        <div class="q">Ready to see what yours could be?</div>
+        <div class="incl" id="introIncl">Included with your membership. Zero cost to you.</div>
+        <button class="btn-p" onclick="introDone()">Get started →</button>
+      </div>
+    </div>
+
+    <!-- Only when no name came over from the partner or payroll. -->
+    <div class="namescr" id="nameScr">
+      <div class="content">
+        <div class="h">First, what should we call you?</div>
+        <div class="name-box"><label for="nmIn">First name</label><input id="nmIn" autocomplete="given-name" placeholder="You can change this later"></div>
+      </div>
+      <div class="actions">
+        <div class="name-why"><span>🔒</span><span>We use your name to personalize your experience. We never sell your information.</span></div>
+        <button class="btn-p" id="nmGo" disabled onclick="nameDone()">Continue →</button>
+      </div>
     </div>
 
     <div class="app">
@@ -320,6 +386,7 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search);
+  var GOT_NAME = !!(qs.get('name') || qs.get('first_name'));
   var NAME = qs.get('name') || qs.get('first_name') || 'Sarah';
   var EMAIL = qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
   var STATE = qs.get('state_name') || qs.get('state') || 'Massachusetts';
@@ -356,7 +423,45 @@
   var TOTAL = 5;
   document.getElementById('segs').innerHTML = new Array(TOTAL + 1).join('<div class="ps"></div>');
 
-  setTimeout(function () { document.getElementById('splash').classList.add('gone'); document.getElementById('topbar').classList.remove('hide'); }, 1500);
+
+  // 2026-12-11 opening screen: tap the yearly decisions, the number and bars re-grow (same model as the number screen).
+  var INTRO_OPTS = [2, 4, 6, 8, 10], introI = 2, introShown = 0;
+  function introPer(n) { return Math.round(n * 70 / 6); }   // all 6 onboarding decisions = 70 credits a year
+  (function () {
+    var bars = document.getElementById('introBars'), h = '';
+    var yrs = Math.max(1, Math.min(30, 65 - (parseInt(qs.get('age'), 10) >= 22 && parseInt(qs.get('age'), 10) <= 64 ? parseInt(qs.get('age'), 10) : 38)));
+    for (var i = 0; i < yrs; i++) h += '<i></i>';
+    bars.innerHTML = h; document.getElementById('introYrs').textContent = yrs;
+    document.getElementById('introIncl').textContent = 'Included with your ' + EMPLOYER_LABEL() + '. Zero cost to you.';
+  })();
+  function EMPLOYER_LABEL() { return /membership/.test(document.getElementById('emp').parentNode.textContent) ? EMPLOYER + ' membership' : 'benefits from ' + EMPLOYER; }
+  function introRender() {
+    var n = INTRO_OPTS[introI], per = introPer(n), bars = document.querySelectorAll('#introBars i'), yrs = bars.length;
+    var v = 25, vals = [];
+    for (var y = 0; y < yrs; y++) { v = v * 1.07 + per; vals.push(v); }
+    var top = vals[yrs - 1], end = Math.round(top / 100) * 100;
+    var pv = document.getElementById('introN'); pv.textContent = n; pv.classList.remove('roll'); void pv.offsetWidth; pv.classList.add('roll');
+    countUp(document.getElementById('introBig'), introShown, end, 900); introShown = end;
+    bars.forEach(function (b, i) { b.style.height = '3px'; setTimeout(function () { b.style.height = Math.max(3, vals[i] / top * 100) + '%'; }, 60 + i * 18); });
+  }
+  window.introStep = function () { introI = (introI + 1) % INTRO_OPTS.length; introRender(); };
+  window.introDone = function () {
+    document.getElementById('intro').classList.add('gone');
+    if (!GOT_NAME) { document.getElementById('nameScr').classList.add('on'); setTimeout(function () { document.getElementById('nmIn').focus(); }, 350); }
+    else document.getElementById('topbar').classList.remove('hide');
+  };
+  document.getElementById('nmIn').addEventListener('input', function () { document.getElementById('nmGo').disabled = !this.value.trim(); });
+  document.getElementById('nmIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && this.value.trim()) nameDone(); });
+  window.nameDone = function () {
+    var v = document.getElementById('nmIn').value.trim(); if (!v) return;
+    NAME = v.charAt(0).toUpperCase() + v.slice(1);
+    document.getElementById('hello').textContent = 'Hi ' + NAME + ' 👋';
+    document.getElementById('fName').value = NAME;
+    if (!qs.get('email')) document.getElementById('fEmail').value = NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
+    document.getElementById('nameScr').classList.remove('on');
+    document.getElementById('topbar').classList.remove('hide');
+  };
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); introRender(); }, 1500);
 
   function show(n) {
     S.step = n;
