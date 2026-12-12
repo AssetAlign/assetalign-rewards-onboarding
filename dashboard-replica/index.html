@@ -5992,6 +5992,7 @@
     parkCalc();
     setNudgeImmersive(false);
     setTimeout(function () { const c = document.getElementById('nudgeCard'); if (c) c.scrollIntoView({ behavior: 'auto', block: 'start' }); }, 150);
+    aaMaybeShowFavStep();
   }
   function openCalc() {
     parkCalc();
@@ -6150,6 +6151,7 @@
     if (fin15) fin15.style.display = 'block';
     renderProgressChecklist(true);
     renderPassportPreview();
+    aaMaybeShowFavStep();  // 2026-12-12: favorites intro now follows the car check
     // 2026-12-09, per Alex: plan offer now lives inline in the "Nice work."
     // card (planOfferInlineHtml) instead of popping up here. Re-enable the
     // pop-up by restoring: showAdvisorIntroModal();
@@ -7291,7 +7293,25 @@
   // for someone who isn't on the off-ramp (session.advisor_skipped false
   // -- they already have a real advisor, this modal isn't for them), same
   // gate it's always had.
+  // 2026-12-12, per Alex: the car check ("Let us show you how easy it is") comes BEFORE financial
+  // favorites. The main tour ends after "When you're ready to act" and opens the car check; the
+  // favorites step plays as its own one-step tour once they're back from it (done, or Maybe later).
+  let aaFavStep = null, aaFavPhase = false;
+  function aaSplitOutFavStep() {
+    const i = tutSteps.findIndex(function (t) { return t.id === 'accountsShelf'; });
+    if (i !== -1) aaFavStep = tutSteps.splice(i, 1)[0];
+  }
+  function aaMaybeShowFavStep() {
+    if (!aaFavStep || aaFavPhase || aaLoadSession().favTourShown) return;
+    aaSaveSession({ favTourShown: true });
+    setTimeout(function () {
+      tutSteps.length = 0; tutSteps.push(aaFavStep);
+      aaFavPhase = true;
+      showTutStep(0);
+    }, 700);
+  }
   function finishMainTour() {
+    if (aaFavPhase) { aaFavPhase = false; endTutorial(false); return; }
     endTutorial(false);
     // 2026-12-09, per Alex: tour ends straight in the car insurance requote
     // ("let's get your first credits"); the $0 plan offer follows that step.
@@ -7639,6 +7659,7 @@
     // "Check my rate, earn 10" button sends ?first=car, which skips the tour and
     // opens the car-insurance check straight away. Opt-in; no other link changes.
     if (new URLSearchParams(location.search).get('first') === 'car' && startFirstCredits()) return;
+    aaSplitOutFavStep();
     showTutStep(0);
   }
   window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
