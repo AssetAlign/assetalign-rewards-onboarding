@@ -1925,6 +1925,14 @@
     .car-steps { display: flex; gap: 8px; margin: 0 0 14px; }
     .car-steps div { flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 8px; font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,0.9); }
     .car-steps b { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-size: 11px; margin-bottom: 5px; }
+    .car-nocar { display: block; margin: 12px auto 0; background: none; border: 0; color: rgba(255,255,255,0.7); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .bn-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .bn-row { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 11px 12px; }
+    .bn-row .t { font-size: 13.5px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+    .bn-opts { display: flex; gap: 6px; }
+    .bn-opts button { flex: 1; font: inherit; font-size: 12px; padding: 7px 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; cursor: pointer; }
+    .bn-opts button.on { background: var(--yellow); color: var(--navy); border-color: var(--yellow); font-weight: 700; }
+    .bn-todo { font-size: 12.5px; color: rgba(255,255,255,0.85); background: rgba(232,197,106,0.12); border: 1px solid rgba(232,197,106,0.4); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; line-height: 1.45; }
     .car-fine { font-size: 11px; color: rgba(255,255,255,0.55); text-align: center; margin-top: 10px; line-height: 1.45; }
     .nudge-setup { border-left: 3px solid var(--yellow); padding: 2px 0 2px 12px; margin: 4px 0 16px; }
     .nudge-setup-lead { font-size: 15px; font-weight: 700; color: var(--yellow); margin-bottom: 4px; }
@@ -3023,7 +3031,20 @@
         <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">Am I overpaying? Find out →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; display:block;" onclick="dismissNudge()">Maybe later</button>
         <div class="car-fine">The Zebra’s customers save $440 a year on average<sup><a href="../sources/#src-9" target="_blank" rel="noopener" style="color:inherit;">9</a></sup>. No purchase necessary. You’re never locked in.</div>
+        <button type="button" class="car-nocar" onclick="aaStartBenef()">I don’t have a car</button>
       </div>
+
+      <!-- 2026-12-12, per Alex: no-car path. Same "first win" (2 minutes, credits, invested moment), different decision. -->
+      <div id="nudgeBenef" style="display:none;">
+        <div class="nudge-eyebrow">👨‍👩‍👧 Your next credits</div>
+        <div class="car-lead">No car? Here’s an easy one instead.</div>
+        <div class="car-sub">Check who’s listed as the beneficiary on your accounts. Life changes, and these forms often don’t. About 2 minutes, and it earns 5 credits.</div>
+        <div class="bn-rows" id="bnRows"></div>
+        <button class="btn-nudge-yes" id="bnGo" style="width:100%; margin-bottom:8px;" disabled onclick="aaBenefDone()">I’ve checked mine →</button>
+        <button class="btn-nudge-no" style="width:100%; text-align:center; display:block;" onclick="aaBenefBack()">‹ Back to car insurance</button>
+        <div class="car-fine">Not sure who’s listed? That’s common. We’ll remind you, and your account provider can tell you in a few minutes.</div>
+      </div>
+      <div id="nudgeBenefDone" style="display:none;"></div>
 
       <!-- 2026-09-06, per Alex: "i don't like it because we haven't set
            that up.. plus i don't know if we have captured their cell phone
@@ -5852,8 +5873,58 @@
       }, 700);
     }, 2100);
   }
+  // 2026-12-12 no-car path: beneficiary review as the first decision.
+  const BN_ACCTS = [{ id: 'k401', t: '🏦 401(k) or retirement account' }, { id: 'life', t: '🛡️ Life insurance' }, { id: 'bank', t: '💳 Bank or brokerage account' }];
+  const BN_OPTS = [['ok', 'Up to date'], ['unsure', 'Not sure'], ['na', 'Don’t have one']];
+  let bnAns = {};
+  window.aaStartBenef = function () {
+    bnAns = {};
+    document.getElementById('bnRows').innerHTML = BN_ACCTS.map(function (a) {
+      return '<div class="bn-row"><div class="t">' + a.t + '</div><div class="bn-opts">' + BN_OPTS.map(function (o) { return '<button type="button" data-a="' + a.id + '" data-o="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+    document.querySelectorAll('#bnRows button').forEach(function (b) { b.addEventListener('click', function () {
+      bnAns[b.dataset.a] = b.dataset.o;
+      b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.getElementById('bnGo').disabled = Object.keys(bnAns).length < BN_ACCTS.length;
+    }); });
+    document.getElementById('bnGo').disabled = true;
+    document.getElementById('nudgePrompt').style.display = 'none';
+    document.getElementById('nudgeBenef').style.display = 'block';
+    setNudgeImmersive(true);
+    document.getElementById('nudgeCard').scrollTop = 0;
+  };
+  window.aaBenefBack = function () {
+    document.getElementById('nudgeBenef').style.display = 'none';
+    document.getElementById('nudgePrompt').style.display = 'block';
+    document.getElementById('nudgeCard').scrollTop = 0;
+  };
+  window.aaBenefDone = function () {
+    const unsure = BN_ACCTS.filter(function (a) { return bnAns[a.id] === 'unsure'; }).map(function (a) { return a.t.replace(/^\S+\s/, ''); });
+    document.getElementById('nudgeBenef').style.display = 'none';
+    const done = document.getElementById('nudgeBenefDone');
+    done.innerHTML = '<div class="inv-moment">          <div class="im-did" id="imDid">✓ You reviewed your beneficiaries.</div>          <div class="im-plus">+5 credits, <span>invested.</span></div>          <div class="im-flow"><i id="imF1">Earned</i>→<i id="imF2">Invested</i>→<i id="imF3">Growing</i></div>          <div class="im-bal"><div><div class="k">Your Align Credits</div><div class="v" id="imBal">0.00</div></div><div class="im-live" id="imLive" style="visibility:hidden">Invested</div></div>          <svg viewBox="0 0 300 46" preserveAspectRatio="none" id="imSpark"></svg>          <button type="button" class="im-share" onclick="aaShareInvested()">Tell a friend you got paid for this →</button>          <div class="im-fine">Your credits are invested, so the balance moves with the market, up or down. Movement shown is an example, not real performance.</div>        </div>' +
+      (unsure.length ? '<div class="bn-todo">📌 We’ll remind you to confirm who’s listed on your ' + unsure.join(' and ').toLowerCase() + '. Your provider can tell you in a few minutes.</div>' : '') +
+      '<button type="button" class="calc-back-link" onclick="aaBenefClose()">Back to my dashboard</button>';
+    done.style.display = 'block';
+    document.getElementById('nudgeCard').scrollTop = 0;
+    if (!dashboardProgress.beneficiaryAuditDone) {
+      dashboardProgress.beneficiaryAuditDone = true;
+      aaSaveSession({ beneficiaryAuditDone: true, beneficiaryUnsure: unsure });
+      addLiveCredits(5);  // same value as the vault's beneficiary audit (credit economics, 2026-09-13)
+    }
+    aaShareText = 'I just got credits for reviewing my beneficiaries, and they get invested. Rewards for financial decisions, finally.';
+    aaRunInvestedMoment(5);
+  };
+  window.aaBenefClose = function () {
+    const done = document.getElementById('nudgeBenefDone'); done.style.display = 'none'; done.innerHTML = '';
+    document.getElementById('nudgeTodo').style.display = '';
+    setNudgeImmersive(false);
+    renderProgressChecklist(true);
+    aaMaybeShowFavStep();
+  };
+  let aaShareText = 'I just got 10 credits for requoting my car insurance, and they get invested. Rewards for financial decisions, finally.';
   window.aaShareInvested = function () {
-    const text = 'I just got 10 credits for requoting my car insurance, and they get invested. Rewards for financial decisions, finally.';
+    const text = aaShareText;
     if (navigator.share) { navigator.share({ title: 'AssetAlign', text: text }).catch(function () {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { showToast('Copied. Paste it to a friend.'); }, function () { showToast('Sharing works on your phone.'); });
     else showToast('Sharing works on your phone.');
