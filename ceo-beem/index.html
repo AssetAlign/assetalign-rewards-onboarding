@@ -86,7 +86,11 @@
   /* 2026-12-12, per Alex: the picker read as a dropdown arrow; now a raised gold push button that presses in. */
   .intro-pick { display: inline-flex; align-items: center; gap: 7px; margin: 0 3px; padding: 2px 12px 3px; border-radius: 12px; border: 0; background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; font: inherit; font-weight: 700; cursor: pointer; vertical-align: baseline; box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35); transform: translateY(-2px); transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
   .intro-pick:active { transform: translateY(2px); box-shadow: 0 0 0 #a9832c, 0 2px 6px rgba(0,0,0,0.3); }
-  .intro-pick.hint { animation: pickPulse 1.6s ease-in-out infinite; }
+  /* 2026-12-12, per Alex: make it obviously tappable. Glow ring pulses, and every ~2.6s the button jiggles, until the first tap. */
+  .intro-pick.hint { animation: pickPulse 1.3s ease-in-out infinite, pickShake 2.6s ease-in-out 1.2s infinite; }
+  @keyframes pickShake { 0%, 68%, 100% { transform: translateY(-2px) rotate(0) scale(1); } 72% { transform: translateY(-2px) rotate(-9deg) scale(1.08); } 76% { transform: translateY(-2px) rotate(8deg) scale(1.08); } 80% { transform: translateY(-2px) rotate(-6deg) scale(1.06); } 84% { transform: translateY(-2px) rotate(4deg) scale(1.04); } 88% { transform: translateY(-2px) rotate(-2deg) scale(1.02); } 92% { transform: translateY(-2px) rotate(0) scale(1); } }
+  .intro-pick.hint:active { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .intro-pick.hint { animation: none; } }
   @keyframes pickPulse { 0%,100% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 0 rgba(232,197,106,0.55); } 50% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 9px rgba(232,197,106,0); } }
   .intro-pick .pv { display: inline-block; min-width: 0.7em; text-align: center; }
   .intro-pick .pv.roll { animation: roll .35s ease; }
@@ -255,7 +259,7 @@
         <svg class="intro-mark" width="34" height="34" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
         <div class="intro-h">Making <button type="button" class="intro-pick hint" id="introPick" onclick="introStep()" aria-label="Change how many financial decisions a year"><span class="pv" id="introN">6</span><span class="chev" aria-hidden="true">＋</span></button> financial decisions a year could grow into</div>
         <div class="intro-big"><span id="introBig">0</span><small>credits</small></div>
-        <div class="intro-tap">Tap the number to try another.</div>
+        <div class="intro-tap">👆 Tap the button to try another number.</div>
         <div class="intro-bars" id="introBars"></div>
         <div class="intro-like">Just like an investment, <b>your Align Credits are invested in a portfolio</b> for potential growth.</div>
         <div class="intro-fine">Example over the long run. <u onclick="document.getElementById('introMore').classList.toggle('on')">See details</u></div>
