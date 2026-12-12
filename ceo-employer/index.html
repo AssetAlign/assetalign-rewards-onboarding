@@ -343,20 +343,18 @@
       <section class="screen" id="s4">
         <div class="content">
           <div class="eyebrow" id="s4e">Your number</div>
-          <div class="h">Here’s the best part: your credits grow.</div>
-          <div class="imagine">Imagine if your airline miles or credit card points were invested for potential market growth. That’s how Align Credits work.</div>
+          <div class="h">Now add a vetted advisor.</div>
+          <div class="sub" style="margin-top:6px;">You’ve seen what your everyday decisions can do. With an advisor, you also earn credits every year on the savings they help you manage.</div>
           <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
-          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions could grow to over the long run, with your credits invested for potential growth.</div>
+          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions plus your advisor could grow to over the long run, with your credits invested for potential growth.</div>
           <div class="spark" id="spark"></div>
           <div class="split">
-            <div><div class="k">Credits a year</div><div class="v" id="perYr">0</div></div>
-            <div><div class="k">In 10 years</div><div class="v" id="in10">0</div></div>
+            <div><div class="k">Your decisions</div><div class="v" id="perYr">0</div></div>
+            <div><div class="k">Your advisor adds</div><div class="v" id="in10" style="color:#a07f22;">0</div></div>
           </div>
           <!-- 2026-12-11, per Alex: one box that shows how the number gets to the dashboard's advisor figure.
                Same model as the dashboard calculator (dashboard-replica project()), so the numbers match. -->
-          <label class="advchk"><input type="checkbox" id="advChk" onchange="renderNumber(true)"><span><b>Add a vetted advisor</b>You’d also earn credits every year on the savings they help you manage.</span></label>
-          <div class="advbreak" id="advBreak"></div>
-          <button class="calclink" onclick="finish(false, document.getElementById('advChk').checked ? 'adv' : '1')">See the math in the full calculator →</button>
+          <button class="calclink" onclick="finish(false, 'adv')">See the math in the full calculator →</button>
           <div class="plan">
             <div class="pe">The most important financial decision</div>
             <div class="ph">Having a plan.</div>
@@ -596,19 +594,17 @@
   var shownBig = 0;
   window.renderNumber = function (toggled) {
     var per = perYear() || 50, g = GOALS.filter(function (x) { return x.id === S.goal; })[0];
-    var adv = document.getElementById('advChk').checked;
+    var adv = true;  // 2026-12-11: always the advisor view; the opening screen covers decisions only
     var dec = series(per, YEARS, false), sr = adv ? series(per, YEARS, true) : dec;
     var nEnd = approx(sr[YEARS]), n10 = approx(sr[Math.min(10, YEARS)]);
     document.getElementById('s4e').textContent = g ? 'Toward ' + g.toward : 'Your number';
     countUp(document.getElementById('big'), toggled ? shownBig : 0, nEnd, toggled ? 800 : 1200); shownBig = nEnd;
     document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your advisor could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your credits invested for potential growth.';
-    var br = document.getElementById('advBreak'); br.classList.toggle('on', adv);
-    br.innerHTML = 'Your decisions: <b>~' + approx(dec[YEARS]).toLocaleString('en-US') + '</b> · Your advisor adds: <b>~' + (nEnd - approx(dec[YEARS])).toLocaleString('en-US') + '</b>';
-    document.getElementById('perYr').textContent = '~' + per;
-    document.getElementById('in10').textContent = '~' + n10.toLocaleString('en-US');
+    document.getElementById('perYr').textContent = '~' + approx(dec[YEARS]).toLocaleString('en-US');
+    document.getElementById('in10').textContent = '+~' + (nEnd - approx(dec[YEARS])).toLocaleString('en-US');
     var pts = [], W = 340, H = 90; for (var y = 0; y <= YEARS; y++) { var v = sr[y]; pts.push([6 + y / YEARS * (W - 12), H - 6 - v / sr[YEARS] * (H - 14)]); }
     var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
-    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path><circle cx="' + pts[YEARS][0] + '" cy="' + pts[YEARS][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">Long term</text></svg>';
+    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path>' + (function () { var q = []; for (var y = 0; y <= YEARS; y++) q.push((6 + y / YEARS * (W - 12)).toFixed(1) + ' ' + (H - 6 - dec[y] / sr[YEARS] * (H - 14)).toFixed(1)); return '<path d="M' + q.join(' L') + '" fill="none" stroke="#1a3a5c" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>'; })() + '<circle cx="' + pts[YEARS][0] + '" cy="' + pts[YEARS][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">Long term</text></svg>';
   };
 
   // 6b. plan interest (recorded; passed to the dashboard as plan=1)
