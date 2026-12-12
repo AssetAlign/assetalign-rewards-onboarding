@@ -147,6 +147,12 @@
   .ms-total .b small { font-size: 15px; font-weight: 600; margin-left: 5px; }
   .ms-total .c { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 6px; line-height: 1.45; }
   .ms-total .c b { color: #e8c56a; }
+  .ms-add { margin-top: 14px; }
+  .ms-add .q { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+  .ms-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .ms-chip { font: inherit; font-size: 12.5px; color: #fff; background: rgba(255,255,255,0.06); border: 1.5px dashed rgba(232,197,106,0.55); border-radius: 999px; padding: 6px 11px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ms-chip.on { background: rgba(232,197,106,0.18); border-style: solid; border-color: #e8c56a; }
+  .ms-row .tag { font-size: 10.5px; color: #0d1f33; background: #e8c56a; border-radius: 6px; padding: 1px 6px; margin-right: 8px; font-weight: 700; }
   .ms-fine { font-size: 10.5px; color: rgba(255,255,255,0.4); margin: 10px 0 14px; line-height: 1.4; }
   .intro-sheet .incl { font-size: 12.5px; color: #777; margin: 6px 0 16px; }
   .namescr { position: absolute; inset: 0; z-index: 18; background: #f5f5f3; display: none; flex-direction: column; }
@@ -354,6 +360,10 @@
           <div class="b"><span id="msTb">0</span><small>credits a year</small></div>
           <div class="c">And they’re invested, so keep it up and they could grow to <b>~<span id="msTc">0</span> credits</b> over the long run.</div>
         </div>
+        <div class="ms-add" id="msAdd" style="display:none">
+          <div class="q">Planning any of these this year? Tap to add.</div>
+          <div class="ms-chips" id="msChips"></div>
+        </div>
         <div class="ms-fine">Credit amounts per decision are examples. Growth assumes 7% a year to age 65, up to 30 years. Illustration only, not a guarantee; credits can lose value.</div>
       </div>
       <div class="ms-foot off" id="msRf" style="display:none">
@@ -448,6 +458,7 @@
       <!-- 4. The number. -->
       <section class="screen" id="s4">
         <div class="content">
+          <div class="landed" id="landed4" style="display:none">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
           <div class="eyebrow" id="s4e">Your number</div>
           <div class="h" id="s4h">Because you’re a member, there’s more.</div>
           <div class="sub" style="margin-top:6px;">You also get a personal financial plan from a vetted, independent advisor in our network, whenever you want it.</div>
@@ -581,21 +592,51 @@
       document.getElementById('msGo').disabled = !n;
     }); });
   })();
-  window.msShow = function (none) {
-    var picked = DECK.filter(function (d) { return msPicks[d.id]; }), n = picked.length;
-    if (none || !n) picked = DECK.slice();
-    var per = picked.reduce(function (t, d) { return t + d.pts; }, 0), yrs = msYears(), v = 25;
+  var msAdded = {}, msNone = false;
+  function msRows() {
+    var did = DECK.filter(function (d) { return msPicks[d.id]; });
+    var rows = did.map(function (d) { return { d: d, did: true }; });
+    DECK.forEach(function (d) { if (!msPicks[d.id] && (msNone || msAdded[d.id])) rows.push({ d: d, did: false }); });
+    return rows;
+  }
+  function msTotals(animate) {
+    var rows = msRows(), per = rows.reduce(function (t, r) { return t + r.d.pts; }, 0), yrs = msYears(), v = 25;
     for (var y = 0; y < yrs; y++) v = v * 1.07 + per;
-    document.getElementById('msRk').textContent = none || !n ? 'What’s waiting for you' : 'What you missed';
-    document.getElementById('msRh').textContent = none || !n ? 'Every one of these earns credits here.' : 'You made ' + n + ' financial decision' + (n === 1 ? '' : 's') + ' last year.';
-    document.getElementById('msZero').style.display = none || !n ? 'none' : '';
-    document.getElementById('msTa').textContent = none || !n ? 'Do them all and you’d earn' : 'Here, those same decisions earn';
-    document.getElementById('msList').innerHTML = picked.map(function (d) { return '<div class="ms-row"><span>' + d.icon + ' ' + d.label.replace(' (twice a year)', '') + '</span><span>' + (none || !n ? '' : '<span class="was">0</span>') + '<span class="now">+' + d.pts + '</span></span></div>'; }).join('');
+    var tb = document.getElementById('msTb'), tc = document.getElementById('msTc');
+    var tbFrom = animate ? 0 : parseInt(tb.textContent.replace(/,/g, ''), 10) || 0, tcFrom = animate ? 0 : parseInt(tc.textContent.replace(/,/g, ''), 10) || 0;
+    countUp(tb, tbFrom, per, animate ? 700 : 400); countUp(tc, tcFrom, Math.round(v / 100) * 100, animate ? 1200 : 500);
+    var anyAdded = rows.some(function (r) { return !r.did; }) && !msNone;
+    document.getElementById('msTa').textContent = msNone ? 'Do them all and you’d earn' : anyAdded ? 'Here, these decisions earn' : 'Here, those same decisions earn';
+    // what carries forward: did it = "do", added (or all, if none) = "should"
+    S.picks = {}; rows.forEach(function (r) { S.picks[r.d.id] = r.did ? 'do' : 'should'; });
+  }
+  function msRowHtml(r) {
+    var lbl = r.d.label.replace(' (twice a year)', '');
+    return '<div class="ms-row"><span>' + r.d.icon + ' ' + lbl + '</span><span>' + (r.did ? '<span class="was">0</span>' : (msNone ? '' : '<span class="tag">This year</span>')) + '<span class="now">+' + r.d.pts + '</span></span></div>';
+  }
+  window.msShow = function (none) {
+    var n = DECK.filter(function (d) { return msPicks[d.id]; }).length;
+    msNone = none || !n;
+    document.getElementById('msRk').textContent = msNone ? 'What’s waiting for you' : 'What you missed';
+    document.getElementById('msRh').textContent = msNone ? 'Every one of these earns credits here.' : 'You made ' + n + ' financial decision' + (n === 1 ? '' : 's') + ' last year.';
+    document.getElementById('msZero').style.display = msNone ? 'none' : '';
+    var rows = msRows();
+    document.getElementById('msList').innerHTML = rows.map(msRowHtml).join('');
+    var rest = DECK.filter(function (d) { return !msPicks[d.id]; });
+    if (!msNone && rest.length) {
+      document.getElementById('msChips').innerHTML = rest.map(function (d) { return '<button type="button" class="ms-chip" data-id="' + d.id + '">' + d.icon + ' ' + d.label.replace(' (twice a year)', '') + ' +' + d.pts + '</button>'; }).join('');
+      document.querySelectorAll('#msChips .ms-chip').forEach(function (c) { c.addEventListener('click', function () {
+        var id = c.getAttribute('data-id'); msAdded[id] = !msAdded[id]; c.classList.toggle('on', !!msAdded[id]);
+        document.getElementById('msList').innerHTML = msRows().map(msRowHtml).join('');
+        document.querySelectorAll('#msList .ms-row').forEach(function (r) { r.classList.add('in'); });
+        msTotals(false);
+      }); });
+    }
     ['msQ', 'msQf'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
     document.getElementById('msR').classList.remove('off'); document.getElementById('msRf').style.display = '';
     document.querySelectorAll('#msList .ms-row').forEach(function (r, i) { setTimeout(function () { r.classList.add('in'); }, 250 + i * 160); });
-    var t = 250 + picked.length * 160 + 250;
-    setTimeout(function () { document.getElementById('msTotal').classList.add('in'); countUp(document.getElementById('msTb'), 0, per, 700); countUp(document.getElementById('msTc'), 0, Math.round(v / 100) * 100, 1200); }, t);
+    var t = 250 + rows.length * 160 + 250;
+    setTimeout(function () { document.getElementById('msTotal').classList.add('in'); msTotals(true); if (!msNone && rest.length) document.getElementById('msAdd').style.display = ''; }, t);
   };
   window.msDone = function () { document.getElementById('missed').classList.add('gone'); introDone(); };
   window.introStart = function () {
@@ -622,6 +663,7 @@
   setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 1500);
 
   function show(n) {
+    if (HOOK === 'missed' && n === 3) n = S.step > 3 ? 2 : 4;  // 2026-12-12: the quick check already asked these
     S.step = n;
     document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
     document.getElementById('s' + n).classList.add('on');
@@ -664,6 +706,7 @@
     // 2026-12-11, per Alex: confetti removed. The quiet "25 welcome credits are in" line is enough.
     setWallet(25);
     setTimeout(function () { document.getElementById('landed').classList.add('on'); }, 250);
+    if (HOOK === 'missed') { var l4 = document.getElementById('landed4'); l4.style.display = ''; setTimeout(function () { l4.classList.add('on'); }, 250); }
   }
 
   // 5. goal, the last screen (one tap hands off to the dashboard)
