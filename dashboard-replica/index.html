@@ -6903,7 +6903,9 @@
   // to position ourselves as a platform that simplifies." Bridge step between favorites and the
   // car insurance check: frames the product (busywork out, nothing to buy), makes the next
   // step opt-in, and "I'll look around first" ends the tour without launching anything.
-  tutSteps.push({
+  // 2026-12-12, per Alex: dropped. The car screen's own 'Let us show you how easy it is' says the same thing,
+  // more simply. The tour now ends after favorites and finishMainTour() opens the car check directly.
+  if (false) tutSteps.push({
     id: 'nudgeCard',
     icon: '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#0D3B66" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     title: "That's the idea: less scrambling.",
