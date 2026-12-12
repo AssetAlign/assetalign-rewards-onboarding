@@ -489,7 +489,7 @@
     for (var i = 0; i < yrs; i++) h += '<i></i>';
     bars.innerHTML = h; document.getElementById('introYrs').textContent = yrs;
     document.getElementById('introIncl').textContent = 'Takes about 2 minutes. Zero cost to you.';
-    document.getElementById('zCov').textContent = '✓ Covered by your ' + EMPLOYER_LABEL();
+    document.getElementById('zCov').textContent = (/membership/.test(EMPLOYER_LABEL()) ? '✓ Covered by your ' : '✓ Included with your ') + EMPLOYER_LABEL();  // ERISA-safe for employers: "included", not "covered"
   })();
   function EMPLOYER_LABEL() { return /membership/.test(document.getElementById('emp').parentNode.textContent) ? EMPLOYER + ' membership' : 'benefits from ' + EMPLOYER; }
   function introRender() {
