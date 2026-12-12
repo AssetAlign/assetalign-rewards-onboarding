@@ -86,11 +86,15 @@
   .intro-top { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 26px 26px 0; padding-top: max(26px, env(safe-area-inset-top)); }
   .intro-mark { align-self: center; margin-bottom: 26px; }
   .intro-h { font-size: 25px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
-  .intro-pick { display: inline-flex; align-items: center; gap: 6px; margin: 0 2px; padding: 1px 10px; border-radius: 10px; border: 1.5px solid rgba(232,197,106,0.55); background: rgba(232,197,106,0.1); color: #fff; font: inherit; cursor: pointer; vertical-align: baseline; }
+  /* 2026-12-12, per Alex: the picker read as a dropdown arrow; now a raised gold push button that presses in. */
+  .intro-pick { display: inline-flex; align-items: center; gap: 7px; margin: 0 3px; padding: 2px 12px 3px; border-radius: 12px; border: 0; background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; font: inherit; font-weight: 700; cursor: pointer; vertical-align: baseline; box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35); transform: translateY(-2px); transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
+  .intro-pick:active { transform: translateY(2px); box-shadow: 0 0 0 #a9832c, 0 2px 6px rgba(0,0,0,0.3); }
+  .intro-pick.hint { animation: pickPulse 1.6s ease-in-out infinite; }
+  @keyframes pickPulse { 0%,100% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 0 rgba(232,197,106,0.55); } 50% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 9px rgba(232,197,106,0); } }
   .intro-pick .pv { display: inline-block; min-width: 0.7em; text-align: center; }
   .intro-pick .pv.roll { animation: roll .35s ease; }
   @keyframes roll { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
-  .intro-pick .chev { font-size: 12px; color: #e8c56a; }
+  .intro-pick .chev { font-size: 15px; font-weight: 700; color: #0d1f33; opacity: .75; }
   .intro-tap { font-size: 11.5px; color: rgba(255,255,255,0.5); margin-top: 8px; }
   .intro-big { font-size: 44px; font-weight: 700; color: #e8c56a; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
   .intro-big small { font-size: 18px; font-weight: 600; color: #c8a84b; margin-left: 6px; letter-spacing: 0; }
@@ -248,10 +252,11 @@
     </div>
 
     <!-- 2026-12-11, per Alex: interactive opening screen (inspired by investing apps' opener, in our own look). -->
-    <div class="intro" id="intro">
+    <!-- 2026-12-12, per Alex: welcome (s1) sets the table first; this opener now comes right after it. -->
+    <div class="intro gone" id="intro">
       <div class="intro-top">
         <svg class="intro-mark" width="34" height="34" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
-        <div class="intro-h">Making <button type="button" class="intro-pick" id="introPick" onclick="introStep()" aria-label="Change how many financial decisions a year"><span class="pv" id="introN">6</span><span class="chev">▾</span></button> financial decisions a year could grow into</div>
+        <div class="intro-h">Making <button type="button" class="intro-pick hint" id="introPick" onclick="introStep()" aria-label="Change how many financial decisions a year"><span class="pv" id="introN">6</span><span class="chev" aria-hidden="true">＋</span></button> financial decisions a year could grow into</div>
         <div class="intro-big"><span id="introBig">0</span><small>credits</small></div>
         <div class="intro-tap">Tap the number to try another.</div>
         <div class="intro-bars" id="introBars"></div>
@@ -260,9 +265,9 @@
         <div class="intro-fine-more" id="introMore"><span id="introYrs">27</span> years at an assumed 7% a year. Illustration only, not a guarantee. Growth isn’t certain and credits can lose value.</div>
       </div>
       <div class="intro-sheet">
-        <div class="q">Ready to see what yours could be?</div>
+        <div class="q">Ready to claim your 25 credits?</div>
         <div class="incl" id="introIncl">Included with your membership. Zero cost to you.</div>
-        <button class="btn-p" onclick="introDone()">Get started →</button>
+        <button class="btn-p" onclick="introDone()">Claim my 25 credits →</button>
       </div>
     </div>
 
@@ -297,7 +302,7 @@
           <div class="made">Made available to you by <span id="emp">Acme Corporation</span></div>
           <div class="hello" id="hello">Hi Sarah 👋</div>
           <div class="h">Get rewarded for the financial decisions you already make.</div>
-          <div class="cc-line">💳 You’re used to earning points for flights, hotels and credit cards. Now earn them for taking care of your finances too, from shopping your insurance to checking your 401(k). Your credits are invested, so they can potentially grow over time.</div>
+          <div class="cc-line">💳 You’re used to earning points for flights, hotels and credit cards. Now earn them for taking care of your finances too, from shopping your insurance to checking your 401(k).</div>
           <div class="welcome-tile">
             <div class="wn">25</div>
             <div class="wk"><b>Welcome credits are waiting for you</b>Yours just for joining. Zero cost to you.</div>
@@ -305,7 +310,7 @@
           <div class="trust"><span>Zero cost</span><span>Nothing to buy</span><span>Your info stays private</span></div>
         </div>
         <div class="actions">
-          <button class="btn-p" onclick="next()">Claim my 25 credits →</button>
+          <button class="btn-p" onclick="introStart()">See how it works →</button>
           <div class="note">We filled in what we could, so this takes about 2 minutes.</div>
         </div>
       </section>
@@ -407,7 +412,7 @@
   var STATE = qs.get('state_name') || qs.get('state') || 'Massachusetts';
   var EMPLOYER = qs.get('employer_name') || qs.get('employer') || 'Acme Corporation';
   document.getElementById('emp').textContent = EMPLOYER;
-  document.getElementById('hello').textContent = 'Hi ' + NAME + ' 👋';
+  document.getElementById('hello').textContent = GOT_NAME ? 'Hi ' + NAME + ' 👋' : 'Welcome 👋';
   document.getElementById('fName').value = NAME;
   document.getElementById('fEmail').value = EMAIL;
   document.getElementById('fState').value = STATE;
@@ -447,7 +452,7 @@
     var yrs = Math.max(1, Math.min(30, 65 - (parseInt(qs.get('age'), 10) >= 22 && parseInt(qs.get('age'), 10) <= 64 ? parseInt(qs.get('age'), 10) : 38)));
     for (var i = 0; i < yrs; i++) h += '<i></i>';
     bars.innerHTML = h; document.getElementById('introYrs').textContent = yrs;
-    document.getElementById('introIncl').textContent = 'Included with your ' + EMPLOYER_LABEL() + '. Zero cost to you.';
+    document.getElementById('introIncl').textContent = 'Takes about 2 minutes. Zero cost to you.';
   })();
   function EMPLOYER_LABEL() { return /membership/.test(document.getElementById('emp').parentNode.textContent) ? EMPLOYER + ' membership' : 'benefits from ' + EMPLOYER; }
   function introRender() {
@@ -459,11 +464,12 @@
     countUp(document.getElementById('introBig'), introShown, end, 900); introShown = end;
     bars.forEach(function (b, i) { b.style.height = '3px'; setTimeout(function () { b.style.height = Math.max(3, vals[i] / top * 100) + '%'; }, 60 + i * 18); });
   }
-  window.introStep = function () { introI = (introI + 1) % INTRO_OPTS.length; introRender(); };
+  window.introStep = function () { document.getElementById('introPick').classList.remove('hint'); introI = (introI + 1) % INTRO_OPTS.length; introRender(); };
+  window.introStart = function () { document.getElementById('intro').classList.remove('gone'); introRender(); };
   window.introDone = function () {
     document.getElementById('intro').classList.add('gone');
     if (!GOT_NAME) { document.getElementById('nameScr').classList.add('on'); setTimeout(function () { document.getElementById('nmIn').focus(); }, 350); }
-    else document.getElementById('topbar').classList.remove('hide');
+    else { document.getElementById('topbar').classList.remove('hide'); next(); }
   };
   document.getElementById('nmIn').addEventListener('input', function () { document.getElementById('nmGo').disabled = !this.value.trim(); });
   document.getElementById('nmIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && this.value.trim()) nameDone(); });
@@ -475,8 +481,9 @@
     if (!qs.get('email')) document.getElementById('fEmail').value = NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
     document.getElementById('nameScr').classList.remove('on');
     document.getElementById('topbar').classList.remove('hide');
+    next();
   };
-  setTimeout(function () { document.getElementById('splash').classList.add('gone'); introRender(); }, 1500);
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 1500);
 
   function show(n) {
     S.step = n;
