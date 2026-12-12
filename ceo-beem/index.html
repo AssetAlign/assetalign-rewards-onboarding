@@ -351,26 +351,27 @@
       <section class="screen" id="s4">
         <div class="content">
           <div class="eyebrow" id="s4e">Your number</div>
-          <div class="h">When you’re ready, we’ll find your advisor.</div>
-          <div class="sub" style="margin-top:6px;">Once you’ve made your first few decisions with us, we’ll work with you to find a vetted advisor in our network. Here’s what that could add.</div>
+          <div class="h" id="s4h">Because you’re a member, there’s more.</div>
+          <div class="sub" style="margin-top:6px;">It also includes a personal financial plan, at zero cost to you, whenever you want it. Use it and your credits can grow a lot faster. Here’s what that could look like.</div>
           <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
-          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions plus your advisor could grow to over the long run, with your credits invested for potential growth.</div>
+          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions plus your plan could grow to over the long run, with your credits invested for potential growth.</div>
           <div class="spark" id="spark"></div>
           <div class="split">
             <div><div class="k">Your decisions</div><div class="v" id="perYr">0</div></div>
-            <div><div class="k">Your advisor adds</div><div class="v" id="in10" style="color:#a07f22;">0</div></div>
+            <div><div class="k">Your plan adds</div><div class="v" id="in10" style="color:#a07f22;">0</div></div>
           </div>
           <!-- 2026-12-11, per Alex: one box that shows how the number gets to the dashboard's advisor figure.
                Same model as the dashboard calculator (dashboard-replica project()), so the numbers match. -->
           <button class="calclink" onclick="finish(false, 'adv')">See the math in the full calculator →</button>
           <div class="advwhy">
-            <div class="aw-q" style="margin-top:0;">Why an advisor matters</div>
+            <div class="aw-q" style="margin-top:0;">Why it’s worth it</div>
             <ul class="aw-list">
-              <li><b>A plan built around your goals.</b> Not a sales pitch. One place that ties your financial decisions together.</li>
+              <li><b>No pressure.</b> It’s there whenever you want it. Nothing to buy, and you can keep earning credits either way.</li>
+              <li><b>Built around your goals.</b> A vetted professional in our network puts your financial decisions in one plan. Not a sales pitch.</li>
               <li><b>At zero cost to you.</b> A plan like this normally costs <s>$2,500–$3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup>.</li>
-              <li><b>Your credits grow faster.</b> You earn credits every year on the savings your advisor helps you manage. That’s the extra you see above.</li>
+              <li><b>Your credits grow faster.</b> You also earn credits every year on the savings they help you manage. That’s the extra you see above.</li>
             </ul>
-            <button class="plan-btn" id="planBtn" onclick="wantPlan()">Yes, match me when I’m ready</button>
+            <button class="plan-btn" id="planBtn" onclick="wantPlan()">Sounds good, I’m interested</button>
           </div>
           <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Projection runs to age 65, up to 30 years. Credits are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
         </div>
@@ -607,9 +608,10 @@
     var adv = true;  // 2026-12-11: always the advisor view; the opening screen covers decisions only
     var dec = series(per, YEARS, false), sr = adv ? series(per, YEARS, true) : dec;
     var nEnd = approx(sr[YEARS]), n10 = approx(sr[Math.min(10, YEARS)]);
+    document.getElementById('s4h').textContent = /membership/.test(EMPLOYER_LABEL()) ? 'Because you’re a ' + EMPLOYER + ' member, there’s more.' : 'Because this comes through ' + EMPLOYER + ', there’s more.';
     document.getElementById('s4e').textContent = g ? 'Toward ' + g.toward : 'Your number';
     countUp(document.getElementById('big'), toggled ? shownBig : 0, nEnd, toggled ? 800 : 1200); shownBig = nEnd;
-    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your advisor could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your credits invested for potential growth.';
+    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your plan could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your credits invested for potential growth.';
     document.getElementById('perYr').textContent = '~' + approx(dec[YEARS]).toLocaleString('en-US');
     document.getElementById('in10').textContent = '+~' + (nEnd - approx(dec[YEARS])).toLocaleString('en-US');
     var pts = [], W = 340, H = 90; for (var y = 0; y <= YEARS; y++) { var v = sr[y]; pts.push([6 + y / YEARS * (W - 12), H - 6 - v / sr[YEARS] * (H - 14)]); }
