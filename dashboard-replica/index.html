@@ -1601,6 +1601,25 @@
     .nudge-success-icon { font-size: 36px; margin-bottom: 10px; }
     .nudge-success-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
     .nudge-success-body { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    /* 2026-12-12, per Alex: the "your first credits just got invested" moment, the shareable beat
+       after the first decision. Balance counts up, then moves a little like an invested balance does. */
+    .inv-moment { text-align: left; background: linear-gradient(150deg, #0d1f33, #1e3a57); color: #fff; border-radius: 16px; padding: 18px 18px 14px; margin: 0 0 16px; position: relative; overflow: hidden; box-shadow: 0 10px 26px rgba(13,31,51,0.25); border: 1px solid rgba(232,197,106,0.5); }
+    .inv-moment::after { content: ""; position: absolute; right: -50px; top: -50px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, rgba(232,197,106,0.25), rgba(232,197,106,0) 70%); pointer-events: none; }
+    .inv-moment .im-did { font-size: 13px; color: rgba(255,255,255,0.75); }
+    .inv-moment .im-plus { font-size: 24px; font-weight: 700; color: #e8c56a; margin-top: 2px; letter-spacing: -0.01em; }
+    .inv-moment .im-plus span { color: #fff; }
+    .inv-moment .im-flow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 11.5px; color: rgba(255,255,255,0.6); }
+    .inv-moment .im-flow i { font-style: normal; display: inline-block; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(232,197,106,0.45); color: #fff; }
+    .inv-moment .im-flow i.on { background: #e8c56a; color: #0d1f33; border-color: #e8c56a; transition: background .3s, color .3s; }
+    .inv-moment .im-bal { margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .inv-moment .im-bal .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,0.55); font-weight: 600; }
+    .inv-moment .im-bal .v { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .inv-moment .im-live { font-size: 11px; color: #7fd1a0; display: inline-flex; align-items: center; gap: 5px; }
+    .inv-moment .im-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7fd1a0; animation: imPulse 1.4s ease-in-out infinite; }
+    @keyframes imPulse { 50% { opacity: .3; } }
+    .inv-moment svg { display: block; width: 100%; height: 46px; margin-top: 6px; }
+    .inv-moment .im-share { margin-top: 12px; width: 100%; padding: 11px; border-radius: 10px; border: 0; background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .inv-moment .im-fine { font-size: 10.5px; color: rgba(255,255,255,0.45); margin-top: 8px; line-height: 1.4; }
     .nudge-credits-badge { display: inline-block; background: var(--yellow-bg); border: 1px solid var(--yellow-dark); border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--yellow-dark); }
 
     /* ── Zebra quote options (in-card mini quote flow) ── */
@@ -5766,13 +5785,21 @@
     const success = document.getElementById('nudgeSuccess');
     parkCalc();
     success.innerHTML = `
+      <div class="inv-moment" id="invMoment">
+        <div class="im-did">✓ You requoted your car insurance.</div>
+        <div class="im-plus">+10 credits, <span>invested.</span></div>
+        <div class="im-flow"><i id="imF1">Earned</i>→<i id="imF2">Invested</i>→<i id="imF3">Growing</i></div>
+        <div class="im-bal"><div><div class="k">Your Align Credits</div><div class="v" id="imBal">0.00</div></div><div class="im-live" id="imLive" style="visibility:hidden">Invested</div></div>
+        <svg viewBox="0 0 300 46" preserveAspectRatio="none" id="imSpark"></svg>
+        <button type="button" class="im-share" onclick="aaShareInvested()">Tell a friend you got paid for this →</button>
+        <div class="im-fine">Your credits are invested, so the balance moves with the market, up or down. Movement shown is an example, not real performance.</div>
+      </div>
       <div style="font-size:28px; margin-bottom:10px;">🛑</div>
       <div class="nudge-success-title">This is where it goes live.</div>
       <div class="nudge-success-body">We stopped you here for the sake of this demo — the next step hands off to The Zebra's live quote engine. In the real product, you'd land on real rates from 100+ carriers right here.</div>
       <div class="nudge-success-body">🛂 We've also added this to your digital Financial Passport — so we can keep hunting for the best deals based on your situation.</div>
       <button type="button" class="passport-fill-badge" style="width:100%; justify-content:center; margin-bottom:6px;" onclick="this.nextElementSibling.style.display='block'; this.style.display='none';">${PASSPORT_ICON_SVG} Your Financial Passport travels with you →</button>
       <div class="passport-popover">${aaPassportPopoverHtml(passportExplainer, passportFields, PASSPORT_ALL_KEYS.length)}</div>
-      <div class="nudge-credits-badge" style="margin-top:10px;">● +10 Align Credits added</div>
       <!-- 2026-12-10, per Alex: the calculator is THE focus point after the car requote. -->
       <div class="calc-focus calc-inline">
         <div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>
@@ -5782,7 +5809,46 @@
       <button type="button" class="calc-back-link" onclick="returnToDashboardChecklist()">Back to my dashboard</button>
     `;
     mountCalcInline(success.querySelector('.calc-inline-host'));
+    aaRunInvestedMoment(10);
   }
+
+  // 2026-12-12: the invested moment. Counts the balance up from before this decision, lights
+  // Earned → Invested → Growing, then lets the balance drift a little (example movement, labeled).
+  function aaRunInvestedMoment(delta) {
+    const total = parseInt(aaLoadSession().credits, 10) || 35, from = Math.max(0, total - delta);
+    const bal = document.getElementById('imBal'); if (!bal) return;
+    const fmt = function (v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    bal.textContent = fmt(from);
+    const pts = [from]; let cur = from;
+    function draw() {
+      const lo = Math.min.apply(null, pts) - 0.15, hi = Math.max.apply(null, pts) + 0.15, n = Math.max(pts.length - 1, 1);
+      const d = pts.map(function (v, i) { return (i ? 'L' : 'M') + (i / n * 300).toFixed(1) + ' ' + (42 - (v - lo) / (hi - lo) * 38).toFixed(1); }).join(' ');
+      document.getElementById('imSpark').innerHTML = '<path d="' + d + ' L300 46 L0 46 Z" fill="rgba(232,197,106,0.15)"/><path d="' + d + '" fill="none" stroke="#e8c56a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    }
+    draw();
+    setTimeout(function () { document.getElementById('imF1').classList.add('on'); }, 300);
+    setTimeout(function () {
+      const t0 = performance.now();
+      (function tick(t) { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); cur = from + delta * e; bal.textContent = fmt(cur); if (p < 1) requestAnimationFrame(tick); else { pts.length = 0; pts.push(cur); draw(); } })(t0);
+      document.getElementById('imF2').classList.add('on');
+    }, 900);
+    setTimeout(function () {
+      document.getElementById('imF3').classList.add('on'); document.getElementById('imLive').style.visibility = 'visible';
+      let k = 0;
+      const iv = setInterval(function () {
+        if (!document.getElementById('imBal')) { clearInterval(iv); return; }
+        cur = Math.max(0, cur * (1 + (Math.random() - 0.3) * 0.003)); pts.push(cur); if (pts.length > 40) pts.shift();
+        bal.textContent = fmt(cur); draw();
+        if (++k > 60) clearInterval(iv);
+      }, 700);
+    }, 2100);
+  }
+  window.aaShareInvested = function () {
+    const text = 'I just got 10 credits for requoting my car insurance, and they get invested. Rewards for financial decisions, finally.';
+    if (navigator.share) { navigator.share({ title: 'AssetAlign', text: text }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { showToast('Copied. Paste it to a friend.'); }, function () { showToast('Sharing works on your phone.'); });
+    else showToast('Sharing works on your phone.');
+  };
 
   // ── WORKFLOW ROUTING ──
   // 2026-09-05, per Alex: clicking a "not started" row — in either the
