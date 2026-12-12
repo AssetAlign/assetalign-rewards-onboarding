@@ -200,6 +200,17 @@
   .split .v { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-top: 2px; }
   .plus { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f2f6fb; border: 1px solid rgba(45,90,134,0.18); font-size: 13px; line-height: 1.55; color: #1a1a1a; }
   .plus b { color: #1a3a5c; }
+  /* 2026-12-11: light advisor section (replaces the dark plan box) */
+  .advwhy { margin-top: 16px; padding: 16px; border-radius: 14px; background: #fff; border: 1px solid rgba(200,168,75,0.55); }
+  .aw-h { font-size: 17px; font-weight: 600; color: #1a3a5c; line-height: 1.3; }
+  .aw-t { font-size: 13.5px; color: #444; line-height: 1.55; margin-top: 6px; }
+  .aw-q { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-top: 14px; }
+  .aw-list { list-style: none; margin: 6px 0 0; padding: 0; }
+  .aw-list li { position: relative; padding-left: 20px; font-size: 13px; color: #444; line-height: 1.5; margin-top: 8px; }
+  .aw-list li::before { content: '✓'; position: absolute; left: 0; top: 0; color: #3b7a1e; font-weight: 700; }
+  .aw-list b { color: #1a3a5c; }
+  .aw-list sup a { color: #a07f22; }
+  .advwhy .plan-btn.on { background: #f2f6fb; color: #1a3a5c; }
   .plan { margin-top: 14px; padding: 16px; border-radius: 14px; background: #1a3a5c; color: #fff; }
   .plan .pe { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #e3c873; }
   .plan .ph { font-size: 20px; font-weight: 600; margin-top: 4px; letter-spacing: -0.01em; }
@@ -352,12 +363,16 @@
           <!-- 2026-12-11, per Alex: one box that shows how the number gets to the dashboard's advisor figure.
                Same model as the dashboard calculator (dashboard-replica project()), so the numbers match. -->
           <button class="calclink" onclick="finish(false, 'adv')">See the math in the full calculator →</button>
-          <div class="plan">
-            <div class="pe">The most important financial decision</div>
-            <div class="ph">Having a plan.</div>
-            <div class="pt">A vetted, independent advisor builds one with you, around your goals. It normally costs <s>$2,500–$3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup>. Through AssetAlign, it’s at zero cost to you.</div>
-            <button class="plan-btn" id="planBtn" onclick="wantPlan()">Yes, I want my plan</button>
-            <div class="pt sm">Work with your advisor and you earn credits every year on the money they help you manage, too.</div>
+          <div class="advwhy">
+            <div class="aw-h">When you’re ready, we’ll find your advisor.</div>
+            <div class="aw-t">Once you’ve made your first few decisions with us, we’ll work with you to find a vetted advisor in our network.</div>
+            <div class="aw-q">Why it matters</div>
+            <ul class="aw-list">
+              <li><b>A plan built around your goals.</b> Not a sales pitch. One place that ties your financial decisions together.</li>
+              <li><b>At zero cost to you.</b> A plan like this normally costs <s>$2,500–$3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup>.</li>
+              <li><b>Your credits grow faster.</b> You earn credits every year on the savings your advisor helps you manage. That’s the extra you see above.</li>
+            </ul>
+            <button class="plan-btn" id="planBtn" onclick="wantPlan()">Yes, match me when I’m ready</button>
           </div>
           <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Projection runs to age 65, up to 30 years. Credits are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
         </div>
@@ -607,7 +622,7 @@
   // 6b. plan interest (recorded; passed to the dashboard as plan=1)
   window.wantPlan = function () {
     S.plan = true;
-    var b = document.getElementById('planBtn'); b.classList.add('on'); b.textContent = '✓ Added. We’ll match you with an advisor after your first credits.';
+    var b = document.getElementById('planBtn'); b.classList.add('on'); b.textContent = '✓ Got it. We’ll reach out after your first few decisions.';
   };
 
   // 7. hand off to the existing dashboard
