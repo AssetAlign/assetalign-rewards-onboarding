@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beem → The Zebra: handoff simulation</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D3B66;--navy2:#164d82;--y:#F4D35E;--ink:#1a2d42;--muted:#6b7c93;--line:#e3e7ec;--bg:#f5f6f8;--beem:#7c4dff;--beembg:#efe9ff;--aa:#0D3B66;--aabg:#e8f1fb;--tap:#b7791f;--tapbg:#fdf3e1;--zeb:#6b7280;--zebbg:#eef0f3;--grn:#2d8a4e;--grnbg:#e8f5ed}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+header{background:#fff;border-bottom:3px solid var(--navy);padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{color:var(--navy);font-size:17px}
+header .tag{font-size:12px;font-weight:700;background:var(--y);color:var(--navy);border-radius:999px;padding:3px 10px}
+.note{max-width:1200px;margin:14px auto 0;padding:0 16px;font-size:13.5px;color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 16px 60px;display:grid;grid-template-columns:270px 390px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sc{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.sc b{display:block;color:var(--navy)}.sc small{color:var(--muted);font-size:12.5px}
+.sc.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset;background:var(--aabg)}
+.steps{list-style:none;margin-top:14px}
+.steps li{font-size:13.5px;padding:7px 10px;border-radius:9px;color:var(--muted);cursor:pointer;display:flex;gap:8px}
+.steps li i{font-style:normal;font-weight:700;width:18px}
+.steps li.on{background:var(--navy);color:#fff}
+.steps li.done{color:var(--ink)}
+.what{margin-top:14px;font-size:13.5px;background:var(--bg);border-radius:10px;padding:12px;line-height:1.5}
+.what b{color:var(--navy)}
+/* phone */
+.phone{background:#fff;border:10px solid #10233a;border-radius:38px;box-shadow:0 14px 40px rgba(13,59,102,.18);overflow:hidden;height:760px;display:flex;flex-direction:column;position:sticky;top:12px}
+.bar{padding:10px 16px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+.bar.aa{background:var(--navy);color:#fff}.bar.aa .cr{background:var(--y);color:var(--navy);font-weight:700;border-radius:999px;padding:2px 10px}
+.bar.zb{background:#3b3f46;color:#fff}
+.scr{display:none;flex:1;overflow:auto;padding:18px 16px 20px}.scr.on{display:block}
+.scr.dark{background:var(--navy);color:#fff}
+.eb{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c9a227;margin-bottom:6px}
+.dark .eb{color:var(--y)}
+h2{font-size:23px;line-height:1.15;margin-bottom:8px}
+.dark h2{color:#fff}.scr:not(.dark) h2{color:var(--navy)}
+.p{font-size:14.5px;opacity:.85;margin-bottom:14px}
+.est{background:#fefae8;border:2px solid #c9a227;border-radius:14px;padding:14px;color:var(--navy);margin-bottom:14px}
+.est .big{font-size:34px;font-weight:800}
+.btn{display:block;width:100%;border:none;background:var(--y);color:var(--navy);font-weight:700;font-size:16px;border-radius:12px;padding:14px;margin-top:12px}
+.btn.n{background:var(--navy);color:#fff}
+.btn.g{background:#3b3f46;color:#fff}
+.fine{font-size:12px;opacity:.7;margin-top:10px;text-align:center}
+.q{margin-bottom:12px}
+.q label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.dark .q label{color:#dbe6f2}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts span{border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.opts span.sel{background:var(--y);border-color:var(--y);color:var(--navy);font-weight:700}
+.pre{font-size:11px;color:var(--y);margin-left:6px;font-weight:500}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.row span:first-child{color:var(--muted)}
+.row b{text-align:right}
+.disc{font-size:12px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px;margin-top:12px}
+.zq{border:1px solid #d5d8dd;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.zq small{display:block;color:var(--muted);font-size:12px}
+.zq.pre{background:#f7f7f8;color:#9aa1ab}
+.sim{font-size:11.5px;background:#fff7d6;color:#7a5b00;border-radius:8px;padding:6px 9px;margin-bottom:12px}
+.notif{background:#fff;color:var(--ink);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);margin-bottom:16px}
+.notif small{color:var(--muted)}
+.inv{border:2px solid rgba(244,211,94,.75);border-radius:18px;padding:16px;background:linear-gradient(160deg,#173f68,#0f2a48)}
+.inv .b{font-size:40px;font-weight:800;margin-top:4px}
+.pills{display:flex;gap:6px;margin-top:10px;font-size:12.5px}
+.pills em{font-style:normal;background:var(--y);color:var(--navy);border-radius:999px;padding:3px 10px;font-weight:700}
+/* tracker */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--bg);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;color:var(--navy);line-height:1.1}
+.kpi small{color:var(--muted);font-size:12.5px}
+.kpi.paid b{color:var(--grn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.c-beem{background:var(--beembg);color:var(--beem)}
+.c-aa{background:var(--aabg);color:var(--aa)}
+.c-tap{background:var(--tapbg);color:var(--tap)}
+.c-zeb{background:var(--zebbg);color:var(--zeb)}
+.c-wait{background:#fff;color:#aab3bf;border:1px dashed #cfd6de}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td:first-child{color:var(--ink)}
+td:last-child{text-align:right}
+tr.flash td{background:#fffbe6}
+.find{margin-top:14px;font-size:13.5px;line-height:1.5}
+.find li{margin:0 0 6px 18px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr}.phone{position:static;max-width:390px;margin:0 auto}}
+</style></head><body>
+<header><b>Beem → The Zebra: what rolls over</b><span class="tag">Internal simulation</span></header>
+<p class="note">Built on The Zebra's real required-field list (Fritz's "Required RC1 Fields" sheet: 21 fields). The partner screens in the middle are a neutral stand-in, not The Zebra's actual pages. Nothing here sends data anywhere.</p>
+<div class="wrap">
+  <div class="panel">
+    <h3>Scenario</h3>
+    <button class="sc on" data-sc="today"><b>Beem flow today</b><small>Beem link gives first name, email, state. We ask 5 quick car questions.</small></button>
+    <button class="sc" data-sc="basics"><b>With Beem's basics</b><small>If Beem shares last name, birth date and address (with the member's OK), and we add 2 taps: car make/model and own/rent.</small></button>
+    <h3 style="margin-top:16px">Steps</h3>
+    <ol class="steps" id="steps"></ol>
+    <div class="what" id="what"></div>
+  </div>
+
+  <div class="phone">
+    <div class="bar aa" id="barAA"><span>AssetAlign</span><span class="cr" id="crd">25 credits</span></div>
+    <div class="bar zb" id="barZB" style="display:none"><span>Partner quote site (simulated)</span><span>🔒</span></div>
+
+    <div class="scr dark" data-s="0">
+      <div class="eb">Your next credits · with The Zebra</div>
+      <h2>Let us show you how easy it is.</h2>
+      <div class="p">Are you overpaying for car insurance? Find out in about 2 minutes, and earn 10 credits just for checking.</div>
+      <div class="est"><div style="font-size:13px;font-weight:600">A starting estimate for drivers like you</div><div class="big">~$148<small style="font-size:16px">/mo</small></div><div style="font-size:12px">Carrier-agnostic. No carrier names or logos.</div></div>
+      <button class="btn" onclick="go(1)">Am I overpaying? Find out →</button>
+      <div class="fine">No purchase necessary. You're never locked in.</div>
+    </div>
+
+    <div class="scr dark" data-s="1">
+      <div class="eb">Step 1 of 2 · A few quick details</div>
+      <h2>Just a few taps.</h2>
+      <div class="q"><label>State <span class="pre">from Beem</span></label><div class="opts"><span class="sel" id="qState">MA</span></div></div>
+      <div class="q"><label>Do you have car insurance now?</label><div class="opts"><span class="sel">Yes</span><span>No</span></div></div>
+      <div class="q"><label>Marital status</label><div class="opts"><span>Married</span><span class="sel">Single</span><span>Prefer not to say</span></div></div>
+      <div class="q"><label>Credit, roughly</label><div class="opts"><span>Excellent</span><span class="sel">Good</span><span>Fair</span><span>Poor</span></div></div>
+      <div class="q"><label>Car year</label><div class="opts"><span class="sel">2021</span></div></div>
+      <div class="q extra"><label>Make and model</label><div class="opts"><span class="sel">Honda CR-V</span></div></div>
+      <div class="q"><label>Owned, financed or leased?</label><div class="opts"><span>Owned</span><span class="sel">Financed</span><span>Leased</span></div></div>
+      <div class="q extra"><label>Do you own or rent your home?</label><div class="opts"><span>Own</span><span class="sel">Rent</span></div></div>
+      <button class="btn" onclick="go(2)">Continue →</button>
+    </div>
+
+    <div class="scr" data-s="2">
+      <div class="eb">Step 2 of 2 · Check and send</div>
+      <h2>Here's what we'll send to The Zebra.</h2>
+      <div class="p" style="color:var(--muted)">So you don't have to type it twice. Fix anything that's off.</div>
+      <div id="sendList"></div>
+      <div class="disc">Tapping below sends these details to The Zebra to start your quote. We earn a referral fee from The Zebra; you earn 10 credits for checking, whether or not you buy anything.</div>
+      <button class="btn n" onclick="go(3)">Send and get my quotes →</button>
+    </div>
+
+    <div class="scr" data-s="3">
+      <div class="sim">Simulated partner page: shows only which questions are left, not The Zebra's real design.</div>
+      <h2 style="color:#3b3f46">A few more questions for accurate quotes</h2>
+      <div id="zebList"></div>
+      <button class="btn g" onclick="go(4)">See my quotes →</button>
+    </div>
+
+    <div class="scr" data-s="4">
+      <div class="sim">Simulated partner page</div>
+      <h2 style="color:#3b3f46">Your quotes are ready</h2>
+      <div class="zq">Quote A <small>Similar coverage</small><b>$131/mo</b></div>
+      <div class="zq">Quote B <small>Similar coverage</small><b>$139/mo</b></div>
+      <div class="zq">Quote C <small>Similar coverage</small><b>$152/mo</b></div>
+      <div class="fine" style="color:var(--muted)">Example numbers only.</div>
+      <div class="disc" style="margin-top:16px"><b>Behind the scenes:</b> all 21 fields are now filled on The Zebra's side, so this quote counts as complete and The Zebra pays AssetAlign for it. The Zebra then has to tell us it happened, which is the open question for Fritz.</div>
+    </div>
+
+    <div class="scr dark" data-s="5">
+      <div class="notif"><small>AssetAlign · now</small><div style="font-weight:700;margin-top:2px">Your 10 credits are invested 🎉</div><div style="font-size:13.5px">Thanks for checking your car insurance rate.</div></div>
+      <div class="inv"><div style="font-size:13.5px;opacity:.85">✓ You requoted your car insurance.</div><div style="font-size:22px;font-weight:700;margin-top:4px"><span style="color:var(--y)">+10 credits,</span> invested.</div><div class="pills"><em>Earned</em><em>Invested</em><em>Growing</em></div><div style="font-size:11px;letter-spacing:.12em;opacity:.7;margin-top:14px">YOUR ALIGN CREDITS</div><div class="b">35.00</div></div>
+      <button class="btn">What's my next decision? →</button>
+      <div class="fine">Invested credits can go up or down.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>The 21 fields The Zebra needs to pay us</h3>
+    <div class="kpis">
+      <div class="kpi"><b id="kSent">0</b><small>sent by us</small></div>
+      <div class="kpi"><b id="kTaps">0</b><small>questions on our side</small></div>
+      <div class="kpi" id="kPaidBox"><b id="kZeb">0</b><small>left for The Zebra to ask</small></div>
+    </div>
+    <div class="legend"><span class="chip c-beem">From Beem</span><span class="chip c-aa">AssetAlign signup</span><span class="chip c-tap">Member taps in our car check</span><span class="chip c-zeb">The Zebra asks</span><span class="chip c-wait">Not yet</span></div>
+    <table id="tbl"></table>
+    <div class="find" id="find"></div>
+  </div>
+</div>
+<script>
+// The Zebra's 21 "Absolutely Required" RC1 fields (Fritz's sheet, Sept and Nov 2026)
+const F=[['first_name','First name'],['last_name','Last name'],['email','Email'],['date_of_birth','Date of birth'],['state','State'],['zip','ZIP code'],['garaging_address','Where the car is kept'],['currently_insured','Insured now?'],['marital_status','Marital status'],['credit_score','Credit range'],['residence_ownership','Own or rent home'],['year','Car year'],['make','Car make'],['model','Car model'],['submodel','Car trim'],['ownership','Owned/financed/leased'],['gender','Gender'],['education','Education'],['violations','Tickets or accidents'],['annual_mileage','Miles a year'],['primary_use','Commute, pleasure, business']];
+// source: beem | aa (our signup) | tap (car check) | zeb (The Zebra asks)
+const SC={
+ today:{first_name:'aa',email:'aa',state:'aa',currently_insured:'tap',marital_status:'tap',credit_score:'tap',year:'tap',ownership:'tap'},
+ basics:{first_name:'beem',last_name:'beem',email:'beem',date_of_birth:'beem',state:'beem',zip:'beem',garaging_address:'beem',currently_insured:'tap',marital_status:'tap',credit_score:'tap',residence_ownership:'tap',year:'tap',make:'tap',model:'tap',ownership:'tap'}
+};
+const VAL={first_name:'Sarah',last_name:'M.',email:'sarah@…',date_of_birth:'1988-…',state:'MA',zip:'02…',garaging_address:'Home address',currently_insured:'Yes',marital_status:'Single',credit_score:'Good',residence_ownership:'Rent',year:'2021',make:'Honda',model:'CR-V',ownership:'Financed'};
+const STEPS=[['Car check offer','The member sees the car check right after the tour. <b>Nothing is sent yet.</b> The estimate is carrier-agnostic, per The Zebra\'s rules.'],
+ ['Quick details','Our only questions. Everything we already know is pre-filled and labelled.'],
+ ['Check and send','One deliberate tap sends what we have, with a plain disclosure that we earn a referral fee.'],
+ ['On The Zebra','The member answers whatever we could not send. <b>Every question here is a chance to drop off.</b>'],
+ ['Quote complete','All 21 fields are filled, so The Zebra pays us. We only know if The Zebra tells us.'],
+ ['Credits invested','The member is on The Zebra\'s site now, not in our app. <b>The hook has to come to them:</b> a push or email when The Zebra confirms, then the invested moment.']];
+let sc='today',step=0;
+const lab={beem:'From Beem',aa:'AssetAlign signup',tap:'Car check',zeb:'The Zebra asks',wait:'Not yet'};
+function srcOf(k){const s=SC[sc][k];if(s==='beem'||s==='aa')return s;if(s==='tap')return step>=1?'tap':'wait';return step>=3?'zeb':'wait';}
+function render(){
+  document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.sc===sc));
+  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i===step?'on':i<step?'done':''}" onclick="go(${i})"><i>${i+1}</i>${s[0]}</li>`).join('');
+  document.getElementById('what').innerHTML=STEPS[step][1];
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',+s.dataset.s===step));
+  const onZeb=step===3||step===4;document.getElementById('barAA').style.display=onZeb?'none':'flex';document.getElementById('barZB').style.display=onZeb?'flex':'none';
+  document.getElementById('crd').textContent=(step>=5?35:25)+' credits';
+  document.querySelectorAll('.q.extra').forEach(q=>q.style.display=sc==='basics'?'block':'none');
+  document.querySelector('.q label .pre').textContent=sc==='basics'?'from Beem':'from your signup';
+  const ours=F.filter(([k])=>SC[sc][k]),left=F.filter(([k])=>!SC[sc][k]);
+  document.getElementById('sendList').innerHTML=ours.map(([k,n])=>`<div class="row"><span>${n}</span><b>${VAL[k]||'✓'}</b></div>`).join('')+`<div class="row"><span>Still needed</span><b>${left.length} questions on The Zebra</b></div>`;
+  document.getElementById('zebList').innerHTML=ours.length?`<div class="zq pre">${ours.length} answers already filled in from AssetAlign ✓</div>`+left.map(([k,n])=>`<div class="zq">${n}<small>The member answers here</small></div>`).join(''):'';
+  document.getElementById('tbl').innerHTML=F.map(([k,n])=>{const s=srcOf(k);return `<tr><td>${n}</td><td><span class="chip c-${s}">${lab[s]}</span></td></tr>`}).join('');
+  const sent=ours.length,taps=F.filter(([k])=>SC[sc][k]==='tap').length,zeb=left.length;
+  document.getElementById('kSent').textContent=step>=2?sent:'0';
+  document.getElementById('kTaps').textContent=taps;
+  document.getElementById('kZeb').textContent=step>=4?'0 · paid':zeb;
+  document.getElementById('kPaidBox').classList.toggle('paid',step>=4);
+  document.getElementById('find').innerHTML=sc==='today'
+   ?`<b>What this shows:</b><ul><li>Today we'd send <b>${sent} of 21</b>, so the member faces <b>${zeb} questions</b> on The Zebra before we get paid.</li><li>Beem members don't come with payroll data, so the employer-flow numbers (about 16 of 21) don't carry over.</li><li>Biggest lever: ask Beem what it can share with the member's OK.</li></ul>`
+   :`<b>What this shows:</b><ul><li>With Beem's basics and 2 more taps, we send <b>${sent} of 21</b>. The member faces only <b>${zeb} questions</b> on The Zebra.</li><li>Gender, education, tickets, mileage, car use and trim stay with The Zebra; we never need to ask them.</li><li>Needs: confirm with Beem what it can share, and with The Zebra how it tells us a quote was completed.</li></ul>`;
+}
+function go(i){step=i;render();}
+document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{sc=b.dataset.sc;render();});
+render();
+</script></body></html>
