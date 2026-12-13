@@ -162,6 +162,9 @@
   @keyframes fall { to { transform: translateY(900px) rotate(540deg); opacity: 0; } }
 
   /* 4 goal */
+  .grow-tile { display:flex; align-items:center; gap:10px; margin:4px 0 12px; padding:10px 12px; border-radius:10px; background:#fbf6e6; border:0.5px solid rgba(200,168,75,0.45); font-size:13px; color:#5c4a12; line-height:1.4; }
+  .grow-tile b { color:#1a3a5c; }
+  .grow-tile svg { flex:none; }
   .landed { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px; background: #f4f9f1; border: 0.5px solid rgba(46,125,50,0.25); font-size: 13px; color: #2e5d32; opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
   .landed.on { opacity: 1; transform: none; }
   .landed b { color: #1b4d20; }
@@ -346,6 +349,7 @@
       <!-- 2. Is this you? Basics carried over, one tap to confirm = account created. -->
       <section class="screen" id="s2">
         <div class="content">
+          <div class="grow-tile"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><polyline points="2,19 10,14 17,15 24,8 32,3" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="3" r="2.2" fill="#2e7d32"/></svg><span><b>Your credits don’t just sit there.</b> Your 25 welcome credits are invested for potential growth as soon as your account is set up.</span></div>
           <div class="eyebrow">Your account</div>
           <div class="h">Is this you?</div>
           <div class="sub">We filled this in so you don't have to type it. Fix anything that's off.</div>
