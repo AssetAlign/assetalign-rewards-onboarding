@@ -192,6 +192,9 @@
   .choice:hover { background: #f0f6fc; }
   .choice.r { border-color: #c8a84b; color: #8a6d1f; }
   .choice.r:hover { background: #fcf7ec; }
+  /* 2026-12-13: one clear yes/no. "I already do" vs "I should" earned the same credits and confused testers. */
+  .choice.yes { background: #1a3a5c; color: #fff; }
+  .choice.yes:hover { background: #24507c; }
   .skipone { display: block; margin: 8px auto 0; background: none; border: none; color: #999; font-family: inherit; font-size: 13px; cursor: pointer; }
 
   /* 6 number */
@@ -366,17 +369,16 @@
         <div class="content">
           <div class="landed" id="landed">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
           <div class="h">Let’s take a look at where you are.</div>
-          <div class="sub" style="margin-top:4px;">Which of these are you already making? Each one you make through AssetAlign earns credits.</div>
+          <div class="sub" style="margin-top:4px;">Which of these are on your list this year? Each one earns credits when you do it through AssetAlign.</div>
           <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits a year</span></span></div>
           <div class="deck" id="deck"></div>
           <div class="deck-count" id="deckCount"></div>
         </div>
         <div class="actions">
           <div class="choices">
-            <button class="choice" onclick="decide('do')">✓ I already do</button>
-            <button class="choice r" onclick="decide('should')">I should →</button>
+            <button class="choice r" onclick="decide('skip')">Not for me</button>
+            <button class="choice yes" onclick="decide('do')">✓ On my list</button>
           </div>
-          <button class="skipone" onclick="decide('skip')">Not for me</button>
         </div>
       </section>
 
@@ -465,7 +467,7 @@
   // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values, same order as ../ceo-goodtrust/):
   // car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
   var DECK = [
-    { id: 'car', icon: '🚗', label: 'Requote your car insurance (twice a year)', pts: 20 },
+    { id: 'car', icon: '🚗', label: 'Requote your car insurance', pts: 20, note: '10 credits each time, twice a year' },
     { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
     { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
     { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
@@ -590,11 +592,11 @@
     rest.slice().reverse().forEach(function (d, k) {
       var pos = rest.length - 1 - k;
       var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
-      el.innerHTML = '<span class="stamp l">Already do</span><span class="stamp r">I should</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+' + d.pts + ' credits / year</div>';
+      el.innerHTML = '<span class="stamp l">Not for me</span><span class="stamp r">On my list</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+' + d.pts + ' credits / year</div>' + (d.note ? '<div class="dn" style="font-size:12.5px;color:#888;margin-top:6px">' + d.note + '</div>' : '');
       if (pos === 0) dragify(el);
       deck.appendChild(el);
     });
-    document.getElementById('deckCount').textContent = (S.i + 1) + ' of ' + DECK.length + ' · swipe left or right';
+    document.getElementById('deckCount').textContent = (S.i + 1) + ' of ' + DECK.length + ' · swipe right for yes';
   }
   function dragify(el) {
     var x0 = null, dx = 0;
@@ -607,7 +609,7 @@
     });
     function end() {
       if (x0 === null) return; x0 = null; el.style.transition = '';
-      if (dx < -80) decide('do'); else if (dx > 80) decide('should');
+      if (dx > 80) decide('do'); else if (dx < -80) decide('skip');
       else { el.style.transform = ''; el.querySelectorAll('.stamp').forEach(function (s) { s.style.opacity = 0; }); }
     }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -616,7 +618,7 @@
     var d = DECK[S.i]; if (!d) return;
     S.picks[d.id] = how;
     var top = document.querySelector('#deck .dcard:last-child');
-    if (top) { top.style.transition = 'transform .3s ease, opacity .3s ease'; top.style.transform = 'translateX(' + (how === 'do' ? -420 : how === 'should' ? 420 : 0) + 'px) ' + (how === 'skip' ? 'translateY(40px) scale(.9)' : 'rotate(' + (how === 'do' ? -18 : 18) + 'deg)'); top.style.opacity = 0; }
+    if (top) { top.style.transition = 'transform .3s ease, opacity .3s ease'; top.style.transform = 'translateX(' + (how === 'skip' ? -420 : 420) + 'px) rotate(' + (how === 'skip' ? -18 : 18) + 'deg)'; top.style.opacity = 0; }
     var m = document.getElementById('meter'), before = parseInt(m.textContent.replace(/,/g, ''), 10) || 0, after = perYear();
     if (after !== before) { countUp(m, before, after, 400); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
     S.i++;
