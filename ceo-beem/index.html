@@ -220,6 +220,22 @@
   .hw-steps b { color: #1a3a5c; }
   .hw-uses { margin-top: 12px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
   .hw-uses.on { opacity: 1; transform: none; }
+  /* 2026-12-14, per Alex: screen 2 must fit without scrolling on a real phone (Safari bars leave ~660px) */
+  @media (max-height: 780px) {
+    #s2 .eyebrow { display: none; }
+    #s2 .h { font-size: 20px; }
+    .hw-viz svg { max-width: min(262px, 30vh); }
+    .hw-steps { gap: 5px; margin-top: 2px; }
+    .hw-steps li { font-size: 13px; line-height: 1.35; }
+    .hw-uses { margin-top: 8px; }
+    .hw-future { padding: 8px 12px !important; font-size: 12.5px !important; gap: 10px !important; }
+    .hw-future svg { width: 24px; height: 24px; }
+    #s2 .actions .fine { margin-top: 6px !important; }
+  }
+  @media (max-height: 640px) {
+    .hw-viz svg { max-width: min(262px, 27vh); }
+    #s2 .h { font-size: 18px; }
+  }
   .hw-future { display: flex; align-items: center; gap: 12px; background: #fff; border: 0.5px solid #e0ddd6; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.4; color: #444; }
   .hw-future b { color: #1a3a5c; }
   .hw-future svg { flex: none; }
