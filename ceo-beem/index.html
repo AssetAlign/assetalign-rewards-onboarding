@@ -669,7 +669,8 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search);
-  var GOT_NAME = !!(qs.get('name') || qs.get('first_name'));
+  // 2026-12-14, per Alex: Beem always passes the member's name, so never ask for it (the demo falls back to Sarah).
+  var GOT_NAME = true;
   var NAME = qs.get('name') || qs.get('first_name') || 'Sarah';
   var EMAIL = qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
   var STATE = qs.get('state_name') || qs.get('state') || 'Massachusetts';
