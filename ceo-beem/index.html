@@ -88,10 +88,12 @@
   .intro-pick { display: inline-flex; align-items: center; gap: 7px; margin: 0 3px; padding: 2px 12px 3px; border-radius: 12px; border: 0; background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; font: inherit; font-weight: 700; cursor: pointer; vertical-align: baseline; box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35); transform: translateY(-2px); transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
   .intro-pick:active { transform: translateY(2px); box-shadow: 0 0 0 #a9832c, 0 2px 6px rgba(0,0,0,0.3); }
   /* 2026-12-12, per Alex: make it obviously tappable. Glow ring pulses, and every ~2.6s the button jiggles, until the first tap. */
-  .intro-pick.hint { animation: pickPulse 1.3s ease-in-out infinite, pickShake 2.6s ease-in-out 1.2s infinite; }
+  /* 2026-12-14, per Alex: wiggle sooner and more often, and keep a gentler wiggle after the first tap so people keep tapping. */
+  .intro-pick.hint { animation: pickPulse 1.3s ease-in-out infinite, pickShake 1.5s ease-in-out .5s infinite; }
+  .intro-pick:not(.hint) { animation: pickShake 3.2s ease-in-out 2s infinite; }
   @keyframes pickShake { 0%, 68%, 100% { transform: translateY(-2px) rotate(0) scale(1); } 72% { transform: translateY(-2px) rotate(-9deg) scale(1.08); } 76% { transform: translateY(-2px) rotate(8deg) scale(1.08); } 80% { transform: translateY(-2px) rotate(-6deg) scale(1.06); } 84% { transform: translateY(-2px) rotate(4deg) scale(1.04); } 88% { transform: translateY(-2px) rotate(-2deg) scale(1.02); } 92% { transform: translateY(-2px) rotate(0) scale(1); } }
   .intro-pick.hint:active { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .intro-pick.hint { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .intro-pick.hint, .intro-pick:not(.hint) { animation: none; } }
   @keyframes pickPulse { 0%,100% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 0 rgba(232,197,106,0.55); } 50% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 9px rgba(232,197,106,0); } }
   .intro-pick .pv { display: inline-block; min-width: 0.7em; text-align: center; }
   .intro-pick .pv.roll { animation: roll .35s ease; }
