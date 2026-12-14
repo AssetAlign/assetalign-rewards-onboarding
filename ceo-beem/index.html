@@ -228,6 +228,14 @@
   .hw-use { background: #fff; border: 0.5px solid #e0ddd6; border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 11.5px; line-height: 1.3; color: #1a3a5c; font-weight: 600; }
   .hw-use svg { display: block; margin: 0 auto 4px; }
   .lbl { font-size: 10.5px; font-weight: 600; fill: #8a6d1f; }
+  /* 2026-12-14: closing beat after the focus pick */
+  .easy { position: absolute; inset: 0; z-index: 25; background: #f5f5f3; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .easy.on { opacity: 1; pointer-events: auto; }
+  .easy-card { text-align: center; max-width: 320px; transform: translateY(12px); transition: transform .45s cubic-bezier(.2,.9,.3,1.2); }
+  .easy.on .easy-card { transform: none; }
+  .easy-check { width: 64px; height: 64px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 8px 20px rgba(46,125,50,.3); }
+  .easy-h { font-size: 28px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; }
+  .easy-sub { font-size: 15px; color: #555; line-height: 1.55; margin: 10px 0 22px; }
   .landed { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px; background: #f4f9f1; border: 0.5px solid rgba(46,125,50,0.25); font-size: 13px; color: #2e5d32; opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
   .landed.on { opacity: 1; transform: none; }
   .landed b { color: #1b4d20; }
@@ -628,6 +636,14 @@
           <div class="sub">Pick one. We’ll start there.</div>
           <div class="goals" id="goals"></div>
         </div>
+        <div class="easy" id="easy">
+          <div class="easy-card">
+            <div class="easy-check">✓</div>
+            <div class="easy-h">It’s that easy.</div>
+            <div class="easy-sub">Make the same financial decisions you already make, and get rewarded for every one. Your dollars are automatically invested for potential growth.</div>
+            <button class="btn-p" onclick="finish(false)">Go to my dashboard →</button>
+          </div>
+        </div>
       </section>
     </div>
   </div>
@@ -842,7 +858,8 @@
     document.querySelectorAll('.goal').forEach(function (x) { x.classList.toggle('sel', x === b); });
     // 2026-12-11, per Alex: going straight from the focus pick into car insurance felt disconnected. Hand off to
     // the dashboard instead; its tour ends on "Make your first decision", which opens the car insurance check there.
-    setTimeout(function () { finish(false); }, 300);
+    // 2026-12-14, per Alex: one closing beat before the dashboard: "it's that easy".
+    setTimeout(function () { document.getElementById('easy').classList.add('on'); }, 300);
   });
 
   // 3. deck
