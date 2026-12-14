@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a5c">
+<title>AssetAlign — Where your rewards come from</title>
+<!-- 2026-12-14, per Alex: a completely different take on the how-it-works screen (../how/ is the circle).
+     Concept: the ad that never ran. The ad is stamped NOT NEEDED, its money drops through AssetAlign into your account.
+     Same three-sentence idea, same uses row and fine print. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #e9e7e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+  .stage { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .phone { position: relative; width: 390px; height: 844px; max-height: calc(100vh - 48px); border-radius: 46px; border: 11px solid #15171a; background: #f5f5f3; overflow: hidden; box-shadow: 0 30px 70px rgba(20,30,50,.2); display: flex; flex-direction: column; }
+  @media (max-width: 560px) {
+    body { background: #f5f5f3; }
+    .stage { padding: 0; display: block; }
+    .phone { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; box-shadow: none; }
+  }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 22px 12px; padding-top: max(28px, env(safe-area-inset-top)); display: flex; flex-direction: column; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-bottom: 8px; }
+  .h { font-size: 24px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.015em; }
+  .viz { margin: 6px -10px 0; }
+  .viz svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .steps { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+  .steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: #333; opacity: 0; transform: translateY(6px); transition: opacity .45s, transform .45s; }
+  .steps li.on { opacity: 1; transform: none; }
+  .num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .steps li:last-child .num { background: #c8a84b; color: #14213d; }
+  .steps b { color: #1a3a5c; }
+  .actions { flex: none; padding: 10px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .replay { display: block; margin: 8px auto 0; background: none; border: none; color: #888; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .fine { font-size: 10.5px; color: #999; line-height: 1.45; margin-top: 10px; text-align: center; }
+  .uses { margin-top: 16px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  .uses.on { opacity: 1; transform: none; }
+  .uses-h { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-bottom: 8px; }
+  .use-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .use { background: #fff; border: 0.5px solid #e0ddd6; border-radius: 12px; padding: 10px 8px; text-align: center; font-size: 12px; line-height: 1.3; color: #1a3a5c; font-weight: 600; }
+  .use svg { display: block; margin: 0 auto 6px; }
+  .uses-note { font-size: 11.5px; color: #777; margin-top: 8px; text-align: center; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #8a6d1f; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone">
+  <div class="content">
+    <div class="eyebrow">How it works</div>
+    <div class="h">The ad you’ll never see paid you instead</div>
+    <div class="viz">
+      <svg id="viz" viewBox="0 0 360 290" role="img" aria-label="An ad from financial companies is marked not needed. Its money passes through AssetAlign into your account, which grows.">
+        <g id="ad" transform="translate(180 62)">
+          <g id="adInner">
+            <rect x="-128" y="-52" width="256" height="104" rx="12" fill="#fff" stroke="#d3d0c8"/>
+            <text x="-114" y="-32" font-size="9" font-weight="600" fill="#9a978f" letter-spacing=".08em">SPONSORED</text>
+            <text x="-114" y="-8" font-size="19" font-weight="800" fill="#4a5568">SWITCH &amp; SAVE!</text>
+            <text x="-114" y="12" font-size="11" fill="#6b7280">Limited-time offer. Call now.</text>
+            <rect x="-114" y="22" width="78" height="20" rx="10" fill="#9a978f"/>
+            <text x="-75" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">CLICK HERE</text>
+            <g transform="translate(78 -2)">
+              <circle r="30" fill="#ecEAe4"/>
+              <path d="M-14 -6 L8 -16 L8 14 L-14 4 Z M-22 -6 h8 v10 h-8 Z" fill="#9a978f"/>
+            </g>
+          </g>
+          <g id="stamp" style="opacity:0;transform:rotate(-12deg) scale(1.6);transform-box:fill-box;transform-origin:center">
+            <rect x="-70" y="-17" width="140" height="34" rx="6" fill="#fbf2ef" fill-opacity=".92" stroke="#b4492f" stroke-width="3"/>
+            <text y="7" text-anchor="middle" font-size="16" font-weight="800" fill="#b4492f" letter-spacing=".06em">NOT NEEDED</text>
+          </g>
+        </g>
+        <path id="drop" d="M180 118 L180 218" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6" style="opacity:0"/>
+        <g id="coins"></g>
+        <g transform="translate(180 160)">
+          <circle id="aaGlow" r="38" fill="#c8a84b" style="opacity:0"/>
+          <circle r="30" fill="#fff" stroke="#1a3a5c" stroke-width="2"/>
+          <g transform="translate(0 4)">
+            <circle cx="-6" cy="0" r="8" fill="none" stroke="#1a3a5c" stroke-width="2.2"/>
+            <circle cx="6" cy="0" r="8" fill="none" stroke="#3a7bd5" stroke-width="2.2"/>
+            <circle cx="0" cy="-10" r="8" fill="none" stroke="#3a9b5c" stroke-width="2.2"/>
+          </g>
+          <text x="44" y="5" font-size="11" font-weight="700" fill="#1a3a5c">AssetAlign</text>
+        </g>
+        <g transform="translate(180 252)">
+          <clipPath id="jarClip"><rect x="-74" y="-36" width="148" height="72" rx="14"/></clipPath>
+          <rect x="-74" y="-36" width="148" height="72" rx="14" fill="#fff" stroke="#c8a84b" stroke-width="2.5"/>
+          <rect id="fill" x="-74" y="36" width="148" height="0" fill="#c8a84b" opacity=".75" clip-path="url(#jarClip)"/>
+          <polyline id="grow" points="-50,22 -28,14 -10,17 12,2 34,-6 52,-18" fill="none" stroke="#27500a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="140" stroke-dashoffset="140"/>
+          <text y="-20" text-anchor="middle" font-size="11" font-weight="700" fill="#1a3a5c">Your account</text>
+        </g>
+      </svg>
+    </div>
+    <ol class="steps">
+      <li><span class="num">1</span><span>Financial companies pay for <b>ads like this</b> to find new customers.</span></li>
+      <li><span class="num">2</span><span>With <b>AssetAlign</b>, they meet you when you’re already making a financial decision, so the ad isn’t needed.</span></li>
+      <li><span class="num">3</span><span>Part of that ad money goes into <b>your account</b> instead, invested for potential growth.</span></li>
+    </ol>
+    <div class="uses" id="uses">
+      <div class="uses-h">What you can use it for</div>
+      <div class="use-row">
+        <div class="use"><svg width="26" height="26" viewBox="0 0 26 26"><polyline points="3,19 9,13 14,16 23,6" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,6 23,6 23,12" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep it invested</div>
+        <div class="use"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="3" width="14" height="20" rx="2" fill="none" stroke="#1a3a5c" stroke-width="2"/><line x1="9" y1="9" x2="17" y2="9" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="13" x2="17" y2="13" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="17" x2="14" y2="17" stroke="#c8a84b" stroke-width="2"/></svg>Your will and estate plan</div>
+        <div class="use"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="9" r="4.5" fill="none" stroke="#1a3a5c" stroke-width="2"/><path d="M4.5 22 Q4.5 15 13 15 Q21.5 15 21.5 22" fill="none" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/></svg>Advice from a vetted advisor</div>
+      </div>
+      <div class="uses-note">Your rewards stay working for your financial future.</div>
+    </div>
+    <button class="replay" onclick="play()">↻ Replay</button>
+  </div>
+  <div class="actions">
+    <button class="btn-p">Got it →</button>
+    <div class="fine">AssetAlign is paid by its partners. Rewards are subject to program terms. Investment growth is not guaranteed.</div>
+  </div>
+</div></div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const steps = [...document.querySelectorAll('.steps li')];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers = [];
+function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+const COIN = '<circle r="9" fill="#c8a84b" stroke="#8a6d1f" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#5c4a12">$</text>';
+function coin(delay, x, done) {
+  const c = document.createElementNS(NS, 'g');
+  c.innerHTML = COIN; c.style.opacity = 0; $('coins').appendChild(c);
+  later(delay, () => {
+    const t0 = performance.now(), dur = 1100;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur), e = k * k * (3 - 2 * k);
+      const y = 100 + e * 146, wob = x * (1 - Math.abs(2 * e - 1)) ;
+      c.setAttribute('transform', 'translate(' + (180 + wob) + ' ' + y + ')');
+      c.style.opacity = k > .92 ? (1 - k) * 12 : 1;
+      if (k < 1) requestAnimationFrame(step); else { c.remove(); done && done(); }
+    })(t0);
+  });
+}
+let filled = 0;
+function addFill() {
+  filled = Math.min(5, filled + 1);
+  const h = filled * 9;
+  const f = $('fill'); f.style.transition = 'all .35s ease'; f.setAttribute('y', 36 - h); f.setAttribute('height', h);
+}
+function set(id, prop, val, tr) { const el = $(id); el.style.transition = tr || 'none'; el.style[prop] = val; }
+function reset() {
+  timers.forEach(clearTimeout); timers = []; $('coins').innerHTML = ''; filled = 0;
+  steps.forEach(s => s.classList.remove('on')); $('uses').classList.remove('on');
+  $('fill').style.transition = 'none'; $('fill').setAttribute('y', 36); $('fill').setAttribute('height', 0);
+  set('grow', 'strokeDashoffset', 140); set('stamp', 'opacity', 0); set('stamp', 'transform', 'rotate(-12deg) scale(1.6)');
+  set('adInner', 'opacity', 1); set('aaGlow', 'opacity', 0); set('drop', 'opacity', 0);
+}
+function finalState() {
+  steps.forEach(s => s.classList.add('on')); $('uses').classList.add('on');
+  set('stamp', 'opacity', 1); set('stamp', 'transform', 'rotate(-12deg)'); set('adInner', 'opacity', .45); set('drop', 'opacity', 1);
+  filled = 4; addFill(); set('grow', 'strokeDashoffset', 0);
+}
+function play() {
+  reset();
+  if (reduce) { finalState(); return; }
+  later(200, () => steps[0].classList.add('on'));
+  later(1500, () => {
+    set('stamp', 'opacity', 1, 'opacity .15s, transform .3s cubic-bezier(.3,1.6,.5,1)'); set('stamp', 'transform', 'rotate(-12deg)');
+    set('adInner', 'opacity', .45, 'opacity .5s');
+  });
+  later(2100, () => { steps[1].classList.add('on'); set('aaGlow', 'opacity', .35, 'opacity .5s'); set('drop', 'opacity', 1, 'opacity .5s'); });
+  [0, 380, 760, 1140, 1520].forEach((d, i) => coin(2500 + d, [-14, 10, -6, 14, 0][i], addFill));
+  later(3300, () => steps[2].classList.add('on'));
+  later(4700, () => set('aaGlow', 'opacity', 0, 'opacity .8s'));
+  later(4900, () => set('grow', 'strokeDashoffset', 0, 'stroke-dashoffset 1s ease'));
+  later(5300, () => $('uses').classList.add('on'));
+}
+play();
+</script>
+</body>
+</html>
