@@ -68,10 +68,16 @@
         <text class="lbl" x="60" y="60" text-anchor="middle">your</text>
         <text class="lbl" x="60" y="73" text-anchor="middle">decisions</text>
         <g id="ads" transform="translate(180 152)">
-          <rect x="-34" y="-26" width="68" height="52" rx="10" fill="#ecEAe4" stroke="#d3d0c8"/>
-          <path d="M-12 -12 L6 -19 L6 3 L-12 -4 Z M-19 -12 h7 v8 h-7 Z" fill="#9a978f"/>
-          <text y="17" text-anchor="middle" font-size="9" font-weight="700" fill="#6b7280">AD</text>
-          <line id="strike" x1="-28" y1="-20" x2="28" y2="20" stroke="#b4492f" stroke-width="3" stroke-linecap="round" stroke-dasharray="70" stroke-dashoffset="70"/>
+          <g id="tv">
+            <line x1="-9" y1="-30" x2="0" y2="-21" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="9" y1="-30" x2="0" y2="-21" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="-27" y="-21" width="54" height="38" rx="6" fill="#4a5568"/>
+            <rect x="-22" y="-16" width="44" height="28" rx="3" fill="#ecEAe4"/>
+            <text y="3" text-anchor="middle" font-size="11" font-weight="800" fill="#6b7280">AD</text>
+            <line x1="-12" y1="17" x2="-16" y2="24" stroke="#4a5568" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="12" y1="17" x2="16" y2="24" stroke="#4a5568" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <path id="strike" d="M34 0 A34 34 0 1 1 -34 0 A34 34 0 1 1 34 0 M-24 -24 L24 24" fill="none" stroke="#b4492f" stroke-width="4" stroke-linecap="round" stroke-dasharray="282" stroke-dashoffset="282"/>
         </g>
         <g id="coins"></g>
         <g transform="translate(180 47)">
@@ -169,13 +175,13 @@ function reset() {
   timers.forEach(clearTimeout); timers = []; $('coins').innerHTML = ''; filled = 0;
   steps.forEach(s => s.classList.remove('on')); $('uses').classList.remove('on');
   $('fill').style.transition = 'none'; $('fill').setAttribute('y', 40); $('fill').setAttribute('height', 0);
-  $('strike').style.transition = 'none'; $('strike').style.strokeDashoffset = 70;
+  $('strike').style.transition = 'none'; $('strike').style.strokeDashoffset = 282;
   $('grow').style.transition = 'none'; $('grow').style.strokeDashoffset = 60;
-  $('ads').style.transition = 'none'; $('ads').style.opacity = 1;
+  $('tv').style.transition = 'none'; $('tv').style.opacity = 1;
 }
 function finalState() {
   steps.forEach(s => s.classList.add('on')); $('uses').classList.add('on');
-  $('strike').style.strokeDashoffset = 0; $('ads').style.opacity = .5;
+  $('strike').style.strokeDashoffset = 0; $('tv').style.opacity = .5;
   filled = 2; addFill(); $('grow').style.strokeDashoffset = 0;
 }
 function play() {
@@ -183,8 +189,8 @@ function play() {
   if (reduce) { finalState(); return; }
   later(200, () => steps[0].classList.add('on'));
   later(1200, () => {
-    $('strike').style.transition = 'stroke-dashoffset .5s ease'; $('strike').style.strokeDashoffset = 0;
-    $('ads').style.transition = 'opacity .6s'; $('ads').style.opacity = .5;
+    $('strike').style.transition = 'stroke-dashoffset .7s ease'; $('strike').style.strokeDashoffset = 0;
+    $('tv').style.transition = 'opacity .6s'; $('tv').style.opacity = .5;
   });
   later(1800, () => steps[1].classList.add('on'));
   lap(1900);
