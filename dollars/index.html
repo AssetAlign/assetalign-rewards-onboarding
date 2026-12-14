@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a5c">
+<title>AssetAlign — Welcome (dollars concept)</title>
+<!--
+  "CEO cut", Beem version: 2026-12-11, per Alex: a starting point for Beem cardholders, reached from a welcome
+  email (../beem-email/). Built from ../ceo-employer/ (same screens, wording and numbers model); only the
+  welcome tag, the points line example and the privacy line differ. Partner name from ?partner_name=
+  (default Beem); passed to the dashboard as employer_name so its "made available through" lines read right.
+  Compliance: credits only, hedged growth, vesting in fine print, actions not purchases, no home-purchase
+  earning events (RESPA). Wording: "financial decisions", never "money decisions".
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  /* 2026-12-11: no double-tap zoom on iPhone when tapping choice buttons quickly (pinch zoom still works) */
+  html, body, button, a, label, .goal, .choice { touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: transparent; }
+  body { background: #e9e7e1; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+
+  /* Phone frame on desktop, full screen on phones */
+  .stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; gap: 14px; }
+  .stage-note { font-size: 12px; color: #8a877f; letter-spacing: .04em; text-align: center; }
+  .phone { position: relative; width: 390px; height: 844px; max-height: calc(100vh - 80px); border-radius: 46px; border: 11px solid #15171a; background: #f5f5f3; overflow: hidden; box-shadow: 0 30px 70px rgba(20,30,50,.25); }
+  @media (max-width: 560px) {
+    body { background: #f5f5f3; }
+    .stage { padding: 0; display: block; }
+    .stage-note { display: none; }
+    .phone { width: 100%; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; box-shadow: none; }
+  }
+
+  .app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .topbar { flex: none; padding: 14px 18px 8px; padding-top: max(14px, env(safe-area-inset-top)); background: #f5f5f3; }
+  .topbar.hide { visibility: hidden; }
+  .toprow { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+  .back { font-size: 14px; color: #1a3a5c; background: none; border: none; cursor: pointer; font-family: inherit; font-weight: 500; visibility: hidden; padding: 4px 0; }
+  .back.on { visibility: visible; }
+  .wallet { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 11px; opacity: 0; transition: opacity .3s; }
+  .wallet.on { opacity: 1; }
+  .wallet.bump { animation: bump .5s ease; }
+  @keyframes bump { 40% { transform: scale(1.15); } }
+  .progress-bar { display: flex; gap: 5px; margin-top: 10px; }
+  .ps { flex: 1; height: 4px; border-radius: 2px; background: #e0ddd6; transition: background 0.3s; }
+  .ps.done { background: #1a3a5c; }
+  .ps.active { background: #c8a84b; }
+
+  .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .screen.on { display: flex; animation: in .3s ease; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 22px 12px; }
+  .actions { flex: none; padding: 10px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); background: linear-gradient(rgba(245,245,243,0), #f5f5f3 18px); }
+
+  .logo-wrap { display: flex; align-items: center; gap: 9px; }
+  .logo-text { font-size: 19px; font-weight: 600; color: #1a1a1a; letter-spacing: -0.01em; line-height: 1; }
+  .logo-text span { color: #c8a84b; }
+  .made { display: inline-block; background: #eaf3de; color: #27500a; font-size: 11.5px; font-weight: 500; padding: 4px 11px; border-radius: 99px; margin-top: 12px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin: 8px 0; }
+  .hello { font-size: 15px; color: #555; margin-top: 22px; }
+  .h { font-size: 24px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.015em; }
+  .hello + .h { margin-top: 4px; }
+  .sub { font-size: 14px; color: #555; line-height: 1.6; margin-top: 10px; }
+  .fine { font-size: 10.5px; color: #aaa; line-height: 1.45; margin-top: 10px; text-align: center; }
+  .note { font-size: 12px; color: #777; text-align: center; margin-top: 10px; }
+  sup a { color: inherit; text-decoration: none; }
+
+  .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; font-family: inherit; transition: background 0.15s, transform .1s, opacity .2s; }
+  .btn-p:hover { background: #14304f; }
+  .btn-p:active { transform: scale(.985); }
+  .btn-p:disabled { opacity: .35; pointer-events: none; }
+  .btn-ghost { display: block; width: 100%; padding: 10px; background: transparent; color: #888; border: none; font-size: 14px; text-align: center; cursor: pointer; margin-top: 2px; font-family: inherit; }
+
+  /* splash */
+  .splash { position: absolute; inset: 0; z-index: 20; background: #1a3a5c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; transition: opacity .45s ease; }
+
+  /* 2026-12-11, per Alex: interactive opening screen. Dark navy + gold (our colors), the person's yearly
+     decisions are tappable and the number and bars re-grow. Then a name screen only if no name came over. */
+  .intro { position: absolute; inset: 0; z-index: 19; background: #0d1f33; color: #fff; display: flex; flex-direction: column; transition: opacity .45s ease; }
+  .intro.gone { opacity: 0; pointer-events: none; }
+  .intro-top { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 26px 26px 0; padding-top: max(26px, env(safe-area-inset-top)); }
+  .intro-mark { align-self: center; margin-bottom: 26px; }
+  .intro-h { font-size: 25px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+  /* 2026-12-12, per Alex: the picker read as a dropdown arrow; now a raised gold push button that presses in. */
+  .intro-pick { display: inline-flex; align-items: center; gap: 7px; margin: 0 3px; padding: 2px 12px 3px; border-radius: 12px; border: 0; background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; font: inherit; font-weight: 700; cursor: pointer; vertical-align: baseline; box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35); transform: translateY(-2px); transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
+  .intro-pick:active { transform: translateY(2px); box-shadow: 0 0 0 #a9832c, 0 2px 6px rgba(0,0,0,0.3); }
+  /* 2026-12-12, per Alex: make it obviously tappable. Glow ring pulses, and every ~2.6s the button jiggles, until the first tap. */
+  .intro-pick.hint { animation: pickPulse 1.3s ease-in-out infinite, pickShake 2.6s ease-in-out 1.2s infinite; }
+  @keyframes pickShake { 0%, 68%, 100% { transform: translateY(-2px) rotate(0) scale(1); } 72% { transform: translateY(-2px) rotate(-9deg) scale(1.08); } 76% { transform: translateY(-2px) rotate(8deg) scale(1.08); } 80% { transform: translateY(-2px) rotate(-6deg) scale(1.06); } 84% { transform: translateY(-2px) rotate(4deg) scale(1.04); } 88% { transform: translateY(-2px) rotate(-2deg) scale(1.02); } 92% { transform: translateY(-2px) rotate(0) scale(1); } }
+  .intro-pick.hint:active { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .intro-pick.hint { animation: none; } }
+  @keyframes pickPulse { 0%,100% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 0 rgba(232,197,106,0.55); } 50% { box-shadow: 0 4px 0 #a9832c, 0 8px 18px rgba(0,0,0,0.35), 0 0 0 9px rgba(232,197,106,0); } }
+  .intro-pick .pv { display: inline-block; min-width: 0.7em; text-align: center; }
+  .intro-pick .pv.roll { animation: roll .35s ease; }
+  @keyframes roll { from { transform: translateY(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .intro-pick .chev { font-size: 15px; font-weight: 700; color: #0d1f33; opacity: .75; }
+  .intro-tap { font-size: 11.5px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+  .intro-big { font-size: 44px; font-weight: 700; color: #e8c56a; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .intro-big small { font-size: 18px; font-weight: 600; color: #c8a84b; margin-left: 6px; letter-spacing: 0; }
+  .intro-bars { flex: 1; min-height: 70px; display: flex; align-items: flex-end; gap: 3px; margin-top: 18px; }
+  .intro-bars i { flex: 1; border-radius: 2px 2px 0 0; background: rgba(232,197,106,0.35); height: 3px; transition: height .7s cubic-bezier(.2,.8,.2,1); }
+  .intro-bars i:last-child { background: #e8c56a; }
+  .intro-like { font-size: 14px; line-height: 1.5; color: rgba(255,255,255,0.85); margin-top: 14px; }
+  .intro-like b { color: #e8c56a; font-weight: 600; }
+  .intro-fine { font-size: 11px; color: rgba(255,255,255,0.45); margin: 8px 0 18px; }
+  .intro-fine u { cursor: pointer; text-underline-offset: 2px; }
+  .intro-fine-more { display: none; font-size: 10.5px; line-height: 1.45; color: rgba(255,255,255,0.45); margin: -10px 0 16px; }
+  .intro-fine-more.on { display: block; }
+  .intro-sheet { flex: none; background: #fff; color: #1a1a1a; border-radius: 26px 26px 0 0; padding: 24px 24px 20px; padding-bottom: max(20px, env(safe-area-inset-bottom)); text-align: center; }
+  .intro-sheet .q { font-size: 22px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.01em; }
+  /* 2026-12-12 "missed rewards" opener (?hook=missed), per Alex: a Rocket Money-style personal number.
+     Tap what you did last year; we show you earned nothing for it, then what it's worth here. */
+  .missed { position: absolute; inset: 0; z-index: 19; background: #0d1f33; color: #fff; display: flex; flex-direction: column; transition: opacity .45s ease; }
+  .missed.gone { opacity: 0; pointer-events: none; }
+  .ms-pane { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 22px 0; padding-top: max(24px, env(safe-area-inset-top)); display: flex; flex-direction: column; }
+  .ms-pane.off { display: none; }
+  .ms-k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #e8c56a; font-weight: 700; }
+  .ms-h { font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; margin-top: 8px; }
+  .ms-s { font-size: 13.5px; color: rgba(255,255,255,0.65); margin-top: 6px; line-height: 1.45; }
+  .ms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 16px; }
+  .ms-t { text-align: left; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 11px 11px 10px; color: #fff; font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer; position: relative; min-height: 74px; transition: background .15s, border-color .15s, transform .08s; -webkit-tap-highlight-color: transparent; }
+  .ms-t:active { transform: scale(.97); }
+  .ms-t i { font-style: normal; font-size: 20px; display: block; margin-bottom: 5px; }
+  .ms-t::after { content: ""; position: absolute; top: 9px; right: 9px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.3); }
+  .ms-t.on { background: rgba(232,197,106,0.14); border-color: #e8c56a; }
+  .ms-t.on::after { content: "✓"; background: #e8c56a; border-color: #e8c56a; color: #0d1f33; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .ms-none { background: none; border: 0; color: rgba(255,255,255,0.55); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; margin: 12px auto 0; cursor: pointer; }
+  .ms-foot { flex: none; padding: 14px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); background: #0d1f33; border-top: 1px solid rgba(255,255,255,0.08); }
+  .ms-tally { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 10px; }
+  .ms-tally b { font-size: 22px; color: #ff6b6b; font-variant-numeric: tabular-nums; }
+  .ms-gold { background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; }
+  .ms-gold:disabled { opacity: .35; }
+  .ms-zero { margin-top: 18px; display: flex; align-items: baseline; gap: 10px; }
+  .ms-zero b { font-size: 56px; line-height: 1; font-weight: 800; color: #ff6b6b; letter-spacing: -0.03em; }
+  .ms-zero span { font-size: 14px; color: rgba(255,255,255,0.7); }
+  .ms-list { margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+  .ms-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 13.5px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+  .ms-row.in { opacity: 1; transform: none; }
+  .ms-row .was { color: #ff6b6b; text-decoration: line-through; margin-right: 8px; font-size: 12.5px; }
+  .ms-row .now { color: #e8c56a; font-weight: 700; }
+  .ms-total { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(232,197,106,0.12); border: 1px solid rgba(232,197,106,0.45); opacity: 0; transition: opacity .5s; }
+  .ms-total.in { opacity: 1; }
+  .ms-total .a { font-size: 13px; color: rgba(255,255,255,0.75); }
+  .ms-total .b { font-size: 34px; font-weight: 800; color: #e8c56a; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .ms-total .b small { font-size: 15px; font-weight: 600; margin-left: 5px; }
+  .ms-total .c { font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 6px; line-height: 1.45; }
+  .ms-total .c b { color: #e8c56a; }
+  .ms-add { margin-top: 14px; }
+  .ms-add .q { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+  .ms-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .ms-chip { font: inherit; font-size: 12.5px; color: #fff; background: rgba(255,255,255,0.06); border: 1.5px dashed rgba(232,197,106,0.55); border-radius: 999px; padding: 6px 11px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ms-chip.on { background: rgba(232,197,106,0.18); border-style: solid; border-color: #e8c56a; }
+  .ms-row .tag { font-size: 10.5px; color: #0d1f33; background: #e8c56a; border-radius: 6px; padding: 1px 6px; margin-right: 8px; font-weight: 700; }
+  .ms-fine { font-size: 10.5px; color: rgba(255,255,255,0.4); margin: 10px 0 14px; line-height: 1.4; }
+  .intro-sheet .incl { font-size: 12.5px; color: #777; margin: 6px 0 16px; }
+  .namescr { position: absolute; inset: 0; z-index: 18; background: #f5f5f3; display: none; flex-direction: column; }
+  .namescr.on { display: flex; animation: in .3s ease; }
+  .namescr .content { padding-top: max(40px, env(safe-area-inset-top)); }
+  .name-box { margin-top: 22px; background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 12px 14px; }
+  .name-box label { display: block; font-size: 12px; font-weight: 600; color: #1a3a5c; }
+  .name-box input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 17px; color: #1a1a1a; padding: 6px 0 2px; }
+  .name-why { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: #666; line-height: 1.5; margin-bottom: 12px; }
+  .splash.gone { opacity: 0; pointer-events: none; }
+  .splash .st { font-size: 26px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+  .splash .st span { color: #c8a84b; }
+  .splash .ss { font-size: 13px; color: rgba(255,255,255,.65); }
+  .splash svg { animation: rise .7s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+
+  /* 1 welcome */
+  .cc-line { font-size: 13.5px; color: #1a1a1a; line-height: 1.55; margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #f2f6fb; border: 1px solid rgba(45,90,134,0.18); }
+  .welcome-tile { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px; border-radius: 12px; background: #fcf7ec; border: 1px solid rgba(200,168,75,0.4); }
+  .welcome-tile .wn { font-size: 36px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; }
+  .welcome-tile .wk { font-size: 13px; color: #5b4a1a; line-height: 1.45; }
+  .welcome-tile .wk b { color: #1a3a5c; display: block; font-size: 14px; }
+  .trust { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; font-size: 12px; color: #666; }
+  .trust span::before { content: '✓ '; color: #3b7a1e; font-weight: 700; }
+
+  /* 2 account */
+  .fields { margin-top: 18px; background: #fff; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; overflow: hidden; }
+  .field { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 0.5px solid rgba(0,0,0,0.07); }
+  .field:first-child { border-top: none; }
+  .field label { flex: none; width: 58px; font-size: 12px; color: #888; }
+  .field input { flex: 1; min-width: 0; border: none; background: transparent; font-family: inherit; font-size: 15px; font-weight: 500; color: #1a1a1a; padding: 4px 0; outline: none; border-bottom: 1.5px solid transparent; }
+  .field input:focus { border-bottom-color: #c8a84b; }
+  .field .ed { flex: none; font-size: 12.5px; color: #1a3a5c; font-weight: 600; background: none; border: none; cursor: pointer; font-family: inherit; }
+  .from { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 12.5px; color: #555; line-height: 1.5; }
+  .from b { color: #1a3a5c; }
+  .terms { font-size: 11px; color: #999; text-align: center; margin-top: 10px; line-height: 1.5; }
+  .terms u { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 3 gift */
+  .gift { margin: 26px auto 8px; width: 250px; height: 150px; border-radius: 14px; border: 1.5px dashed rgba(26,58,92,0.3); background: #fafaf8; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; color: #1a3a5c; font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; transition: border-color .15s, background .15s, transform .15s; }
+  .gift:hover { border-color: #1a3a5c; background: #f2f6fb; transform: translateY(-1px); }
+  .gift.open { border: 1.5px solid #c8a84b; background: #fcf7ec; cursor: default; transform: none; animation: pop .5s ease; gap: 2px; }
+  @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .gift .gv { font-size: 48px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; }
+  .gift .gl { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #a07f22; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+  .confetti i { position: absolute; top: -10px; width: 7px; height: 10px; border-radius: 2px; animation: fall 1.4s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(900px) rotate(540deg); opacity: 0; } }
+
+  /* 4 goal */
+  .grow-tile { display:flex; align-items:center; gap:10px; margin:4px 0 12px; padding:10px 12px; border-radius:10px; background:#fbf6e6; border:0.5px solid rgba(200,168,75,0.45); font-size:13px; color:#5c4a12; line-height:1.4; }
+  .grow-tile b { color:#1a3a5c; }
+  .grow-tile svg { flex:none; }
+  .landed { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px; background: #f4f9f1; border: 0.5px solid rgba(46,125,50,0.25); font-size: 13px; color: #2e5d32; opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
+  .landed.on { opacity: 1; transform: none; }
+  .landed b { color: #1b4d20; }
+  .goals { display: grid; gap: 9px; margin-top: 18px; }
+  .goal { display: flex; align-items: center; gap: 12px; padding: 15px 14px; border: 0.5px solid rgba(0,0,0,0.14); border-radius: 12px; background: #fff; font-family: inherit; font-size: 15px; font-weight: 500; color: #1a1a1a; cursor: pointer; text-align: left; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .goal:hover { border-color: #1a3a5c; box-shadow: 0 2px 8px rgba(26,58,92,0.08); }
+  .goal.sel { border: 1.5px solid #1a3a5c; background: #f2f6fb; }
+  .goal span { font-size: 20px; }
+
+  /* 5 deck */
+  .meter { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fcf7ec; border: 1px solid rgba(200,168,75,0.4); }
+  .meter .mk { font-size: 12.5px; color: #5b4a1a; }
+  .meter .mv { font-size: 20px; font-weight: 700; color: #1a3a5c; display: inline-block; }
+  .meter .mv.bump { animation: bump .45s ease; }
+  .deck { position: relative; height: 210px; margin: 16px 0 8px; }
+  .dcard { position: absolute; inset: 0; border-radius: 16px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); box-shadow: 0 4px 16px rgba(26,58,92,0.10); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; touch-action: none; user-select: none; cursor: grab; transition: transform .3s ease, opacity .3s ease; }
+  .dcard.back1 { transform: translateY(8px) scale(.965); opacity: .7; }
+  .dcard.back2 { transform: translateY(16px) scale(.93); opacity: .4; }
+  .dcard .di { font-size: 38px; }
+  .dcard .dl { font-size: 17px; font-weight: 600; color: #1a3a5c; margin-top: 10px; line-height: 1.35; }
+  .dcard .dp { margin-top: 10px; font-size: 11.5px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 10px; }
+  .dcard .stamp { position: absolute; top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1.5px solid; opacity: 0; }
+  .dcard .stamp.l { left: 14px; color: #1a3a5c; border-color: #1a3a5c; transform: rotate(-8deg); }
+  .dcard .stamp.r { right: 14px; color: #a07f22; border-color: #c8a84b; transform: rotate(8deg); }
+  .deck-count { text-align: center; font-size: 11.5px; color: #999; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice { padding: 14px 8px; border-radius: 12px; border: 1px solid #1a3a5c; background: #fff; color: #1a3a5c; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .choice:hover { background: #f0f6fc; }
+  .choice.r { border-color: #c8a84b; color: #8a6d1f; }
+  .choice.r:hover { background: #fcf7ec; }
+  /* 2026-12-13: one clear yes/no. "I already do" vs "I should" earned the same credits and confused testers. */
+  .choice.yes { background: #1a3a5c; color: #fff; }
+  .choice.yes:hover { background: #24507c; }
+  .skipone { display: block; margin: 8px auto 0; background: none; border: none; color: #999; font-family: inherit; font-size: 13px; cursor: pointer; }
+
+  /* 6 number */
+  .imagine { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #fcf7ec; border: 1px solid rgba(200,168,75,0.45); font-size: 14px; line-height: 1.5; color: #4a3d16; }
+  .bignum { font-size: 48px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; line-height: 1; margin-top: 16px; }
+  .bignum small { font-size: 15px; font-weight: 600; color: #a07f22; letter-spacing: 0; }
+  .spark { margin: 14px 0 4px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .split > div { border-radius: 10px; background: #fff; border: 0.5px solid rgba(0,0,0,0.08); padding: 10px 12px; }
+  .split .k { font-size: 11.5px; color: #777; }
+  .advchk { display: flex; gap: 11px; align-items: flex-start; margin-top: 10px; padding: 12px 13px; border-radius: 12px; background: #fff; border: 1px solid rgba(200,168,75,0.55); cursor: pointer; font-size: 13px; line-height: 1.45; color: #444; }
+  .advchk input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #1a3a5c; flex: none; }
+  .advchk b { display: block; color: #1a3a5c; font-size: 14px; }
+  .advbreak { display: none; margin-top: 8px; font-size: 12.5px; color: #555; }
+  .advbreak.on { display: block; }
+  .calclink { display: block; margin: 10px auto 0; background: none; border: 0; font-family: inherit; font-size: 13px; font-weight: 600; color: #1a3a5c; text-decoration: underline; cursor: pointer; }
+  .split .v { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-top: 2px; }
+  .plus { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f2f6fb; border: 1px solid rgba(45,90,134,0.18); font-size: 13px; line-height: 1.55; color: #1a1a1a; }
+  .plus b { color: #1a3a5c; }
+  /* 2026-12-11: light advisor section (replaces the dark plan box) */
+  /* 2026-12-12, per Alex: zero cost + vetted, independent advisor up front, styled like a price tag. */
+  .zcard { margin-top: 14px; border-radius: 16px; background: linear-gradient(135deg, #0d1f33, #1e3a57); color: #fff; padding: 16px 16px 14px; position: relative; overflow: hidden; box-shadow: 0 10px 24px rgba(13,31,51,0.22); }
+  .zcard::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(232,197,106,0.22), rgba(232,197,106,0) 70%); }
+  .zcard .zrow { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+  .zcard .zl { flex: 1; min-width: 0; }
+  .zcard .zk { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,0.6); font-weight: 600; }
+  .zcard .zt { font-size: 15px; font-weight: 600; line-height: 1.35; margin-top: 4px; }
+  .zcard .zwas { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 6px; }
+  .zcard .zwas s { text-decoration-color: #e8c56a; text-decoration-thickness: 2px; }
+  .zcard .zwas sup a { color: rgba(255,255,255,0.6); }
+  .zcard .zstamp { flex: none; width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(#f2d488, #e0b955); color: #0d1f33; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg); box-shadow: 0 0 0 4px rgba(232,197,106,0.25), 0 6px 14px rgba(0,0,0,0.3); }
+  .zcard .zstamp b { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; }
+  .zcard .zstamp span { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 3px; }
+  /* 2026-12-12, per Alex: no $0 stamp. Show the real price with a red line through it, then what covers it. */
+  .zcard .zprice { position: relative; z-index: 1; margin-top: 12px; display: flex; align-items: baseline; gap: 8px; }
+  .zcard .zpk { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .zcard .zprice s { font-size: 26px; font-weight: 700; color: rgba(255,255,255,0.85); letter-spacing: -0.01em; text-decoration: line-through; text-decoration-color: #e5484d; text-decoration-thickness: 3px; }
+  .zcard .zprice sup a { color: rgba(255,255,255,0.55); font-size: 10px; }
+  .zcard .zcov { position: relative; z-index: 1; display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; color: #0d1f33; background: linear-gradient(#f2d488, #e0b955); padding: 6px 12px; border-radius: 999px; }
+  .zcard .zchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; position: relative; z-index: 1; }
+  .zcard .zchips span { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(232,197,106,0.45); color: #fff; }
+  .advwhy { margin-top: 16px; padding: 16px; border-radius: 14px; background: #fff; border: 1px solid rgba(200,168,75,0.55); }
+  .aw-h { font-size: 17px; font-weight: 600; color: #1a3a5c; line-height: 1.3; }
+  .aw-t { font-size: 13.5px; color: #444; line-height: 1.55; margin-top: 6px; }
+  .aw-q { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-top: 14px; }
+  .aw-list { list-style: none; margin: 6px 0 0; padding: 0; }
+  .aw-list li { position: relative; padding-left: 20px; font-size: 13px; color: #444; line-height: 1.5; margin-top: 8px; }
+  .aw-list li::before { content: '✓'; position: absolute; left: 0; top: 0; color: #3b7a1e; font-weight: 700; }
+  .aw-list b { color: #1a3a5c; }
+  .aw-list sup a { color: #a07f22; }
+  .advwhy .plan-btn.on { background: #f2f6fb; color: #1a3a5c; }
+  .plan { margin-top: 14px; padding: 16px; border-radius: 14px; background: #1a3a5c; color: #fff; }
+  .plan .pe { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #e3c873; }
+  .plan .ph { font-size: 20px; font-weight: 600; margin-top: 4px; letter-spacing: -0.01em; }
+  .plan .pt { font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.88); margin-top: 6px; }
+  .plan .pt s { color: rgba(255,255,255,.6); }
+  .plan .pt.sm { font-size: 11.5px; color: rgba(255,255,255,.65); margin-top: 10px; }
+  .plan-btn { display: block; width: 100%; margin-top: 12px; padding: 12px; border-radius: 10px; border: none; background: #c8a84b; color: #1a2a3c; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .plan-btn:hover { background: #d6b85c; }
+  .plan-btn.on { background: rgba(255,255,255,.12); color: #fff; cursor: default; }
+
+  /* 7 first win */
+  .win { margin-top: 18px; border-radius: 14px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); padding: 16px; }
+  .win .wt { display: flex; justify-content: space-between; align-items: center; }
+  .win .wb { font-size: 11.5px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 10px; }
+  .win .wh { font-size: 17px; font-weight: 600; color: #1a3a5c; margin-top: 8px; line-height: 1.35; }
+  .win .ws { font-size: 13px; color: #555; line-height: 1.55; margin-top: 6px; }
+  .steps3 { display: flex; gap: 6px; margin-top: 12px; }
+  .steps3 div { flex: 1; text-align: center; font-size: 11px; color: #777; padding: 8px 4px; background: #f5f5f3; border-radius: 8px; }
+  .steps3 b { display: block; font-size: 14px; color: #1a3a5c; }
+  /* 2026-12-11 ios-input-zoom, per Alex: iPhone Safari zooms in on any text box under 16px when tapped and stays zoomed,
+     which blew up the dashboard after adding favorites. 16px on phones stops that. */
+  @media (max-width: 700px) { input, select, textarea { font-size: 16px !important; } }
+</style>
+</head>
+<body style="padding-top:18px">
+<div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#7a2e2e;color:#fff;font:600 10px/18px system-ui;height:18px;overflow:hidden;white-space:nowrap;text-align:center;pointer-events:none;">CONCEPT · dollars instead of credits · internal only</div>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="splash" id="splash">
+      <svg width="64" height="64" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
+      <div class="st">Asset<span>Align</span></div>
+      <div class="ss">Rewards for your financial decisions</div>
+    </div>
+
+    <!-- 2026-12-11, per Alex: interactive opening screen (inspired by investing apps' opener, in our own look). -->
+    <!-- 2026-12-12, per Alex: welcome (s1) sets the table first; this opener now comes right after it. -->
+    <div class="intro gone" id="intro">
+      <div class="intro-top">
+        <svg class="intro-mark" width="34" height="34" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
+        <div class="intro-h">Making <button type="button" class="intro-pick hint" id="introPick" onclick="introStep()" aria-label="Change how many financial decisions a year"><span class="pv" id="introN">6</span><span class="chev" aria-hidden="true">＋</span></button> financial decisions a year could grow into</div>
+        <div class="intro-big"><small style="margin:0 2px 0 0">$</small><span id="introBig">0</span></div>
+        <div class="intro-tap">👆 Tap the button to try another number.</div>
+        <div class="intro-bars" id="introBars"></div>
+        <div class="intro-like">Just like an investment, <b>your rewards are real dollars, invested in a portfolio</b> for potential growth.</div>
+        <div class="intro-fine">Example over the long run. <u onclick="document.getElementById('introMore').classList.toggle('on')">See details</u></div>
+        <div class="intro-fine-more" id="introMore"><span id="introYrs">27</span> years at an assumed 7% a year. Illustration only, not a guarantee. Growth isn’t certain and investments can lose value.</div>
+      </div>
+      <div class="intro-sheet">
+        <div class="q">Ready to claim your $25?</div>
+        <div class="incl" id="introIncl">Included with your membership. Zero cost to you.</div>
+        <button class="btn-p" onclick="introDone()">Claim my $25 →</button>
+      </div>
+    </div>
+
+    <!-- 2026-12-12 alternate opener, only with ?hook=missed. Same spot in the flow as #intro. -->
+    <div class="missed gone" id="missed">
+      <div class="ms-pane" id="msQ">
+        <div class="ms-k">Quick check</div>
+        <div class="ms-h">Which of these did you do in the last year?</div>
+        <div class="ms-s">Tap all that apply. Nobody sees your answers but you.</div>
+        <div class="ms-grid" id="msGrid"></div>
+        <button type="button" class="ms-none" onclick="msShow(true)">I haven’t done any of these yet</button>
+      </div>
+      <div class="ms-foot" id="msQf">
+        <div class="ms-tally"><span id="msCount">Tap the ones you did</span><span>Rewards you got: <b>0</b></span></div>
+        <button class="btn-p ms-gold" id="msGo" disabled onclick="msShow(false)">See what you missed →</button>
+      </div>
+      <div class="ms-pane off" id="msR">
+        <div class="ms-k" id="msRk">What you missed</div>
+        <div class="ms-h" id="msRh">You made 3 financial decisions last year.</div>
+        <div class="ms-zero" id="msZero"><b>0</b><span>rewards for any of them</span></div>
+        <div class="ms-list" id="msList"></div>
+        <div class="ms-total" id="msTotal">
+          <div class="a" id="msTa">Here, those same decisions earn</div>
+          <div class="b"><small style="margin:0 2px 0 0">$</small><span id="msTb">0</span><small>a year</small></div>
+          <div class="c">And they’re invested, so keep it up and they could grow to <b>~$<span id="msTc">0</span></b> over the long run.</div>
+        </div>
+        <div class="ms-add" id="msAdd" style="display:none">
+          <div class="q">Planning any of these this year? Tap to add.</div>
+          <div class="ms-chips" id="msChips"></div>
+        </div>
+        <div class="ms-fine">Reward amounts per decision are examples. Growth assumes 7% a year to age 65, up to 30 years. Illustration only, not a guarantee; investments can lose value.</div>
+      </div>
+      <div class="ms-foot off" id="msRf" style="display:none">
+        <button class="btn-p ms-gold" onclick="msDone()">Don’t miss this year’s. Claim your $25 →</button>
+      </div>
+    </div>
+
+    <!-- Only when no name came over from the partner or payroll. -->
+    <div class="namescr" id="nameScr">
+      <div class="content">
+        <div class="h">First, what should we call you?</div>
+        <div class="name-box"><label for="nmIn">First name</label><input id="nmIn" autocomplete="given-name" placeholder="You can change this later"></div>
+      </div>
+      <div class="actions">
+        <div class="name-why"><span>🔒</span><span>We use your name to personalize your experience. We never sell your information.</span></div>
+        <button class="btn-p" id="nmGo" disabled onclick="nameDone()">Continue →</button>
+      </div>
+    </div>
+
+    <div class="app">
+      <div class="topbar hide" id="topbar">
+        <div class="toprow">
+          <button class="back" id="back" onclick="prev()">‹ Back</button>
+          <div class="wallet" id="wallet">● $<span id="walletN">0</span></div>
+        </div>
+        <div class="progress-bar" id="segs"></div>
+      </div>
+
+      <!-- 1. Welcome: who we are, why you're here, what you get. -->
+      <section class="screen on" id="s1">
+        <div class="content">
+          <div class="logo-wrap">
+            <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#1a3a5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <span class="logo-text">Asset<span>Align</span></span>
+          </div>
+          <div class="made">Included with your <span id="emp">Beem</span> membership</div>
+          <div class="hello" id="hello">Hi Sarah 👋</div>
+          <div class="h">Get rewarded for the financial decisions you already make.</div>
+          <div class="cc-line">💳 You’re used to earning points for flights, hotels and credit cards. Now earn real dollars for taking care of your finances too, from shopping your insurance to filing your taxes.</div>
+          <div class="welcome-tile">
+            <div class="wn">$25</div>
+            <div class="wk"><b>Your welcome reward is waiting</b>Yours just for joining. Zero cost to you.</div>
+          </div>
+          <div class="trust"><span>Zero cost</span><span>Nothing to buy</span><span>Your info stays private</span></div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" onclick="introStart()">See how it works →</button>
+          <div class="note">We filled in what we could, so this takes about 2 minutes.</div>
+        </div>
+      </section>
+
+      <!-- 2. Is this you? Basics carried over, one tap to confirm = account created. -->
+      <section class="screen" id="s2">
+        <div class="content">
+          <div class="grow-tile"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><polyline points="2,19 10,14 17,15 24,8 32,3" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="3" r="2.2" fill="#2e7d32"/></svg><span><b>Your money doesn’t just sit there.</b> Your $25 welcome reward is invested for potential growth as soon as your account is set up.</span></div>
+          <div class="eyebrow">Your account</div>
+          <div class="h">Is this you?</div>
+          <div class="sub">We filled this in so you don't have to type it. Fix anything that's off.</div>
+          <div class="fields">
+            <div class="field"><label for="fName">Name</label><input id="fName" autocomplete="given-name"><button class="ed" onclick="focusField('fName')">Edit</button></div>
+            <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email"><button class="ed" onclick="focusField('fEmail')">Edit</button></div>
+            <div class="field"><label for="fState">State</label><input id="fState" autocomplete="address-level1"><button class="ed" onclick="focusField('fState')">Edit</button></div>
+          </div>
+          <div class="from"><span>🔒</span><span>Beem shared these with your OK when you tapped through. <b>We never sell your information.</b></span></div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" id="s2cta" onclick="confirmAccount()">Looks right, create my account →</button>
+          <div class="terms">By continuing you agree to AssetAlign's <u>Terms</u> and <u>Privacy Policy</u>.</div>
+        </div>
+      </section>
+
+
+      <!-- 3. Where you are: the decision deck. 2026-12-11, per Alex: frame it as "let's take a look at where you are and
+           what decisions you're already making"; the welcome-credits confirmation lands here now. -->
+      <section class="screen" id="s3">
+        <div class="content">
+          <div class="landed" id="landed">✓ <span><b>Your $25 is in,</b> invested for potential growth.</span></div>
+          <div class="h">Let’s take a look at where you are.</div>
+          <div class="sub" style="margin-top:4px;">Which of these are on your list this year? Each one puts real dollars in your account when you do it through AssetAlign.</div>
+          <div class="meter"><span class="mk">You could earn</span><span><span class="mv">$</span><span class="mv" id="meter">0</span> <span class="mk">a year</span></span></div>
+          <div class="deck" id="deck"></div>
+          <div class="deck-count" id="deckCount"></div>
+        </div>
+        <div class="actions">
+          <div class="choices">
+            <button class="choice r" onclick="decide('skip')">Not for me</button>
+            <button class="choice yes" onclick="decide('do')">✓ On my list</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. The number. -->
+      <section class="screen" id="s4">
+        <div class="content">
+          <div class="landed" id="landed4" style="display:none">✓ <span><b>Your $25 is in,</b> invested for potential growth.</span></div>
+          <div class="eyebrow" id="s4e">Your number</div>
+          <div class="h" id="s4h">Because you’re a member, there’s more.</div>
+          <div class="sub" style="margin-top:6px;">You also get a personal financial plan from a vetted, independent advisor in our network, whenever you want it.</div>
+          <div class="zcard">
+            <div class="zrow">
+              <div class="zl">
+                <div class="zk">Your financial plan</div>
+                <div class="zt">From a vetted, independent advisor. Built around your goals.</div>
+              </div>
+            </div>
+            <div class="zprice"><span class="zpk">Normally</span><s>$2,500–$3,500</s><sup><a href="../sources/#src-2" target="_blank" rel="noopener">2</a></sup></div>
+            <div class="zcov" id="zCov">✓ Covered by your membership</div>
+            <div class="zchips"><span>✓ Vetted</span><span>✓ Independent</span><span>✓ No sales pitch</span></div>
+          </div>
+          <div class="sub" style="margin-top:14px;">Use it and your rewards can grow a lot faster. Here’s what that could look like.</div>
+          <div class="bignum">~$<span id="big">0</span></div>
+          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions plus your plan could grow to over the long run, with your rewards invested for potential growth.</div>
+          <div class="spark" id="spark"></div>
+          <div class="split">
+            <div><div class="k">Your decisions</div><div class="v" id="perYr">0</div></div>
+            <div><div class="k">Your plan adds</div><div class="v" id="in10" style="color:#a07f22;">0</div></div>
+          </div>
+          <!-- 2026-12-11, per Alex: one box that shows how the number gets to the dashboard's advisor figure.
+               Same model as the dashboard calculator (dashboard-replica project()), so the numbers match. -->
+          <button class="calclink" onclick="finish(false, 'adv')">See the math in the full calculator →</button>
+          <div class="advwhy">
+            <div class="aw-q" style="margin-top:0;">Why it’s worth it</div>
+            <ul class="aw-list">
+              <li><b>No pressure.</b> It’s there whenever you want it. Nothing to buy, and you can keep earning rewards either way.</li>
+              <li><b>Independent, on your side.</b> Every advisor in our network is vetted and independent. They put your financial decisions in one plan. Not a sales pitch.</li>
+              <li><b>Your rewards grow faster.</b> You also earn rewards every year on the savings they help you manage. That’s the extra you see above.</li>
+            </ul>
+            <button class="plan-btn" id="planBtn" onclick="wantPlan()">Sounds good, I’m interested</button>
+          </div>
+          <div class="fine">Illustrative only. Not a guarantee. Reward amounts per decision are examples. Projection runs to age 65, up to 30 years. Rewards are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Rewards are subject to program terms.</div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" onclick="next()">Start earning →</button>
+        </div>
+      </section>
+
+      <!-- 5. One tap, at the end (moved here 2026-12-11, per Alex: it felt out of place up front). Sets the goal the
+           dashboard leads with. -->
+      <section class="screen" id="s5">
+        <div class="content">
+          <div class="eyebrow">One last tap</div>
+          <div class="h">Before we set up your dashboard, let’s find out what you’re focused on right now.</div>
+          <div class="sub">Pick one. We’ll start there.</div>
+          <div class="goals" id="goals"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="stage-note">Prototype · Beem member experience</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var GOT_NAME = !!(qs.get('name') || qs.get('first_name'));
+  var NAME = qs.get('name') || qs.get('first_name') || 'Sarah';
+  var EMAIL = qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
+  var STATE = qs.get('state_name') || qs.get('state') || 'Massachusetts';
+  var EMPLOYER = qs.get('partner_name') || 'Beem';
+  document.getElementById('emp').textContent = EMPLOYER;
+  document.getElementById('hello').textContent = GOT_NAME ? 'Hi ' + NAME + ' 👋' : 'Welcome 👋';
+  document.getElementById('fName').value = NAME;
+  document.getElementById('fEmail').value = EMAIL;
+  document.getElementById('fState').value = STATE;
+
+  var GOALS = [
+    // 2026-12-11, per Alex: people respond to getting something off their list, not goal-setting. Labels are
+    // first-person to-dos; ids are unchanged so the dashboard hand-off (?goal=) still works.
+    { id: 'protect', icon: '🛡️', label: 'Make sure my family would be okay', toward: 'your family' },
+    { id: 'retire', icon: '🌅', label: 'Know I’m saving enough for later', toward: 'your retirement' },
+    { id: 'debt', icon: '💳', label: 'Get out from under my debt', toward: 'paying down your debt' },
+    { id: 'home', icon: '🏠', label: 'Save for a place of my own', toward: 'your down payment' },
+    { id: 'invest', icon: '📈', label: 'Make my money do more', toward: 'building your wealth' }
+  ];
+  // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values, same order as ../ceo-goodtrust/):
+  // car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
+  var DECK = [
+    { id: 'car', icon: '🚗', label: 'Requote your car insurance', pts: 20, note: '$10 each time, twice a year' },
+    { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
+    { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
+    { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
+    { id: 'benefits', icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
+    { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 }
+    // 2026-12-11, per Alex: cut two cards. Home/renters requote (same action as car) and the yearly Financial
+    // Checkup (our own term; means nothing to someone coming in cold). Both still live on the dashboard.
+
+  ];
+  var S = { step: 1, goal: null, picks: {}, i: 0, credits: 0 };
+  var TOTAL = 5;
+  document.getElementById('segs').innerHTML = new Array(TOTAL + 1).join('<div class="ps"></div>');
+
+
+  // 2026-12-11 opening screen: tap the yearly decisions, the number and bars re-grow (same model as the number screen).
+  var INTRO_OPTS = [2, 4, 6, 8, 10], introI = 2, introShown = 0;
+  function introPer(n) { return Math.round(n * 70 / 6); }   // all 6 onboarding decisions = 70 credits a year
+  (function () {
+    var bars = document.getElementById('introBars'), h = '';
+    var yrs = Math.max(1, Math.min(30, 65 - (parseInt(qs.get('age'), 10) >= 22 && parseInt(qs.get('age'), 10) <= 64 ? parseInt(qs.get('age'), 10) : 38)));
+    for (var i = 0; i < yrs; i++) h += '<i></i>';
+    bars.innerHTML = h; document.getElementById('introYrs').textContent = yrs;
+    document.getElementById('introIncl').textContent = 'Takes about 2 minutes. Zero cost to you.';
+    document.getElementById('zCov').textContent = (/membership/.test(EMPLOYER_LABEL()) ? '✓ Covered by your ' : '✓ Included with your ') + EMPLOYER_LABEL();  // ERISA-safe for employers: "included", not "covered"
+  })();
+  function EMPLOYER_LABEL() { return /membership/.test(document.getElementById('emp').parentNode.textContent) ? EMPLOYER + ' membership' : 'benefits from ' + EMPLOYER; }
+  function introRender() {
+    var n = INTRO_OPTS[introI], per = introPer(n), bars = document.querySelectorAll('#introBars i'), yrs = bars.length;
+    var v = 25, vals = [];
+    for (var y = 0; y < yrs; y++) { v = v * 1.07 + per; vals.push(v); }
+    var top = vals[yrs - 1], end = Math.round(top / 100) * 100;
+    var pv = document.getElementById('introN'); pv.textContent = n; pv.classList.remove('roll'); void pv.offsetWidth; pv.classList.add('roll');
+    countUp(document.getElementById('introBig'), introShown, end, 900); introShown = end;
+    bars.forEach(function (b, i) { b.style.height = '3px'; setTimeout(function () { b.style.height = Math.max(3, vals[i] / top * 100) + '%'; }, 60 + i * 18); });
+  }
+  window.introStep = function () { document.getElementById('introPick').classList.remove('hint'); introI = (introI + 1) % INTRO_OPTS.length; introRender(); };
+  // 2026-12-12 "missed rewards" opener (?hook=missed). Same decisions and credit values as the deck.
+  var HOOK = qs.get('hook'), msPicks = {};
+  function msYears() { var a = parseInt(qs.get('age'), 10); return Math.max(1, Math.min(30, 65 - (a >= 22 && a <= 64 ? a : 38))); }
+  (function () {
+    var g = document.getElementById('msGrid'), h = '';
+    DECK.forEach(function (d) { h += '<button type="button" class="ms-t" data-id="' + d.id + '"><i>' + d.icon + '</i>' + d.label.replace(' (twice a year)', '') + '</button>'; });
+    g.innerHTML = h;
+    g.querySelectorAll('.ms-t').forEach(function (b) { b.addEventListener('click', function () {
+      var id = b.getAttribute('data-id'); msPicks[id] = !msPicks[id]; b.classList.toggle('on', !!msPicks[id]);
+      var n = Object.keys(msPicks).filter(function (k) { return msPicks[k]; }).length;
+      document.getElementById('msCount').textContent = n ? 'You did ' + n + (n === 1 ? ' of these' : ' of these') : 'Tap the ones you did';
+      document.getElementById('msGo').disabled = !n;
+    }); });
+  })();
+  var msAdded = {}, msNone = false;
+  function msRows() {
+    var did = DECK.filter(function (d) { return msPicks[d.id]; });
+    var rows = did.map(function (d) { return { d: d, did: true }; });
+    DECK.forEach(function (d) { if (!msPicks[d.id] && (msNone || msAdded[d.id])) rows.push({ d: d, did: false }); });
+    return rows;
+  }
+  function msTotals(animate) {
+    var rows = msRows(), per = rows.reduce(function (t, r) { return t + r.d.pts; }, 0), yrs = msYears(), v = 25;
+    for (var y = 0; y < yrs; y++) v = v * 1.07 + per;
+    var tb = document.getElementById('msTb'), tc = document.getElementById('msTc');
+    var tbFrom = animate ? 0 : parseInt(tb.textContent.replace(/,/g, ''), 10) || 0, tcFrom = animate ? 0 : parseInt(tc.textContent.replace(/,/g, ''), 10) || 0;
+    countUp(tb, tbFrom, per, animate ? 700 : 400); countUp(tc, tcFrom, Math.round(v / 100) * 100, animate ? 1200 : 500);
+    var anyAdded = rows.some(function (r) { return !r.did; }) && !msNone;
+    document.getElementById('msTa').textContent = msNone ? 'Do them all and you’d earn' : anyAdded ? 'Here, these decisions earn' : 'Here, those same decisions earn';
+    // what carries forward: did it = "do", added (or all, if none) = "should"
+    S.picks = {}; rows.forEach(function (r) { S.picks[r.d.id] = r.did ? 'do' : 'should'; });
+  }
+  function msRowHtml(r) {
+    var lbl = r.d.label.replace(' (twice a year)', '');
+    return '<div class="ms-row"><span>' + r.d.icon + ' ' + lbl + '</span><span>' + (r.did ? '<span class="was">0</span>' : (msNone ? '' : '<span class="tag">This year</span>')) + '<span class="now">+' + r.d.pts + '</span></span></div>';
+  }
+  window.msShow = function (none) {
+    var n = DECK.filter(function (d) { return msPicks[d.id]; }).length;
+    msNone = none || !n;
+    document.getElementById('msRk').textContent = msNone ? 'What’s waiting for you' : 'What you missed';
+    document.getElementById('msRh').textContent = msNone ? 'Every one of these earns real dollars here.' : 'You made ' + n + ' financial decision' + (n === 1 ? '' : 's') + ' last year.';
+    document.getElementById('msZero').style.display = msNone ? 'none' : '';
+    var rows = msRows();
+    document.getElementById('msList').innerHTML = rows.map(msRowHtml).join('');
+    var rest = DECK.filter(function (d) { return !msPicks[d.id]; });
+    if (!msNone && rest.length) {
+      document.getElementById('msChips').innerHTML = rest.map(function (d) { return '<button type="button" class="ms-chip" data-id="' + d.id + '">' + d.icon + ' ' + d.label.replace(' (twice a year)', '') + ' +' + d.pts + '</button>'; }).join('');
+      document.querySelectorAll('#msChips .ms-chip').forEach(function (c) { c.addEventListener('click', function () {
+        var id = c.getAttribute('data-id'); msAdded[id] = !msAdded[id]; c.classList.toggle('on', !!msAdded[id]);
+        document.getElementById('msList').innerHTML = msRows().map(msRowHtml).join('');
+        document.querySelectorAll('#msList .ms-row').forEach(function (r) { r.classList.add('in'); });
+        msTotals(false);
+      }); });
+    }
+    ['msQ', 'msQf'].forEach(function (id) { document.getElementById(id).style.display = 'none'; });
+    document.getElementById('msR').classList.remove('off'); document.getElementById('msRf').style.display = '';
+    document.querySelectorAll('#msList .ms-row').forEach(function (r, i) { setTimeout(function () { r.classList.add('in'); }, 250 + i * 160); });
+    var t = 250 + rows.length * 160 + 250;
+    setTimeout(function () { document.getElementById('msTotal').classList.add('in'); msTotals(true); if (!msNone && rest.length) document.getElementById('msAdd').style.display = ''; }, t);
+  };
+  window.msDone = function () { document.getElementById('missed').classList.add('gone'); introDone(); };
+  window.introStart = function () {
+    if (HOOK === 'missed') { document.getElementById('missed').classList.remove('gone'); return; }
+    document.getElementById('intro').classList.remove('gone'); introRender();
+  };
+  window.introDone = function () {
+    document.getElementById('intro').classList.add('gone');
+    if (!GOT_NAME) { document.getElementById('nameScr').classList.add('on'); setTimeout(function () { document.getElementById('nmIn').focus(); }, 350); }
+    else { document.getElementById('topbar').classList.remove('hide'); next(); }
+  };
+  document.getElementById('nmIn').addEventListener('input', function () { document.getElementById('nmGo').disabled = !this.value.trim(); });
+  document.getElementById('nmIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && this.value.trim()) nameDone(); });
+  window.nameDone = function () {
+    var v = document.getElementById('nmIn').value.trim(); if (!v) return;
+    NAME = v.charAt(0).toUpperCase() + v.slice(1);
+    document.getElementById('hello').textContent = 'Hi ' + NAME + ' 👋';
+    document.getElementById('fName').value = NAME;
+    if (!qs.get('email')) document.getElementById('fEmail').value = NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com';
+    document.getElementById('nameScr').classList.remove('on');
+    document.getElementById('topbar').classList.remove('hide');
+    next();
+  };
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 1500);
+
+  function show(n) {
+    if (HOOK === 'missed' && n === 3) n = S.step > 3 ? 2 : 4;  // 2026-12-12: the quick check already asked these
+    S.step = n;
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
+    document.getElementById('s' + n).classList.add('on');
+    document.querySelectorAll('#segs .ps').forEach(function (p, i) { p.className = 'ps' + (i < n - 1 ? ' done' : i === n - 1 ? ' active' : ''); });
+    document.getElementById('back').classList.toggle('on', n > 1);
+    if (n === 3) renderDeck();
+    if (n === 4) renderNumber();
+    var c = document.querySelector('#s' + n + ' .content'); if (c) c.scrollTop = 0;
+  }
+  window.next = function () { show(Math.min(TOTAL, S.step + 1)); };
+  window.prev = function () { show(Math.max(1, S.step - 1)); };
+
+  window.focusField = function (id) { var f = document.getElementById(id); f.focus(); f.select(); };
+  function validate() {
+    var ok = document.getElementById('fName').value.trim() && /\S+@\S+\.\S+/.test(document.getElementById('fEmail').value) && document.getElementById('fState').value.trim();
+    document.getElementById('s2cta').disabled = !ok;
+  }
+  ['fName', 'fEmail', 'fState'].forEach(function (id) { document.getElementById(id).addEventListener('input', validate); });
+  window.confirmAccount = function () {
+    NAME = document.getElementById('fName').value.trim();
+    next();
+    landCredits();
+  };
+
+  function setWallet(v) {
+    var w = document.getElementById('wallet'); w.classList.add('on');
+    var from = S.credits; S.credits = v;
+    countUp(document.getElementById('walletN'), from, v, 700);
+    w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
+  }
+  function countUp(el, from, to, ms) {
+    var t0 = performance.now();
+    (function tick(t) { var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(from + (to - from) * e).toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick); })(t0);
+  }
+
+  // Credits land when the account is created (no separate reveal screen).
+  var landedOnce = false;
+  function landCredits() {
+    if (landedOnce) return; landedOnce = true;
+    // 2026-12-11, per Alex: confetti removed. The quiet "25 welcome credits are in" line is enough.
+    setWallet(25);
+    setTimeout(function () { document.getElementById('landed').classList.add('on'); }, 250);
+    if (HOOK === 'missed') { var l4 = document.getElementById('landed4'); l4.style.display = ''; setTimeout(function () { l4.classList.add('on'); }, 250); }
+  }
+
+  // 5. goal, the last screen (one tap hands off to the dashboard)
+  document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.id + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
+  document.getElementById('goals').addEventListener('click', function (e) {
+    var b = e.target.closest('.goal'); if (!b) return;
+    S.goal = b.dataset.g;
+    document.querySelectorAll('.goal').forEach(function (x) { x.classList.toggle('sel', x === b); });
+    // 2026-12-11, per Alex: going straight from the focus pick into car insurance felt disconnected. Hand off to
+    // the dashboard instead; its tour ends on "Make your first decision", which opens the car insurance check there.
+    setTimeout(function () { finish(false); }, 300);
+  });
+
+  // 3. deck
+  function perYear() {
+    return DECK.reduce(function (t, d) { var p = S.picks[d.id]; return t + (p === 'do' || p === 'should' ? d.pts : 0); }, 0);
+  }
+  function renderDeck() {
+    var m = document.getElementById('meter'); if (S.i === 0) m.textContent = perYear();
+    var deck = document.getElementById('deck'); deck.innerHTML = '';
+    var rest = DECK.slice(S.i, S.i + 3);
+    if (!rest.length) { show(4); return; }
+    rest.slice().reverse().forEach(function (d, k) {
+      var pos = rest.length - 1 - k;
+      var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
+      el.innerHTML = '<span class="stamp l">Not for me</span><span class="stamp r">On my list</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+$' + d.pts + ' / year</div>' + (d.note ? '<div class="dn" style="font-size:12.5px;color:#888;margin-top:6px">' + d.note + '</div>' : '');
+      if (pos === 0) dragify(el);
+      deck.appendChild(el);
+    });
+    document.getElementById('deckCount').textContent = (S.i + 1) + ' of ' + DECK.length + ' · swipe right for yes';
+  }
+  function dragify(el) {
+    var x0 = null, dx = 0;
+    el.addEventListener('pointerdown', function (e) { x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+    el.addEventListener('pointermove', function (e) {
+      if (x0 === null) return; dx = e.clientX - x0;
+      el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)';
+      el.querySelector('.stamp.l').style.opacity = Math.max(0, Math.min(1, -dx / 80));
+      el.querySelector('.stamp.r').style.opacity = Math.max(0, Math.min(1, dx / 80));
+    });
+    function end() {
+      if (x0 === null) return; x0 = null; el.style.transition = '';
+      if (dx > 80) decide('do'); else if (dx < -80) decide('skip');
+      else { el.style.transform = ''; el.querySelectorAll('.stamp').forEach(function (s) { s.style.opacity = 0; }); }
+    }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+  window.decide = function (how) {
+    var d = DECK[S.i]; if (!d) return;
+    S.picks[d.id] = how;
+    var top = document.querySelector('#deck .dcard:last-child');
+    if (top) { top.style.transition = 'transform .3s ease, opacity .3s ease'; top.style.transform = 'translateX(' + (how === 'skip' ? -420 : 420) + 'px) rotate(' + (how === 'skip' ? -18 : 18) + 'deg)'; top.style.opacity = 0; }
+    var m = document.getElementById('meter'), before = parseInt(m.textContent.replace(/,/g, ''), 10) || 0, after = perYear();
+    if (after !== before) { countUp(m, before, after, 400); m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+    S.i++;
+    setTimeout(renderDeck, 260);
+  };
+
+  // 6. the number
+  function future(per, years) { var v = S.credits || 25; for (var y = 0; y < years; y++) v = v * 1.07 + per; return v; }
+  // Mirrors dashboard-replica's calculator (AACALC_DEFAULTS + project()) so the dashboard shows the same
+  // numbers: 30 years or until 65, typical 401(k) balance and pay for the person's age, credits on
+  // advisor-managed savings (rolled over at each job change). Keep the two in step.
+  var AGE = parseInt(qs.get('age'), 10); if (!(AGE >= 22 && AGE <= 64)) AGE = 38;
+  var YEARS = Math.max(1, Math.min(30, 65 - AGE));
+  var AGE_BAL = [[22, 6899], [29.5, 42640], [39.5, 103552], [49.5, 188643], [59.5, 271320], [67, 299442]];
+  var AGE_PAY = [[22, 802 * 52], [29.5, 1173 * 52], [39.5, 1414 * 52], [49.5, 1407 * 52], [59.5, 1376 * 52], [67, 1165 * 52]];
+  function interp(t, a) { if (a <= t[0][0]) return t[0][1]; for (var i = 0; i < t.length - 1; i++) { if (a <= t[i + 1][0]) { var f = (a - t[i][0]) / (t[i + 1][0] - t[i][0]); return Math.exp(Math.log(t[i][1]) + f * (Math.log(t[i + 1][1]) - Math.log(t[i][1]))); } } return t[t.length - 1][1]; }
+  function viaSlider(x, lo, hi) { x = Math.min(hi, Math.max(lo, x)); var v = Math.round(Math.log(x / lo) / Math.log(hi / lo) * 1000); x = lo * Math.pow(hi / lo, v / 1000); var st = x < 100000 ? 1000 : x < 1000000 ? 5000 : 25000; return Math.round(x / st) * st; }
+  function limitAt(a) { return 24500 + (a >= 60 && a <= 63 ? 11250 : a >= 50 ? 8000 : 0); }
+  function series(per, years, adv) {
+    var bal = viaSlider(interp(AGE_BAL, AGE), 10000, 5000000), pay = viaSlider(interp(AGE_PAY, AGE), 25000, 500000);
+    var rate = 0.01 * 0.375 * 0.25, v = S.credits || 25, out = [v], managed = 0, k401 = bal, nextRoll = 4.1 / 2;
+    for (var y = 1; y <= years; y++) {
+      var a = AGE + y - 1, p = pay * Math.pow(1.03, y - 1);
+      k401 = k401 * 1.07 + Math.min(p * 0.15, limitAt(a)) + p * 0.043;
+      managed = managed * 1.07;
+      while (nextRoll <= y) { managed += k401; k401 = 0; nextRoll += 4.1; }
+      v = v * 1.07 + per + (adv ? managed * rate : 0);
+      out.push(v);
+    }
+    return out;
+  }
+  function approx(v) { var s = v >= 100000 ? 1000 : v >= 1000 ? 100 : 10; return Math.round(v / s) * s; }
+  var shownBig = 0;
+  window.renderNumber = function (toggled) {
+    var per = perYear() || 50, g = GOALS.filter(function (x) { return x.id === S.goal; })[0];
+    var adv = true;  // 2026-12-11: always the advisor view; the opening screen covers decisions only
+    var dec = series(per, YEARS, false), sr = adv ? series(per, YEARS, true) : dec;
+    var nEnd = approx(sr[YEARS]), n10 = approx(sr[Math.min(10, YEARS)]);
+    document.getElementById('s4h').textContent = /membership/.test(EMPLOYER_LABEL()) ? 'Because you’re a ' + EMPLOYER + ' member, there’s more.' : 'Because this comes through ' + EMPLOYER + ', there’s more.';
+    document.getElementById('s4e').textContent = g ? 'Toward ' + g.toward : 'Your number';
+    countUp(document.getElementById('big'), toggled ? shownBig : 0, nEnd, toggled ? 800 : 1200); shownBig = nEnd;
+    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your plan could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your rewards invested for potential growth.';
+    document.getElementById('perYr').textContent = '~' + approx(dec[YEARS]).toLocaleString('en-US');
+    document.getElementById('in10').textContent = '+~' + (nEnd - approx(dec[YEARS])).toLocaleString('en-US');
+    var pts = [], W = 340, H = 90; for (var y = 0; y <= YEARS; y++) { var v = sr[y]; pts.push([6 + y / YEARS * (W - 12), H - 6 - v / sr[YEARS] * (H - 14)]); }
+    var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+    document.getElementById('spark').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" width="100%"><path d="' + d + ' L' + (W - 6) + ' ' + (H - 6) + ' L6 ' + (H - 6) + ' Z" fill="rgba(200,168,75,0.18)"/><path d="' + d + '" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></path>' + (function () { var q = []; for (var y = 0; y <= YEARS; y++) q.push((6 + y / YEARS * (W - 12)).toFixed(1) + ' ' + (H - 6 - dec[y] / sr[YEARS] * (H - 14)).toFixed(1)); return '<path d="M' + q.join(' L') + '" fill="none" stroke="#1a3a5c" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>'; })() + '<circle cx="' + pts[YEARS][0] + '" cy="' + pts[YEARS][1] + '" r="5" fill="#1a3a5c"/><text x="6" y="' + (H + 12) + '" font-size="11" fill="#999">Today</text><text x="' + (W - 6) + '" y="' + (H + 12) + '" font-size="11" fill="#999" text-anchor="end">Long term</text></svg>';
+  };
+
+  // 6b. plan interest (recorded; passed to the dashboard as plan=1)
+  window.wantPlan = function () {
+    S.plan = true;
+    var b = document.getElementById('planBtn'); b.classList.add('on'); b.textContent = '✓ Got it. We’ll reach out after your first few decisions.';
+  };
+
+  // 7. hand off to the existing dashboard
+  window.finish = function (startCar, calc) {
+    var p = new URLSearchParams();
+    p.set('name', NAME); p.set('email', document.getElementById('fEmail').value.trim()); p.set('state', qs.get('state') || 'MA'); p.set('age', String(AGE));
+    p.set('per', String(perYear() || 50));  // the dashboard calculator uses the person's own yearly credits, so its number matches this one
+    if (calc) p.set('calc', calc);
+    p.set('employer_name', EMPLOYER);
+    p.set('goal', S.goal || 'protect'); p.set('credits', String(S.credits || 25)); p.set('advisor_skipped', '1');
+    if (startCar) p.set('first', 'car');
+    if (S.plan) p.set('plan', '1');
+    try { sessionStorage.setItem('aa_year_picks', JSON.stringify(S.picks)); } catch (e) {}
+    location.href = '../dashboard-replica/?' + p.toString();
+  };
+})();
+</script>
+</body>
+</html>
