@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#1a3a5c">
 <title>AssetAlign — Welcome</title>
 <!--
+  2026-12-14, per Alex: switched from credits to dollars across the flow ("we switched to dollars").
   "CEO cut", Beem version: 2026-12-11, per Alex: a starting point for Beem cardholders, reached from a welcome
   email (../beem-email/). Built from ../ceo-employer/ (same screens, wording and numbers model); only the
   welcome tag, the points line example and the privacy line differ. Partner name from ?partner_name=
@@ -247,7 +248,7 @@
   .dcard .dp { margin-top: 10px; font-size: 11.5px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 10px; }
   .dcard .stamp { position: absolute; top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1.5px solid; opacity: 0; }
   .dcard .stamp.l { left: 14px; color: #1a3a5c; border-color: #1a3a5c; transform: rotate(-8deg); }
-  .dcard .stamp.r { right: 14px; color: #a07f22; border-color: #c8a84b; transform: rotate(8deg); }
+  .dcard .stamp.r { right: 14px; color: #2e7d32; border-color: #2e7d32; transform: rotate(8deg); }
   .deck-count { text-align: center; font-size: 11.5px; color: #999; }
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .choice { padding: 14px 8px; border-radius: 12px; border: 1px solid #1a3a5c; background: #fff; color: #1a3a5c; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
@@ -255,8 +256,15 @@
   .choice.r { border-color: #c8a84b; color: #8a6d1f; }
   .choice.r:hover { background: #fcf7ec; }
   /* 2026-12-13: one clear yes/no. "I already do" vs "I should" earned the same credits and confused testers. */
-  .choice.yes { background: #1a3a5c; color: #fff; }
-  .choice.yes:hover { background: #24507c; }
+  /* 2026-12-14, per Alex: the yes is green, and a coin pops when you tap it */
+  .choice.yes { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  .choice.yes:hover { background: #256a29; }
+  .coinpop { position: absolute; z-index: 30; pointer-events: none; display: flex; flex-direction: column; align-items: center; animation: coinUp .9s cubic-bezier(.2,.9,.3,1) forwards; }
+  .coinpop .cp-amt { font-size: 22px; font-weight: 800; color: #2e7d32; text-shadow: 0 1px 0 #fff; margin-bottom: 4px; }
+  .coinpop .cp-coin { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #e8c24a 45%, #b8901f); border: 3px solid #a07f22; box-shadow: 0 4px 10px rgba(120,90,10,.35); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #7a5c0e; animation: coinSpin .45s linear 2; }
+  @keyframes coinUp { 0% { transform: translate(-50%, 20px) scale(.6); opacity: 0; } 25% { transform: translate(-50%, -40px) scale(1.1); opacity: 1; } 60% { transform: translate(-50%, -70px) scale(1); opacity: 1; } 100% { transform: translate(-50%, -110px) scale(.9); opacity: 0; } }
+  @keyframes coinSpin { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .coinpop, .coinpop .cp-coin { animation-duration: .01s; } }
   .skipone { display: block; margin: 8px auto 0; background: none; border: none; color: #999; font-family: inherit; font-size: 13px; cursor: pointer; }
 
   /* 6 number */
@@ -347,17 +355,17 @@
       <div class="intro-top">
         <svg class="intro-mark" width="34" height="34" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 24L13 3L24 24" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16.5H20" stroke="#c8a84b" stroke-width="2.3" stroke-linecap="round"/></svg>
         <div class="intro-h">Making <button type="button" class="intro-pick hint" id="introPick" onclick="introStep()" aria-label="Change how many financial decisions a year"><span class="pv" id="introN">6</span><span class="chev" aria-hidden="true">＋</span></button> financial decisions a year could grow into</div>
-        <div class="intro-big"><span id="introBig">0</span><small>credits</small></div>
+        <div class="intro-big"><small style="margin:0 2px 0 0">$</small><span id="introBig">0</span></div>
         <div class="intro-tap">👆 Tap the button to try another number.</div>
         <div class="intro-bars" id="introBars"></div>
-        <div class="intro-like">Just like an investment, <b>your Align Credits are invested in a portfolio</b> for potential growth.</div>
+        <div class="intro-like">Just like an investment, <b>your rewards are real dollars, invested in a portfolio</b> for potential growth.</div>
         <div class="intro-fine">Example over the long run. <u onclick="document.getElementById('introMore').classList.toggle('on')">See details</u></div>
-        <div class="intro-fine-more" id="introMore"><span id="introYrs">27</span> years at an assumed 7% a year. Illustration only, not a guarantee. Growth isn’t certain and credits can lose value.</div>
+        <div class="intro-fine-more" id="introMore"><span id="introYrs">27</span> years at an assumed 7% a year. Illustration only, not a guarantee. Growth isn’t certain and investments can lose value.</div>
       </div>
       <div class="intro-sheet">
-        <div class="q">Ready to claim your 25 credits?</div>
+        <div class="q">Ready to claim your $25?</div>
         <div class="incl" id="introIncl">Included with your membership. Zero cost to you.</div>
-        <button class="btn-p" onclick="introDone()">Claim my 25 credits →</button>
+        <button class="btn-p" onclick="introDone()">Claim my $25 →</button>
       </div>
     </div>
 
@@ -381,17 +389,17 @@
         <div class="ms-list" id="msList"></div>
         <div class="ms-total" id="msTotal">
           <div class="a" id="msTa">Here, those same decisions earn</div>
-          <div class="b"><span id="msTb">0</span><small>credits a year</small></div>
-          <div class="c">And they’re invested, so keep it up and they could grow to <b>~<span id="msTc">0</span> credits</b> over the long run.</div>
+          <div class="b"><small style="margin:0 2px 0 0">$</small><span id="msTb">0</span><small>a year</small></div>
+          <div class="c">And they’re invested, so keep it up and they could grow to <b>~$<span id="msTc">0</span></b> over the long run.</div>
         </div>
         <div class="ms-add" id="msAdd" style="display:none">
           <div class="q">Planning any of these this year? Tap to add.</div>
           <div class="ms-chips" id="msChips"></div>
         </div>
-        <div class="ms-fine">Credit amounts per decision are examples. Growth assumes 7% a year to age 65, up to 30 years. Illustration only, not a guarantee; credits can lose value.</div>
+        <div class="ms-fine">Reward amounts per decision are examples. Growth assumes 7% a year to age 65, up to 30 years. Illustration only, not a guarantee; investments can lose value.</div>
       </div>
       <div class="ms-foot off" id="msRf" style="display:none">
-        <button class="btn-p ms-gold" onclick="msDone()">Don’t miss this year’s. Claim 25 credits →</button>
+        <button class="btn-p ms-gold" onclick="msDone()">Don’t miss this year’s. Claim your $25 →</button>
       </div>
     </div>
 
@@ -411,7 +419,7 @@
       <div class="topbar hide" id="topbar">
         <div class="toprow">
           <button class="back" id="back" onclick="prev()">‹ Back</button>
-          <div class="wallet" id="wallet">● <span id="walletN">0</span> credits</div>
+          <div class="wallet" id="wallet">● $<span id="walletN">0</span></div>
         </div>
         <div class="progress-bar" id="segs"></div>
       </div>
@@ -426,10 +434,10 @@
           <div class="made">Included with your <span id="emp">Beem</span> membership</div>
           <div class="hello" id="hello">Hi Sarah 👋</div>
           <div class="h">Get rewarded for the financial decisions you already make.</div>
-          <div class="cc-line">💳 You’re used to earning points for flights, hotels and credit cards. Now earn them for taking care of your finances too, from shopping your insurance to filing your taxes.</div>
+          <div class="cc-line">💳 You’re used to earning points for flights, hotels and credit cards. Now earn real dollars for taking care of your finances too, from shopping your insurance to filing your taxes.</div>
           <div class="welcome-tile">
-            <div class="wn">25</div>
-            <div class="wk"><b>Welcome credits are waiting for you</b>Yours just for joining. Zero cost to you.</div>
+            <div class="wn">$25</div>
+            <div class="wk"><b>Your welcome reward is waiting</b>Yours just for joining. Zero cost to you.</div>
           </div>
           <div class="trust"><span>Zero cost</span><span>Nothing to buy</span><span>Your info stays private</span></div>
         </div>
@@ -511,10 +519,10 @@
           <ol class="hw-steps">
             <li><span class="hw-num">1</span><span>Financial companies pay for <b>ads</b> to find new customers.</span></li>
             <li><span class="hw-num">2</span><span>With <b>AssetAlign</b>, they meet you when you’re already making a financial decision, so the ad isn’t needed.</span></li>
-            <li><span class="hw-num">3</span><span>Part of that ad money goes into <b>your account</b> as credits, and they’re <b>automatically invested</b> for potential growth.</span></li>
+            <li><span class="hw-num">3</span><span>Part of that ad money goes into <b>your account</b> as real dollars, <b>automatically invested</b> for potential growth.</span></li>
           </ol>
           <div class="hw-uses" id="hwuses">
-            <div class="hw-uses-h">What your credits can go toward</div>
+            <div class="hw-uses-h">What your dollars can go toward</div>
             <div class="hw-use-row">
         <div class="hw-use"><svg width="26" height="26" viewBox="0 0 26 26"><polyline points="3,19 9,13 14,16 23,6" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,6 23,6 23,12" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep it invested</div>
         <div class="hw-use"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="3" width="14" height="20" rx="2" fill="none" stroke="#1a3a5c" stroke-width="2"/><line x1="9" y1="9" x2="17" y2="9" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="13" x2="17" y2="13" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="17" x2="14" y2="17" stroke="#c8a84b" stroke-width="2"/></svg>Your will and estate plan</div>
@@ -524,14 +532,14 @@
         </div>
         <div class="actions">
           <button class="btn-p" onclick="introStart()">Got it →</button>
-          <div class="fine" style="margin-top:8px">AssetAlign is paid by its partners. Credits are subject to program terms. Investment growth is not guaranteed.</div>
+          <div class="fine" style="margin-top:8px">AssetAlign is paid by its partners. Rewards are subject to program terms. Investment growth is not guaranteed.</div>
         </div>
       </section>
 
       <!-- 3. Is this you? Basics carried over, one tap to confirm = account created. -->
       <section class="screen" id="s3">
         <div class="content">
-          <div class="grow-tile"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><polyline points="2,19 10,14 17,15 24,8 32,3" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="3" r="2.2" fill="#2e7d32"/></svg><span><b>Your credits don’t just sit there.</b> Your 25 welcome credits are invested for potential growth as soon as your account is set up.</span></div>
+          <div class="grow-tile"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><polyline points="2,19 10,14 17,15 24,8 32,3" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="3" r="2.2" fill="#2e7d32"/></svg><span><b>Your money doesn’t just sit there.</b> Your $25 welcome reward is invested for potential growth as soon as your account is set up.</span></div>
           <div class="eyebrow">Your account</div>
           <div class="h">Is this you?</div>
           <div class="sub">We filled this in so you don't have to type it. Fix anything that's off.</div>
@@ -553,10 +561,10 @@
            what decisions you're already making"; the welcome-credits confirmation lands here now. -->
       <section class="screen" id="s4">
         <div class="content">
-          <div class="landed" id="landed">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
+          <div class="landed" id="landed">✓ <span><b>Your $25 is in,</b> invested for potential growth.</span></div>
           <div class="h">Here are some common financial decisions people make.</div>
-          <div class="sub" style="margin-top:4px;">Which ones do you already do, or should do this year? Each one earns credits when you do it through AssetAlign.</div>
-          <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits a year</span></span></div>
+          <div class="sub" style="margin-top:4px;">Which ones do you already do, or should do this year? Each one puts real dollars in your account when you do it through AssetAlign.</div>
+          <div class="meter"><span class="mk">You could earn</span><span><span class="mv">$</span><span class="mv" id="meter">0</span> <span class="mk">a year</span></span></div>
           <div class="deck" id="deck"></div>
           <div class="deck-count" id="deckCount"></div>
         </div>
@@ -571,7 +579,7 @@
       <!-- 4. The number. -->
       <section class="screen" id="s5">
         <div class="content">
-          <div class="landed" id="landed4" style="display:none">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
+          <div class="landed" id="landed4" style="display:none">✓ <span><b>Your $25 is in,</b> invested for potential growth.</span></div>
           <div class="eyebrow" id="s4e">Your number</div>
           <div class="h" id="s4h">Because you’re a member, there’s more.</div>
           <div class="sub" style="margin-top:6px;">You also get a personal financial plan from a vetted, independent advisor in our network, whenever you want it.</div>
@@ -586,9 +594,9 @@
             <div class="zcov" id="zCov">✓ Covered by your membership</div>
             <div class="zchips"><span>✓ Vetted</span><span>✓ Independent</span><span>✓ No sales pitch</span></div>
           </div>
-          <div class="sub" style="margin-top:14px;">Use it and your credits can grow a lot faster. Here’s what that could look like.</div>
-          <div class="bignum">~<span id="big">0</span> <small>credits</small></div>
-          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions plus your plan could grow to over the long run, with your credits invested for potential growth.</div>
+          <div class="sub" style="margin-top:14px;">Use it and your rewards can grow a lot faster. Here’s what that could look like.</div>
+          <div class="bignum">~$<span id="big">0</span></div>
+          <div class="sub" style="font-size:12.5px;margin-top:6px;" id="bigSub">What your everyday decisions plus your plan could grow to over the long run, with your rewards invested for potential growth.</div>
           <div class="spark" id="spark"></div>
           <div class="split">
             <div><div class="k">Your decisions</div><div class="v" id="perYr">0</div></div>
@@ -600,13 +608,13 @@
           <div class="advwhy">
             <div class="aw-q" style="margin-top:0;">Why it’s worth it</div>
             <ul class="aw-list">
-              <li><b>No pressure.</b> It’s there whenever you want it. Nothing to buy, and you can keep earning credits either way.</li>
+              <li><b>No pressure.</b> It’s there whenever you want it. Nothing to buy, and you can keep earning rewards either way.</li>
               <li><b>Independent, on your side.</b> Every advisor in our network is vetted and independent. They put your financial decisions in one plan. Not a sales pitch.</li>
-              <li><b>Your credits grow faster.</b> You also earn credits every year on the savings they help you manage. That’s the extra you see above.</li>
+              <li><b>Your rewards grow faster.</b> You also earn rewards every year on the savings they help you manage. That’s the extra you see above.</li>
             </ul>
             <button class="plan-btn" id="planBtn" onclick="wantPlan()">Sounds good, I’m interested</button>
           </div>
-          <div class="fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Projection runs to age 65, up to 30 years. Credits are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
+          <div class="fine">Illustrative only. Not a guarantee. Reward amounts per decision are examples. Projection runs to age 65, up to 30 years. Rewards are invested for potential growth, assumed at 7% a year. Advisor figure assumes typical 401(k) savings and pay for your age; actual returns vary and can be negative. Rewards are subject to program terms.</div>
         </div>
         <div class="actions">
           <button class="btn-p" onclick="next()">Start earning →</button>
@@ -654,7 +662,7 @@
   // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values, same order as ../ceo-goodtrust/):
   // car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
   var DECK = [
-    { id: 'car', icon: '🚗', label: 'Requote your car insurance', pts: 20, note: '10 credits each time, twice a year' },
+    { id: 'car', icon: '🚗', label: 'Requote your car insurance', pts: 20, note: '$10 each time, twice a year' },
     { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
     { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
     // 2026-12-14, per Alex: swapped out the 401(k) check and open enrollment (not ours to act on) for decisions
@@ -733,7 +741,7 @@
     var n = DECK.filter(function (d) { return msPicks[d.id]; }).length;
     msNone = none || !n;
     document.getElementById('msRk').textContent = msNone ? 'What’s waiting for you' : 'What you missed';
-    document.getElementById('msRh').textContent = msNone ? 'Every one of these earns credits here.' : 'You made ' + n + ' financial decision' + (n === 1 ? '' : 's') + ' last year.';
+    document.getElementById('msRh').textContent = msNone ? 'Every one of these earns real dollars here.' : 'You made ' + n + ' financial decision' + (n === 1 ? '' : 's') + ' last year.';
     document.getElementById('msZero').style.display = msNone ? 'none' : '';
     var rows = msRows();
     document.getElementById('msList').innerHTML = rows.map(msRowHtml).join('');
@@ -851,7 +859,7 @@
     rest.slice().reverse().forEach(function (d, k) {
       var pos = rest.length - 1 - k;
       var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
-      el.innerHTML = '<span class="stamp l">Not for me</span><span class="stamp r">On my list</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+' + d.pts + ' credits / year</div>' + (d.note ? '<div class="dn" style="font-size:12.5px;color:#888;margin-top:6px">' + d.note + '</div>' : '');
+      el.innerHTML = '<span class="stamp l">Not for me</span><span class="stamp r">On my list</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+$' + d.pts + ' / year</div>' + (d.note ? '<div class="dn" style="font-size:12.5px;color:#888;margin-top:6px">' + d.note + '</div>' : '');
       if (pos === 0) dragify(el);
       deck.appendChild(el);
     });
@@ -873,9 +881,33 @@
     }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   }
+  // 2026-12-14, per Alex: on a yes, a coin pops out of the card with the amount, plus a short chime.
+  var audioCtx = null;
+  function chime() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var t = audioCtx.currentTime;
+      [[1047, 0, .09], [1568, .08, .35]].forEach(function (n) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.18, t + n[1] + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + .02);
+      });
+    } catch (e) {}
+  }
+  function coinPop(pts) {
+    var phone = document.querySelector('.phone'), deck = document.getElementById('deck');
+    var pr = phone.getBoundingClientRect(), dr = deck.getBoundingClientRect();
+    var c = document.createElement('div'); c.className = 'coinpop';
+    c.innerHTML = '<div class="cp-amt">+$' + pts + '</div><div class="cp-coin">$</div>';
+    c.style.left = (dr.left - pr.left + dr.width / 2) + 'px'; c.style.top = (dr.top - pr.top + 20) + 'px';
+    phone.appendChild(c); setTimeout(function () { c.remove(); }, 1000);
+    chime();
+  }
   window.decide = function (how) {
     var d = DECK[S.i]; if (!d) return;
     S.picks[d.id] = how;
+    if (how === 'do') coinPop(d.pts);
     var top = document.querySelector('#deck .dcard:last-child');
     if (top) { top.style.transition = 'transform .3s ease, opacity .3s ease'; top.style.transform = 'translateX(' + (how === 'skip' ? -420 : 420) + 'px) rotate(' + (how === 'skip' ? -18 : 18) + 'deg)'; top.style.opacity = 0; }
     var m = document.getElementById('meter'), before = parseInt(m.textContent.replace(/,/g, ''), 10) || 0, after = perYear();
@@ -919,7 +951,7 @@
     document.getElementById('s4h').textContent = /membership/.test(EMPLOYER_LABEL()) ? 'Because you’re a ' + EMPLOYER + ' member, there’s more.' : 'Because this comes through ' + EMPLOYER + ', there’s more.';
     document.getElementById('s4e').textContent = g ? 'Toward ' + g.toward : 'Your number';
     countUp(document.getElementById('big'), toggled ? shownBig : 0, nEnd, toggled ? 800 : 1200); shownBig = nEnd;
-    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your plan could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your credits invested for potential growth.';
+    document.getElementById('bigSub').textContent = (adv ? 'What your everyday decisions plus your plan could grow to over the long run' : 'What your everyday decisions could grow to over the long run') + ', with your rewards invested for potential growth.';
     document.getElementById('perYr').textContent = '~' + approx(dec[YEARS]).toLocaleString('en-US');
     document.getElementById('in10').textContent = '+~' + (nEnd - approx(dec[YEARS])).toLocaleString('en-US');
     var pts = [], W = 340, H = 90; for (var y = 0; y <= YEARS; y++) { var v = sr[y]; pts.push([6 + y / YEARS * (W - 12), H - 6 - v / sr[YEARS] * (H - 14)]); }
