@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AssetAlign — The path (concept)</title>
+<meta name="robots" content="noindex">
+<!-- 2026-12-13 concept, from a tester's idea: depth, a path into the distance, each yes/no moves you a step,
+     rewards fill a milestone up ahead. Same 6 decisions and amounts as ceo-beem's deck. Internal only. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b1828; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  .app { position: relative; max-width: 430px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; background: #f5f5f3; overflow: hidden; }
+  .tag { position: absolute; top: 0; left: 0; right: 0; z-index: 5; background: rgba(122,46,46,.92); color: #fff; font: 600 10px/18px system-ui; text-align: center; }
+  .scene { position: relative; flex: 1 1 auto; min-height: 300px; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .hud { position: absolute; top: 26px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .earn { background: rgba(10,25,45,.72); border: 1px solid rgba(244,211,94,.35); border-radius: 12px; padding: 7px 11px; color: #cfd8e3; font-size: 11px; backdrop-filter: blur(4px); }
+  .earn b { display: block; color: #f4d35e; font-size: 19px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .unit { pointer-events: auto; display: flex; background: rgba(10,25,45,.72); border: 1px solid rgba(255,255,255,.18); border-radius: 20px; padding: 2px; }
+  .unit button { border: 0; background: none; color: #cfd8e3; font: 600 11px system-ui; padding: 5px 10px; border-radius: 16px; cursor: pointer; }
+  .unit button.on { background: #f4d35e; color: #1a3a5c; }
+  .panel { flex: none; padding: 14px 18px calc(16px + env(safe-area-inset-bottom)); background: #f5f5f3; border-top-left-radius: 20px; border-top-right-radius: 20px; margin-top: -18px; position: relative; z-index: 2; box-shadow: 0 -6px 20px rgba(0,0,0,.18); }
+  .q { font-size: 13px; color: #6b7480; text-align: center; margin-bottom: 8px; }
+  .card { background: #fff; border-radius: 16px; border: 0.5px solid rgba(0,0,0,.08); box-shadow: 0 6px 18px rgba(26,58,92,.10); padding: 14px 16px; display: flex; align-items: center; gap: 14px; touch-action: pan-y; user-select: none; transition: transform .25s, opacity .25s; }
+  .card .ic { font-size: 30px; }
+  .card .lb { font-size: 16px; font-weight: 650; color: #1a3a5c; line-height: 1.25; }
+  .card .pt { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #7a5d12; background: #fbf1cf; border-radius: 10px; padding: 2px 8px; }
+  .card .nt { font-size: 11.5px; color: #7b8590; margin-top: 3px; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .row button { flex: 1; height: 50px; border-radius: 14px; font: 650 15px system-ui; cursor: pointer; }
+  .no { background: #fff; border: 1px solid #d9c27a; color: #1a3a5c; }
+  .yes { background: #1a3a5c; border: 0; color: #fff; }
+  .count { text-align: center; font-size: 11.5px; color: #8b939c; margin-top: 8px; }
+  .sum { display: none; text-align: center; }
+  .sum .h { font-size: 19px; font-weight: 700; color: #1a3a5c; line-height: 1.3; }
+  .sum .s { font-size: 13.5px; color: #555; margin-top: 6px; line-height: 1.45; }
+  .sum .big { font-size: 30px; font-weight: 800; color: #1a3a5c; margin-top: 6px; }
+  .fine { font-size: 10.5px; color: #8b939c; text-align: center; margin-top: 10px; line-height: 1.4; }
+  .go { width: 100%; height: 50px; border-radius: 14px; border: 0; background: #1a3a5c; color: #fff; font: 650 15px system-ui; margin-top: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="tag">CONCEPT · the path · internal only</div>
+  <div class="scene">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="earn">You could earn<b id="earn">0 credits</b>a year</div>
+      <div class="unit"><button id="uC" class="on" onclick="setUnit(false)">Credits</button><button id="uD" onclick="setUnit(true)">$</button></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div id="deckUI">
+      <div class="q">Which of these are on your list this year?</div>
+      <div class="card" id="card"><div class="ic" id="cIc"></div><div><div class="lb" id="cLb"></div><div class="pt" id="cPt"></div><div class="nt" id="cNt"></div></div></div>
+      <div class="row"><button class="no" onclick="decide(false)">Not for me</button><button class="yes" onclick="decide(true)">✓ On my list</button></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div class="sum" id="sum">
+      <div class="h" id="sumH"></div>
+      <div class="s" id="sumS"></div>
+      <button class="go" id="goBtn" onclick="walkOn()">See where this path goes →</button>
+      <div class="fine">Illustration only, not a guarantee. Assumes rewards are invested and grow 7% a year to age 65; investments can lose value.</div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var DECK = [
+    { icon: '🚗', label: 'Requote your car insurance', pts: 20, note: ['10 credits each time, twice a year', '$10 each time, twice a year'] },
+    { icon: '🛡️', label: 'Check your life insurance', pts: 10 },
+    { icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
+    { icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
+    { icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
+    { icon: '🧾', label: 'File your taxes', pts: 10 }
+  ];
+  var MAX = 70, START = 25, AGE = 38, YEARS = 65 - AGE;
+  var GAP = 8, GATE = GAP * (DECK.length + 1);
+  var FUT = [5, 10, 20, YEARS];                         // future markers, years from now
+  var futZ = FUT.map(function (y, k) { return GATE + 14 * (k + 1); });
+  var dollars = /[?&]unit=usd/.test(location.search);
+  var walked = false, idx = 0, state = DECK.map(function () { return 0; }), per = 0, shown = 0, done = false;
+
+  var cv = document.getElementById('cv'), cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  window.addEventListener('resize', size);
+
+  // camera
+  var cam = { z: 1, tz: GAP - 4.5, h: 1.5, th: 1.5 };
+  function pathX(z) { return 2.4 * Math.sin(z * 0.075) + 1.2 * Math.sin(z * 0.031 + 1); }
+  function proj(x, z) {
+    var dz = z - cam.z; if (dz < 0.35) return null;
+    var F = W * 0.95, hy = H * 0.34, camX = pathX(cam.z + 5) * 0.85;
+    return { x: W / 2 + (x - camX) * F / dz, y: hy + cam.h * F / dz, s: F / dz, dz: dz };
+  }
+  function fmt(n) { n = Math.round(n); return dollars ? '$' + n.toLocaleString('en-US') : n.toLocaleString('en-US') + ' credits'; }
+  function future(p, y) { var v = START; for (var i = 0; i < y; i++) v = v * 1.07 + p; return v; }
+
+  // coins in flight
+  var coins = [];
+  function burst(from, n) {
+    for (var i = 0; i < n; i++) coins.push({ x0: from.x + (Math.random() - .5) * 30, y0: from.y - 10, t: -i * 0.06, d: 0.9 + Math.random() * 0.25 });
+  }
+
+  function draw(t) {
+    cam.z += (cam.tz - cam.z) * 0.06; cam.h += (cam.th - cam.h) * 0.05;
+    var hy = H * 0.34;
+    // sky
+    var g = cx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#08162a'); g.addColorStop(.7, '#1d3a5e'); g.addColorStop(1, '#4b6b8f');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, hy + 1);
+    // the glow at the end of the road
+    var gx = proj(pathX(cam.z + 400), cam.z + 400) || { x: W / 2 };
+    var rg = cx.createRadialGradient(gx.x, hy, 4, gx.x, hy, W * 0.6); rg.addColorStop(0, 'rgba(244,211,94,.75)'); rg.addColorStop(.25, 'rgba(244,211,94,.22)'); rg.addColorStop(1, 'rgba(244,211,94,0)');
+    cx.fillStyle = rg; cx.fillRect(0, 0, W, hy + 1);
+    for (var s = 0; s < 40; s++) { var sx = (s * 97.3) % W, sy = (s * 37.7) % (hy * 0.7); cx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.25 * Math.sin(t / 900 + s)) + ')'; cx.fillRect(sx, sy, 1.4, 1.4); }
+    // hills
+    cx.fillStyle = '#16304d'; cx.beginPath(); cx.moveTo(0, hy);
+    for (var hx = 0; hx <= W; hx += 8) cx.lineTo(hx, hy - 10 - 9 * Math.sin(hx * 0.018 + 1) - 6 * Math.sin(hx * 0.05));
+    cx.lineTo(W, hy); cx.fill();
+    // ground
+    var gg = cx.createLinearGradient(0, hy, 0, H); gg.addColorStop(0, '#1f3d5f'); gg.addColorStop(1, '#0d2238');
+    cx.fillStyle = gg; cx.fillRect(0, hy, W, H - hy);
+    // ground grid for depth
+    cx.strokeStyle = 'rgba(255,255,255,.05)'; cx.lineWidth = 1;
+    for (var gz = Math.ceil(cam.z / 4) * 4; gz < cam.z + 90; gz += 4) { var p = proj(0, gz); if (p) { cx.beginPath(); cx.moveTo(0, p.y); cx.lineTo(W, p.y); cx.stroke(); } }
+    // the path
+    var L = [], R = [];
+    for (var z = cam.z + 0.4; z < cam.z + 260; z += (z - cam.z) < 20 ? 0.5 : 3) {
+      var a = proj(pathX(z) - 1.25, z), b = proj(pathX(z) + 1.25, z); if (a && b) { L.push(a); R.push(b); }
+    }
+    var pg = cx.createLinearGradient(0, hy, 0, H); pg.addColorStop(0, 'rgba(232,197,106,.55)'); pg.addColorStop(1, '#c9a14a');
+    cx.fillStyle = pg; cx.beginPath(); L.forEach(function (p, i) { i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y); });
+    for (var r = R.length - 1; r >= 0; r--) cx.lineTo(R[r].x, R[r].y); cx.closePath(); cx.fill();
+    cx.strokeStyle = 'rgba(255,240,200,.35)'; cx.lineWidth = 1.2;
+    [L, R].forEach(function (E) { cx.beginPath(); E.forEach(function (p, i) { i ? cx.lineTo(p.x, p.y) : cx.moveTo(p.x, p.y); }); cx.stroke(); });
+
+    // objects, far to near
+    var objs = [];
+    futZ.forEach(function (fz, k) { objs.push({ z: fz, kind: 'fut', k: k }); });
+    objs.push({ z: GATE, kind: 'gate' });
+    DECK.forEach(function (d, i) { objs.push({ z: GAP * (i + 1), kind: 'stone', i: i }); });
+    objs.sort(function (a, b) { return b.z - a.z; });
+    var gateP = null;
+    objs.forEach(function (o) {
+      var p = proj(pathX(o.z), o.z); if (!p || p.dz > 230) return;
+      var fade = Math.min(1, Math.max(0, (230 - p.dz) / 60));
+      cx.globalAlpha = fade;
+      if (o.kind === 'stone') drawStone(o.i, p, t);
+      else if (o.kind === 'gate') { drawGate(p); gateP = p; }
+      else drawFut(o.k, p);
+      cx.globalAlpha = 1;
+    });
+
+    // coins fly to the milestone meter
+    var target = gateP ? { x: gateP.x, y: gateP.y - 3.2 * gateP.s } : { x: W / 2, y: hy - 20 };
+    coins = coins.filter(function (c) {
+      c.t += 1 / 60; var u = c.t / c.d; if (u < 0) return true;
+      if (u >= 1) { shown = Math.min(per, shown + 2); return false; }
+      var e = u * u * (3 - 2 * u), x = c.x0 + (target.x - c.x0) * e, y = c.y0 + (target.y - c.y0) * e - Math.sin(u * Math.PI) * 70;
+      cx.fillStyle = '#f4d35e'; cx.strokeStyle = '#a07f22'; cx.lineWidth = 1.2;
+      cx.beginPath(); cx.arc(x, y, 5.5 - 2.5 * u, 0, 7); cx.fill(); cx.stroke();
+      return true;
+    });
+    if (!coins.length) shown = per;
+    document.getElementById('earn').textContent = fmt(shown);
+    requestAnimationFrame(draw);
+  }
+
+  function drawStone(i, p, t) {
+    var rx = 1.05 * p.s, ry = rx * cam.h / p.dz * 0.95, st = state[i], cur = (i === idx && !done);
+    // shadow
+    cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(p.x, p.y + ry * 0.35, rx * 1.05, ry * 1.05, 0, 0, 7); cx.fill();
+    // body (a thick disc)
+    var top = st === 1 ? '#f4d35e' : st === -1 ? '#5d6b79' : '#2f5479';
+    var side = st === 1 ? '#b8932c' : st === -1 ? '#3c4752' : '#1c3a58';
+    var th = Math.max(2, ry * 0.45);
+    cx.fillStyle = side; cx.beginPath(); cx.ellipse(p.x, p.y + th, rx, ry, 0, 0, Math.PI); cx.lineTo(p.x - rx, p.y); cx.ellipse(p.x, p.y, rx, ry, 0, Math.PI, 0, true); cx.fill();
+    cx.fillStyle = top; cx.beginPath(); cx.ellipse(p.x, p.y, rx, ry, 0, 0, 7); cx.fill();
+    if (st === 1) { var gl = cx.createRadialGradient(p.x, p.y, 2, p.x, p.y, rx * 1.6); gl.addColorStop(0, 'rgba(244,211,94,.45)'); gl.addColorStop(1, 'rgba(244,211,94,0)'); cx.fillStyle = gl; cx.beginPath(); cx.ellipse(p.x, p.y, rx * 1.6, ry * 1.8, 0, 0, 7); cx.fill(); }
+    if (cur) { cx.strokeStyle = 'rgba(244,211,94,' + (0.55 + 0.45 * Math.sin(t / 260)) + ')'; cx.lineWidth = 2.5; cx.beginPath(); cx.ellipse(p.x, p.y, rx + 4, ry + 3, 0, 0, 7); cx.stroke(); }
+    // icon floating above
+    if (p.dz < 70) {
+      var fs = Math.max(9, Math.min(44, rx * 0.55)), bob = cur ? Math.sin(t / 380) * 4 : 0;
+      cx.globalAlpha *= st === -1 ? 0.45 : 1;
+      cx.font = fs + 'px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom';
+      cx.fillText(DECK[i].icon, p.x, p.y - ry - 6 + bob);
+      if (st === 1 && p.dz < 40) { cx.font = '700 ' + Math.max(9, fs * 0.42) + 'px system-ui'; cx.fillStyle = '#f4d35e'; cx.fillText('+' + (dollars ? '$' + DECK[i].pts : DECK[i].pts), p.x + rx * 0.75, p.y - ry - 2); }
+      cx.globalAlpha = Math.min(1, cx.globalAlpha / (st === -1 ? 0.45 : 1));
+    }
+  }
+
+  function drawGate(p) {
+    var s = p.s, w = 2.0 * s, h = 3.6 * s;
+    // two posts and a banner across the road
+    cx.fillStyle = '#c9a14a'; cx.fillRect(p.x - w - 0.08 * s, p.y - h, 0.16 * s, h); cx.fillRect(p.x + w - 0.08 * s, p.y - h, 0.16 * s, h);
+    cx.fillStyle = '#1a3a5c'; cx.strokeStyle = '#f4d35e'; cx.lineWidth = Math.max(1, 0.05 * s);
+    roundRect(p.x - w, p.y - h, w * 2, 0.75 * s, 0.12 * s); cx.fill(); cx.stroke();
+    if (s > 14) { cx.fillStyle = '#f4d35e'; cx.font = '700 ' + (0.32 * s) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('YOUR FIRST YEAR', p.x, p.y - h + 0.38 * s); }
+    // the meter: fills as you say yes
+    var mw = 1.2 * s, mh = 1.9 * s, mx = p.x - mw / 2, my = p.y - h + 1.0 * s, f = shown / MAX;
+    cx.fillStyle = 'rgba(8,22,42,.8)'; roundRect(mx, my, mw, mh, 0.18 * s); cx.fill();
+    var fg = cx.createLinearGradient(0, my + mh, 0, my); fg.addColorStop(0, '#c9a14a'); fg.addColorStop(1, '#f4d35e');
+    cx.save(); roundRect(mx, my, mw, mh, 0.18 * s); cx.clip(); cx.fillStyle = fg; cx.fillRect(mx, my + mh * (1 - f), mw, mh * f); cx.restore();
+    cx.strokeStyle = '#f4d35e'; roundRect(mx, my, mw, mh, 0.18 * s); cx.stroke();
+    if (s > 14) { cx.fillStyle = f > 0.55 ? '#1a3a5c' : '#fff'; cx.font = '800 ' + (0.36 * s) + 'px system-ui'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(dollars ? '$' + Math.round(shown) : Math.round(shown), p.x, my + mh / 2); }
+  }
+
+  function drawFut(k, p) {
+    var s = p.s, h = 2.6 * s, y = FUT[k];
+    cx.fillStyle = '#e8c56a'; cx.fillRect(p.x - 0.05 * s, p.y - h, 0.1 * s, h);
+    cx.fillStyle = done ? '#f4d35e' : 'rgba(244,211,94,.55)';
+    cx.beginPath(); cx.moveTo(p.x + 0.05 * s, p.y - h); cx.lineTo(p.x + 1.4 * s, p.y - h + 0.35 * s); cx.lineTo(p.x + 0.05 * s, p.y - h + 0.7 * s); cx.fill();
+    if (walked && p.dz > 3 && k === futZ.findIndex(function (z) { return z - cam.z > 3; })) {
+      var label = (y === YEARS ? 'Age 65' : 'Year ' + y), val = fmt(future(per, y));
+      cx.textAlign = 'left'; cx.textBaseline = 'bottom'; cx.fillStyle = '#fff';
+      cx.font = '800 ' + Math.max(11, Math.min(26, 0.5 * s)) + 'px system-ui'; var lx = Math.min(p.x + 0.15 * s, W - cx.measureText('~' + val).width - 10);
+      cx.font = '700 ' + Math.max(10, Math.min(22, 0.42 * s)) + 'px system-ui'; cx.fillText(label, lx, p.y - h - 0.12 * s);
+      cx.fillStyle = '#f4d35e'; cx.font = '800 ' + Math.max(11, Math.min(26, 0.5 * s)) + 'px system-ui'; cx.fillText('~' + val, lx, p.y - h - 0.62 * s);
+    }
+  }
+  function roundRect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+
+  // ---- UI ----
+  function paintCard() {
+    var d = DECK[idx];
+    document.getElementById('cIc').textContent = d.icon;
+    document.getElementById('cLb').textContent = d.label;
+    document.getElementById('cPt').textContent = '+' + (dollars ? '$' + d.pts : d.pts + ' credits') + ' / year';
+    document.getElementById('cNt').textContent = d.note ? d.note[dollars ? 1 : 0] : '';
+    document.getElementById('count').textContent = (idx + 1) + ' of ' + DECK.length + ' · swipe right for yes';
+  }
+  window.decide = function (yes) {
+    if (done) return;
+    var card = document.getElementById('card');
+    card.style.transform = 'translateX(' + (yes ? 120 : -120) + 'px) rotate(' + (yes ? 8 : -8) + 'deg)'; card.style.opacity = 0;
+    state[idx] = yes ? 1 : -1;
+    if (yes) { per += DECK[idx].pts; var p = proj(pathX(GAP * (idx + 1)), GAP * (idx + 1)); if (p) burst(p, DECK[idx].pts / 2); }
+    idx++;
+    setTimeout(function () {
+      if (idx >= DECK.length) { finish(); return; }
+      cam.tz = GAP * (idx + 1) - 4.5;
+      paintCard(); card.style.transition = 'none'; card.style.transform = 'translateY(14px)';
+      requestAnimationFrame(function () { card.style.transition = ''; card.style.transform = ''; card.style.opacity = 1; });
+    }, yes ? 650 : 300);
+  };
+  function finish() {
+    done = true; cam.tz = GATE - 6;
+    document.getElementById('deckUI').style.display = 'none';
+    document.getElementById('sum').style.display = 'block';
+    paintSum();
+  }
+  function paintSum() {
+    document.getElementById('sumH').textContent = per ? 'You’re on your way: ' + fmt(per) + ' a year.' : 'Your path starts with your welcome ' + (dollars ? '$25' : '25 credits') + '.';
+    document.getElementById('sumS').textContent = 'Your rewards are invested, so every step adds up. Keep walking the path and it could grow to';
+    var b = document.querySelector('#sum .big'); if (!b) { b = document.createElement('div'); b.className = 'big'; document.getElementById('sumS').after(b); }
+    b.textContent = '~' + fmt(future(per, YEARS)) + ' by 65';
+  }
+    window.walkOn = function () {
+    if (walked) { location.reload(); return; }
+    walked = true; cam.th = 2.2; futZ.forEach(function (fz, k) { setTimeout(function () { cam.tz = fz - 9; }, k * 1900); });
+    document.getElementById('goBtn').textContent = 'Start over';
+  };
+  window.setUnit = function (d) {
+    dollars = d; document.getElementById('uC').classList.toggle('on', !d); document.getElementById('uD').classList.toggle('on', d);
+    if (!done) paintCard(); else paintSum();
+  };
+
+  // swipe the card
+  (function () {
+    var card = document.getElementById('card'), x0 = null, dx = 0;
+    card.addEventListener('pointerdown', function (e) { x0 = e.clientX; dx = 0; card.style.transition = 'none'; card.setPointerCapture(e.pointerId); });
+    card.addEventListener('pointermove', function (e) { if (x0 === null) return; dx = e.clientX - x0; card.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 20 + 'deg)'; });
+    card.addEventListener('pointerup', function () { if (x0 === null) return; x0 = null; card.style.transition = ''; if (dx > 80) decide(true); else if (dx < -80) decide(false); else card.style.transform = ''; });
+  })();
+
+  size(); setUnit(dollars); paintCard(); requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
