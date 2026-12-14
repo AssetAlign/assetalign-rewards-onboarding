@@ -206,6 +206,24 @@
   .grow-tile { display:flex; align-items:center; gap:10px; margin:4px 0 12px; padding:10px 12px; border-radius:10px; background:#fbf6e6; border:0.5px solid rgba(200,168,75,0.45); font-size:13px; color:#5c4a12; line-height:1.4; }
   .grow-tile b { color:#1a3a5c; }
   .grow-tile svg { flex:none; }
+
+  /* 2026-12-14, per Alex: "how it works" screen (screen 2). Source: ../how2/. Ids prefixed hw. */
+  #s2 .content { padding-top: 6px; }
+  .hw-viz { margin: 2px -6px 0; }
+  .hw-viz svg { width: 100%; max-width: 280px; margin: 0 auto; height: auto; display: block; overflow: visible; }
+  .hw-steps { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .hw-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: #333; opacity: 0; transform: translateY(6px); transition: opacity .45s, transform .45s; }
+  .hw-steps li.on { opacity: 1; transform: none; }
+  .hw-num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .hw-steps li:last-child .hw-num { background: #c8a84b; color: #14213d; }
+  .hw-steps b { color: #1a3a5c; }
+  .hw-uses { margin-top: 12px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  .hw-uses.on { opacity: 1; transform: none; }
+  .hw-uses-h { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-bottom: 6px; }
+  .hw-use-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .hw-use { background: #fff; border: 0.5px solid #e0ddd6; border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 11.5px; line-height: 1.3; color: #1a3a5c; font-weight: 600; }
+  .hw-use svg { display: block; margin: 0 auto 4px; }
+  .lbl { font-size: 10.5px; font-weight: 600; fill: #8a6d1f; }
   .landed { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px; background: #f4f9f1; border: 0.5px solid rgba(46,125,50,0.25); font-size: 13px; color: #2e5d32; opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; }
   .landed.on { opacity: 1; transform: none; }
   .landed b { color: #1b4d20; }
@@ -421,8 +439,97 @@
         </div>
       </section>
 
-      <!-- 2. Is this you? Basics carried over, one tap to confirm = account created. -->
+      <!-- 2. How it works. 2026-12-14, per Alex: where the credits come from, right after the opener. -->
       <section class="screen" id="s2">
+        <div class="content">
+          <div class="eyebrow">How it works</div>
+          <div class="h">Less spent on ads. More in your account.</div>
+          <div class="hw-viz">
+      <svg id="hwviz" viewBox="0 0 360 310" role="img" aria-label="A circle of four: financial companies work with AssetAlign instead of spending on ads, AssetAlign puts rewards in your account, your account grows for you, and your financial decisions go back to the companies.">
+        <circle cx="180" cy="152" r="105" fill="none" stroke="#ebe7dc" stroke-width="12"/>
+        <path id="hwa1" d="M180 47 A105 105 0 0 1 285 152" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path id="hwa2" d="M285 152 A105 105 0 0 1 180 257" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path id="hwa3" d="M180 257 A105 105 0 0 1 75 152" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path id="hwa4" d="M75 152 A105 105 0 0 1 180 47" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(254.2 77.8) rotate(45)"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(254.2 226.2) rotate(135)"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(105.8 226.2) rotate(225)"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(105.8 77.8) rotate(-45)"/>
+        <text class="lbl" x="300" y="60" text-anchor="middle">instead</text>
+        <text class="lbl" x="300" y="73" text-anchor="middle">of ads</text>
+        <text class="lbl" x="300" y="248" text-anchor="middle">rewards</text>
+        <text class="lbl" x="60" y="248" text-anchor="middle">grows</text>
+        <text class="lbl" x="60" y="261" text-anchor="middle">for you</text>
+        <text class="lbl" x="60" y="60" text-anchor="middle">your</text>
+        <text class="lbl" x="60" y="73" text-anchor="middle">decisions</text>
+        <g id="hwads" transform="translate(180 152)">
+          <g id="hwtv">
+            <line x1="-9" y1="-30" x2="0" y2="-21" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="9" y1="-30" x2="0" y2="-21" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="-27" y="-21" width="54" height="38" rx="6" fill="#4a5568"/>
+            <rect x="-22" y="-16" width="44" height="28" rx="3" fill="#ecEAe4"/>
+            <text y="3" text-anchor="middle" font-size="11" font-weight="800" fill="#6b7280">AD</text>
+            <line x1="-12" y1="17" x2="-16" y2="24" stroke="#4a5568" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="12" y1="17" x2="16" y2="24" stroke="#4a5568" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <path id="hwstrike" d="M34 0 A34 34 0 1 1 -34 0 A34 34 0 1 1 34 0 M-24 -24 L24 24" fill="none" stroke="#b4492f" stroke-width="4" stroke-linecap="round" stroke-dasharray="282" stroke-dashoffset="282"/>
+        </g>
+        <g id="hwcoins"></g>
+        <g transform="translate(180 47)">
+          <circle r="39" fill="#1a3a5c"/>
+          <path d="M-12 -19 L0 -26 L12 -19 Z" fill="#c8a84b"/>
+          <rect x="-10" y="-17" width="4" height="12" fill="#f5f5f3"/><rect x="-2" y="-17" width="4" height="12" fill="#f5f5f3"/><rect x="6" y="-17" width="4" height="12" fill="#f5f5f3"/>
+          <rect x="-13" y="-4" width="26" height="3" fill="#c8a84b"/>
+          <text y="11" text-anchor="middle" font-size="9.5" font-weight="600" fill="#f5f5f3">Financial</text>
+          <text y="22" text-anchor="middle" font-size="9.5" font-weight="600" fill="#f5f5f3">companies</text>
+        </g>
+        <g transform="translate(285 152)">
+          <circle r="39" fill="#fff" stroke="#1a3a5c" stroke-width="2"/>
+          <g transform="translate(0 -4)">
+            <circle cx="-6" cy="0" r="8" fill="none" stroke="#1a3a5c" stroke-width="2.2"/>
+            <circle cx="6" cy="0" r="8" fill="none" stroke="#3a7bd5" stroke-width="2.2"/>
+            <circle cx="0" cy="-10" r="8" fill="none" stroke="#3a9b5c" stroke-width="2.2"/>
+          </g>
+          <text y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a3a5c">AssetAlign</text>
+        </g>
+        <g transform="translate(180 257)">
+          <clipPath id="hwacctClip"><circle r="37.5"/></clipPath>
+          <circle r="39" fill="#fff" stroke="#c8a84b" stroke-width="2.5"/>
+          <rect id="hwfill" x="-40" y="40" width="80" height="0" fill="#c8a84b" opacity=".75" clip-path="url(#hwacctClip)"/>
+          <polyline id="hwgrow" points="-18,4 -8,-2 0,0 9,-9 18,-16" fill="none" stroke="#27500a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/>
+          <text y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1a3a5c">Your</text>
+          <text y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#1a3a5c">account</text>
+        </g>
+        <g transform="translate(75 152)">
+          <circle r="39" fill="#fff" stroke="#1a3a5c" stroke-width="2"/>
+          <circle cy="-12" r="8" fill="#1a3a5c"/>
+          <path d="M-14 8 Q-14 -2 0 -2 Q14 -2 14 8 Z" fill="#1a3a5c"/>
+          <text y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#1a3a5c">You</text>
+        </g>
+      </svg>
+          </div>
+          <ol class="hw-steps">
+            <li><span class="hw-num">1</span><span>Financial companies pay for <b>ads</b> to find new customers.</span></li>
+            <li><span class="hw-num">2</span><span>With <b>AssetAlign</b>, they meet you when you’re already making a financial decision, so the ad isn’t needed.</span></li>
+            <li><span class="hw-num">3</span><span>Part of that ad money goes into <b>your account</b> as credits, invested for potential growth.</span></li>
+          </ol>
+          <div class="hw-uses" id="hwuses">
+            <div class="hw-uses-h">What your credits can go toward</div>
+            <div class="hw-use-row">
+        <div class="hw-use"><svg width="26" height="26" viewBox="0 0 26 26"><polyline points="3,19 9,13 14,16 23,6" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,6 23,6 23,12" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep it invested</div>
+        <div class="hw-use"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="3" width="14" height="20" rx="2" fill="none" stroke="#1a3a5c" stroke-width="2"/><line x1="9" y1="9" x2="17" y2="9" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="13" x2="17" y2="13" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="17" x2="14" y2="17" stroke="#c8a84b" stroke-width="2"/></svg>Your will and estate plan</div>
+        <div class="hw-use"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="9" r="4.5" fill="none" stroke="#1a3a5c" stroke-width="2"/><path d="M4.5 22 Q4.5 15 13 15 Q21.5 15 21.5 22" fill="none" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/></svg>Advice from a vetted advisor</div>
+      </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-p" onclick="next()">Got it →</button>
+          <div class="fine" style="margin-top:8px">AssetAlign is paid by its partners. Credits are subject to program terms. Investment growth is not guaranteed.</div>
+        </div>
+      </section>
+
+      <!-- 3. Is this you? Basics carried over, one tap to confirm = account created. -->
+      <section class="screen" id="s3">
         <div class="content">
           <div class="grow-tile"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><polyline points="2,19 10,14 17,15 24,8 32,3" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="3" r="2.2" fill="#2e7d32"/></svg><span><b>Your credits don’t just sit there.</b> Your 25 welcome credits are invested for potential growth as soon as your account is set up.</span></div>
           <div class="eyebrow">Your account</div>
@@ -444,7 +551,7 @@
 
       <!-- 3. Where you are: the decision deck. 2026-12-11, per Alex: frame it as "let's take a look at where you are and
            what decisions you're already making"; the welcome-credits confirmation lands here now. -->
-      <section class="screen" id="s3">
+      <section class="screen" id="s4">
         <div class="content">
           <div class="landed" id="landed">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
           <div class="h">Let’s take a look at where you are.</div>
@@ -462,7 +569,7 @@
       </section>
 
       <!-- 4. The number. -->
-      <section class="screen" id="s4">
+      <section class="screen" id="s5">
         <div class="content">
           <div class="landed" id="landed4" style="display:none">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
           <div class="eyebrow" id="s4e">Your number</div>
@@ -508,7 +615,7 @@
 
       <!-- 5. One tap, at the end (moved here 2026-12-11, per Alex: it felt out of place up front). Sets the goal the
            dashboard leads with. -->
-      <section class="screen" id="s5">
+      <section class="screen" id="s6">
         <div class="content">
           <div class="eyebrow">One last tap</div>
           <div class="h">Before we set up your dashboard, let’s find out what you’re focused on right now.</div>
@@ -558,7 +665,7 @@
 
   ];
   var S = { step: 1, goal: null, picks: {}, i: 0, credits: 0 };
-  var TOTAL = 5;
+  var TOTAL = 6;
   document.getElementById('segs').innerHTML = new Array(TOTAL + 1).join('<div class="ps"></div>');
 
 
@@ -669,14 +776,15 @@
   setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 1500);
 
   function show(n) {
-    if (HOOK === 'missed' && n === 3) n = S.step > 3 ? 2 : 4;  // 2026-12-12: the quick check already asked these
+    if (HOOK === 'missed' && n === 4) n = S.step > 4 ? 3 : 5;  // 2026-12-12: the quick check already asked these
     S.step = n;
     document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('on'); });
     document.getElementById('s' + n).classList.add('on');
     document.querySelectorAll('#segs .ps').forEach(function (p, i) { p.className = 'ps' + (i < n - 1 ? ' done' : i === n - 1 ? ' active' : ''); });
     document.getElementById('back').classList.toggle('on', n > 1);
-    if (n === 3) renderDeck();
-    if (n === 4) renderNumber();
+    if (n === 2 && window.hwPlay) hwPlay();
+    if (n === 4) renderDeck();
+    if (n === 5) renderNumber();
     var c = document.querySelector('#s' + n + ' .content'); if (c) c.scrollTop = 0;
   }
   window.next = function () { show(Math.min(TOTAL, S.step + 1)); };
@@ -734,7 +842,7 @@
     var m = document.getElementById('meter'); if (S.i === 0) m.textContent = perYear();
     var deck = document.getElementById('deck'); deck.innerHTML = '';
     var rest = DECK.slice(S.i, S.i + 3);
-    if (!rest.length) { show(4); return; }
+    if (!rest.length) { show(5); return; }
     rest.slice().reverse().forEach(function (d, k) {
       var pos = rest.length - 1 - k;
       var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
@@ -833,6 +941,76 @@
     try { sessionStorage.setItem('aa_year_picks', JSON.stringify(S.picks)); } catch (e) {}
     location.href = '../dashboard-replica/?' + p.toString();
   };
+})();
+
+// ---- how it works (screen 2) ----
+(function () {
+
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById('hw' + id);
+const steps = [...document.querySelectorAll('#s2 .hw-steps li')];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers = [];
+function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+function token(pathId, delay, html, done) {
+  const path = $(pathId), len = path.getTotalLength();
+  const c = document.createElementNS(NS, 'g');
+  c.innerHTML = html; c.style.opacity = 0; $('coins').appendChild(c);
+  later(delay, () => {
+    const t0 = performance.now(), dur = 1000;
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+      const p = path.getPointAtLength(e * len);
+      c.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
+      c.style.opacity = 1;
+      if (k < 1) requestAnimationFrame(step); else { c.remove(); done && done(); }
+    })(t0);
+  });
+}
+const COIN = '<circle r="9" fill="#c8a84b" stroke="#8a6d1f" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#5c4a12">$</text>';
+const GROW = '<circle r="9" fill="#eaf3de" stroke="#27500a" stroke-width="1.5"/><path d="M-4 3 L0 -3 L4 3" fill="none" stroke="#27500a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+const CHECK = '<circle r="9" fill="#1a3a5c"/><path d="M-4 0 l3 3 l5 -6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+let filled = 0;
+function addFill() {
+  filled = Math.min(3, filled + 1);
+  const h = filled * 17;
+  const f = $('fill'); f.style.transition = 'all .4s ease'; f.setAttribute('y', 40 - h); f.setAttribute('height', h);
+}
+function lap(t) {
+  token('a1', t, COIN);
+  token('a2', t + 1100, COIN, addFill);
+  token('a3', t + 2200, GROW);
+  token('a4', t + 3300, CHECK);
+}
+function reset() {
+  timers.forEach(clearTimeout); timers = []; $('coins').innerHTML = ''; filled = 0;
+  steps.forEach(s => s.classList.remove('on')); $('uses').classList.remove('on');
+  $('fill').style.transition = 'none'; $('fill').setAttribute('y', 40); $('fill').setAttribute('height', 0);
+  $('strike').style.transition = 'none'; $('strike').style.strokeDashoffset = 282;
+  $('grow').style.transition = 'none'; $('grow').style.strokeDashoffset = 60;
+  $('tv').style.transition = 'none'; $('tv').style.opacity = 1;
+}
+function finalState() {
+  steps.forEach(s => s.classList.add('on')); $('uses').classList.add('on');
+  $('strike').style.strokeDashoffset = 0; $('tv').style.opacity = .5;
+  filled = 2; addFill(); $('grow').style.strokeDashoffset = 0;
+}
+function play() {
+  reset();
+  if (reduce) { finalState(); return; }
+  later(200, () => steps[0].classList.add('on'));
+  later(1200, () => {
+    $('strike').style.transition = 'stroke-dashoffset .7s ease'; $('strike').style.strokeDashoffset = 0;
+    $('tv').style.transition = 'opacity .6s'; $('tv').style.opacity = .5;
+  });
+  later(1800, () => steps[1].classList.add('on'));
+  lap(1900);
+  later(3000, () => steps[2].classList.add('on'));
+  later(4600, () => $('uses').classList.add('on'));
+  lap(6400);
+  later(10900, () => { $('grow').style.transition = 'stroke-dashoffset .9s ease'; $('grow').style.strokeDashoffset = 0; });
+}
+window.hwPlay = play;
 })();
 </script>
 </body>
