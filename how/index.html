@@ -38,6 +38,13 @@
   .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
   .replay { display: block; margin: 8px auto 0; background: none; border: none; color: #888; font-size: 13px; cursor: pointer; font-family: inherit; }
   .fine { font-size: 10.5px; color: #999; line-height: 1.45; margin-top: 10px; text-align: center; }
+  .uses { margin-top: 16px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  .uses.on { opacity: 1; transform: none; }
+  .uses-h { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-bottom: 8px; }
+  .use-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .use { background: #fff; border: 0.5px solid #e0ddd6; border-radius: 12px; padding: 10px 8px; text-align: center; font-size: 12px; line-height: 1.3; color: #1a3a5c; font-weight: 600; }
+  .use svg { display: block; margin: 0 auto 6px; }
+  .uses-note { font-size: 11.5px; color: #777; margin-top: 8px; text-align: center; }
   .lbl { font-size: 10.5px; font-weight: 600; fill: #8a6d1f; }
 </style>
 </head>
@@ -109,6 +116,15 @@
       <li><span class="num">2</span><span>Instead, they work with <b>AssetAlign</b> to reach you when you’re making a financial decision.</span></li>
       <li><span class="num">3</span><span>Part of what they would have spent on ads goes into <b>your account</b>, invested for potential growth.</span></li>
     </ol>
+    <div class="uses" id="uses">
+      <div class="uses-h">What you can use it for</div>
+      <div class="use-row">
+        <div class="use"><svg width="26" height="26" viewBox="0 0 26 26"><polyline points="3,19 9,13 14,16 23,6" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,6 23,6 23,12" fill="none" stroke="#27500a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep it invested</div>
+        <div class="use"><svg width="26" height="26" viewBox="0 0 26 26"><rect x="6" y="3" width="14" height="20" rx="2" fill="none" stroke="#1a3a5c" stroke-width="2"/><line x1="9" y1="9" x2="17" y2="9" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="13" x2="17" y2="13" stroke="#c8a84b" stroke-width="2"/><line x1="9" y1="17" x2="14" y2="17" stroke="#c8a84b" stroke-width="2"/></svg>Your will and estate plan</div>
+        <div class="use"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="9" r="4.5" fill="none" stroke="#1a3a5c" stroke-width="2"/><path d="M4.5 22 Q4.5 15 13 15 Q21.5 15 21.5 22" fill="none" stroke="#1a3a5c" stroke-width="2" stroke-linecap="round"/></svg>Advice from a vetted advisor</div>
+      </div>
+      <div class="uses-note">Your rewards stay working for your financial future.</div>
+    </div>
     <button class="replay" onclick="play()">↻ Replay</button>
   </div>
   <div class="actions">
@@ -155,14 +171,14 @@ function lap(t) {
 }
 function reset() {
   timers.forEach(clearTimeout); timers = []; $('coins').innerHTML = ''; filled = 0;
-  steps.forEach(s => s.classList.remove('on'));
+  steps.forEach(s => s.classList.remove('on')); $('uses').classList.remove('on');
   $('fill').style.transition = 'none'; $('fill').setAttribute('y', 40); $('fill').setAttribute('height', 0);
   $('strike').style.transition = 'none'; $('strike').style.strokeDashoffset = 70;
   $('grow').style.transition = 'none'; $('grow').style.strokeDashoffset = 60;
   $('ads').style.transition = 'none'; $('ads').style.opacity = 1;
 }
 function finalState() {
-  steps.forEach(s => s.classList.add('on'));
+  steps.forEach(s => s.classList.add('on')); $('uses').classList.add('on');
   $('strike').style.strokeDashoffset = 0; $('ads').style.opacity = .5;
   filled = 2; addFill(); $('grow').style.strokeDashoffset = 0;
 }
@@ -177,6 +193,7 @@ function play() {
   later(1800, () => steps[1].classList.add('on'));
   lap(1900);
   later(3000, () => steps[2].classList.add('on'));
+  later(4600, () => $('uses').classList.add('on'));
   lap(6400);
   later(10900, () => { $('grow').style.transition = 'stroke-dashoffset .9s ease'; $('grow').style.strokeDashoffset = 0; });
 }
