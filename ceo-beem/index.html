@@ -554,8 +554,8 @@
       <section class="screen" id="s4">
         <div class="content">
           <div class="landed" id="landed">✓ <span><b>Your 25 welcome credits are in,</b> invested for potential growth.</span></div>
-          <div class="h">Let’s take a look at where you are.</div>
-          <div class="sub" style="margin-top:4px;">Which of these are on your list this year? Each one earns credits when you do it through AssetAlign.</div>
+          <div class="h">Here are some common financial decisions people make.</div>
+          <div class="sub" style="margin-top:4px;">Which ones do you already do, or should do this year? Each one earns credits when you do it through AssetAlign.</div>
           <div class="meter"><span class="mk">You could earn</span><span><span class="mv" id="meter">0</span> <span class="mk">credits a year</span></span></div>
           <div class="deck" id="deck"></div>
           <div class="deck-count" id="deckCount"></div>
@@ -657,8 +657,10 @@
     { id: 'car', icon: '🚗', label: 'Requote your car insurance', pts: 20, note: '10 credits each time, twice a year' },
     { id: 'life', icon: '🛡️', label: 'Check your life insurance', pts: 10 },
     { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
-    { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
-    { id: 'benefits', icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
+    // 2026-12-14, per Alex: swapped out the 401(k) check and open enrollment (not ours to act on) for decisions
+    // our partners cover: a will (estate partner) and a credit report check.
+    { id: 'will', icon: '📜', label: 'Make or update your will', pts: 10 },
+    { id: 'credit', icon: '🔎', label: 'Check your credit report', pts: 10 },
     { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 }
     // 2026-12-11, per Alex: cut two cards. Home/renters requote (same action as car) and the yearly Financial
     // Checkup (our own term; means nothing to someone coming in cold). Both still live on the dashboard.
