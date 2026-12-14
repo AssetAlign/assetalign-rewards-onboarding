@@ -9,6 +9,7 @@
 <!-- 2026-12-14, per Alex: one tutorial screen for members. Three sentences + one visual.
      v2 same day, per Alex: a circle with AssetAlign in it: companies -> AssetAlign (instead of ads) -> rewards
      to you -> your decisions -> back to companies. Ads sit crossed out in the middle.
+     v3 same day, per Alex: four icons on the circle: companies -> AssetAlign -> your account -> you -> companies.
      Keep the "paid by partners" fine print (promoter disclosure). Wording: "financial decisions",
      "invested for potential growth". -->
 <style>
@@ -46,31 +47,31 @@
     <div class="eyebrow">How it works</div>
     <div class="h">Where your rewards come from</div>
     <div class="viz">
-      <svg id="viz" viewBox="0 0 360 300" role="img" aria-label="A circle: financial companies work with AssetAlign instead of spending on ads, AssetAlign puts rewards in your account, and your financial decisions go back to the companies.">
-        <circle cx="180" cy="150" r="105" fill="none" stroke="#ebe7dc" stroke-width="12"/>
-        <path id="a1" d="M180 45 A105 105 0 0 1 270.9 202.5" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
-        <path id="a2" d="M270.9 202.5 A105 105 0 0 1 89.1 202.5" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
-        <path id="a3" d="M89.1 202.5 A105 105 0 0 1 180 45" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
-        <!-- arrowheads at arc midpoints, pointing clockwise -->
-        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(270.9 97.5) rotate(60)"/>
-        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(180 255) rotate(180)"/>
-        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(89.1 97.5) rotate(-60)"/>
-        <!-- arc labels -->
-        <text class="lbl" x="314" y="92" text-anchor="middle">instead</text>
-        <text class="lbl" x="314" y="105" text-anchor="middle">of ads</text>
-        <text class="lbl" x="180" y="282" text-anchor="middle">rewards</text>
-        <text class="lbl" x="46" y="92" text-anchor="middle">your</text>
-        <text class="lbl" x="46" y="105" text-anchor="middle">decisions</text>
-        <!-- center: ads, crossed out -->
-        <g id="ads" transform="translate(180 148)">
+      <svg id="viz" viewBox="0 0 360 310" role="img" aria-label="A circle of four: financial companies work with AssetAlign instead of spending on ads, AssetAlign puts rewards in your account, your account grows for you, and your financial decisions go back to the companies.">
+        <circle cx="180" cy="152" r="105" fill="none" stroke="#ebe7dc" stroke-width="12"/>
+        <path id="a1" d="M180 47 A105 105 0 0 1 285 152" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path id="a2" d="M285 152 A105 105 0 0 1 180 257" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path id="a3" d="M180 257 A105 105 0 0 1 75 152" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path id="a4" d="M75 152 A105 105 0 0 1 180 47" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(254.2 77.8) rotate(45)"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(254.2 226.2) rotate(135)"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(105.8 226.2) rotate(225)"/>
+        <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(105.8 77.8) rotate(-45)"/>
+        <text class="lbl" x="300" y="60" text-anchor="middle">instead</text>
+        <text class="lbl" x="300" y="73" text-anchor="middle">of ads</text>
+        <text class="lbl" x="300" y="248" text-anchor="middle">rewards</text>
+        <text class="lbl" x="60" y="248" text-anchor="middle">grows</text>
+        <text class="lbl" x="60" y="261" text-anchor="middle">for you</text>
+        <text class="lbl" x="60" y="60" text-anchor="middle">your</text>
+        <text class="lbl" x="60" y="73" text-anchor="middle">decisions</text>
+        <g id="ads" transform="translate(180 152)">
           <rect x="-34" y="-26" width="68" height="52" rx="10" fill="#ecEAe4" stroke="#d3d0c8"/>
           <path d="M-12 -12 L6 -19 L6 3 L-12 -4 Z M-19 -12 h7 v8 h-7 Z" fill="#9a978f"/>
           <text y="17" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6b7280">Ads</text>
           <line id="strike" x1="-28" y1="-20" x2="28" y2="20" stroke="#b4492f" stroke-width="3" stroke-linecap="round" stroke-dasharray="70" stroke-dashoffset="70"/>
         </g>
         <g id="coins"></g>
-        <!-- Financial companies -->
-        <g transform="translate(180 45)">
+        <g transform="translate(180 47)">
           <circle r="39" fill="#1a3a5c"/>
           <path d="M-12 -19 L0 -26 L12 -19 Z" fill="#c8a84b"/>
           <rect x="-10" y="-17" width="4" height="12" fill="#f5f5f3"/><rect x="-2" y="-17" width="4" height="12" fill="#f5f5f3"/><rect x="6" y="-17" width="4" height="12" fill="#f5f5f3"/>
@@ -78,8 +79,7 @@
           <text y="11" text-anchor="middle" font-size="9.5" font-weight="600" fill="#f5f5f3">Financial</text>
           <text y="22" text-anchor="middle" font-size="9.5" font-weight="600" fill="#f5f5f3">companies</text>
         </g>
-        <!-- AssetAlign -->
-        <g transform="translate(270.9 202.5)">
+        <g transform="translate(285 152)">
           <circle r="39" fill="#fff" stroke="#1a3a5c" stroke-width="2"/>
           <g transform="translate(0 -4)">
             <circle cx="-6" cy="0" r="8" fill="none" stroke="#1a3a5c" stroke-width="2.2"/>
@@ -88,14 +88,19 @@
           </g>
           <text y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a3a5c">AssetAlign</text>
         </g>
-        <!-- You -->
-        <g transform="translate(89.1 202.5)">
-          <clipPath id="youClip"><circle r="37.5"/></clipPath>
+        <g transform="translate(180 257)">
+          <clipPath id="acctClip"><circle r="37.5"/></clipPath>
           <circle r="39" fill="#fff" stroke="#c8a84b" stroke-width="2.5"/>
-          <rect id="fill" x="-40" y="40" width="80" height="0" fill="#c8a84b" opacity=".75" clip-path="url(#youClip)"/>
-          <text y="-17" text-anchor="middle" font-size="10" font-weight="700" fill="#1a3a5c">You</text>
-          <polyline id="grow" points="-18,8 -8,2 0,4 9,-5 18,-12" fill="none" stroke="#27500a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/>
-          <text y="25" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1a3a5c">your account</text>
+          <rect id="fill" x="-40" y="40" width="80" height="0" fill="#c8a84b" opacity=".75" clip-path="url(#acctClip)"/>
+          <polyline id="grow" points="-18,4 -8,-2 0,0 9,-9 18,-16" fill="none" stroke="#27500a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/>
+          <text y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1a3a5c">Your</text>
+          <text y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#1a3a5c">account</text>
+        </g>
+        <g transform="translate(75 152)">
+          <circle r="39" fill="#fff" stroke="#1a3a5c" stroke-width="2"/>
+          <circle cy="-12" r="8" fill="#1a3a5c"/>
+          <path d="M-14 8 Q-14 -2 0 -2 Q14 -2 14 8 Z" fill="#1a3a5c"/>
+          <text y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#1a3a5c">You</text>
         </g>
       </svg>
     </div>
@@ -134,6 +139,7 @@ function token(pathId, delay, html, done) {
   });
 }
 const COIN = '<circle r="9" fill="#c8a84b" stroke="#8a6d1f" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#5c4a12">$</text>';
+const GROW = '<circle r="9" fill="#eaf3de" stroke="#27500a" stroke-width="1.5"/><path d="M-4 3 L0 -3 L4 3" fill="none" stroke="#27500a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 const CHECK = '<circle r="9" fill="#1a3a5c"/><path d="M-4 0 l3 3 l5 -6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 let filled = 0;
 function addFill() {
@@ -144,7 +150,8 @@ function addFill() {
 function lap(t) {
   token('a1', t, COIN);
   token('a2', t + 1100, COIN, addFill);
-  token('a3', t + 2200, CHECK);
+  token('a3', t + 2200, GROW);
+  token('a4', t + 3300, CHECK);
 }
 function reset() {
   timers.forEach(clearTimeout); timers = []; $('coins').innerHTML = ''; filled = 0;
@@ -170,9 +177,8 @@ function play() {
   later(1800, () => steps[1].classList.add('on'));
   lap(1900);
   later(3000, () => steps[2].classList.add('on'));
-  lap(5300);
-  lap(8700);
-  later(10500, () => { $('grow').style.transition = 'stroke-dashoffset .9s ease'; $('grow').style.strokeDashoffset = 0; });
+  lap(6400);
+  later(10900, () => { $('grow').style.transition = 'stroke-dashoffset .9s ease'; $('grow').style.strokeDashoffset = 0; });
 }
 play();
 </script>
