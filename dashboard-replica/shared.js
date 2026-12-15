@@ -448,6 +448,14 @@ function aaResolveSession() {
     } catch (e) {}
   }
   if (params.get('goal') !== null) patch.goalKnown = true;
+  // 2026-12-15, per Alex: onboarding now asks "What's important to you right now?" in the member's own words.
+  // ?goal= still carries one of the dashboard's goal ids (ranking unchanged); ?goal_label= / ?goal_icon= carry the
+  // words and icon they picked, shown on the goal card. A handoff without them clears any earlier label.
+  if (params.get('goal') !== null) {
+    const gl = params.get('goal_label');
+    patch.goalLabel = gl ? gl.slice(0, 60) : null;
+    patch.goalIcon = gl ? (params.get('goal_icon') || '').slice(0, 8) : null;
+  }
   let session = aaSaveSession(patch);
   // 2026-09-04 — real bug, caught while building the auto-populated
   // contact email: these defaults used to only exist on the local
