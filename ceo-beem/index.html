@@ -760,9 +760,10 @@
            dashboard leads with. -->
       <section class="screen" id="s6">
         <div class="content">
-          <div class="eyebrow">One last tap</div>
-          <div class="h">Before we set up your dashboard, let’s find out what you’re focused on right now.</div>
-          <div class="sub">Pick one. We’ll start there.</div>
+          <div class="eyebrow">Make it yours</div>
+          <div class="h">What’s important to you right now?</div>
+          <div class="sub">We’ll personalize your experience to help you make decisions and earn rewards around what matters most to you.</div>
+          <div class="sub" style="margin-top:6px;font-size:13px;color:#888;">Choose what matters most right now.</div>
           <div class="goals" id="goals"></div>
         </div>
         <div class="easy" id="easy">
@@ -797,11 +798,15 @@
   var GOALS = [
     // 2026-12-11, per Alex: people respond to getting something off their list, not goal-setting. Labels are
     // first-person to-dos; ids are unchanged so the dashboard hand-off (?goal=) still works.
-    { id: 'protect', icon: '🛡️', label: 'Make sure my family would be okay', toward: 'your family' },
-    { id: 'retire', icon: '🌅', label: 'Know I’m saving enough for later', toward: 'your retirement' },
-    { id: 'debt', icon: '💳', label: 'Get out from under my debt', toward: 'paying down your debt' },
-    { id: 'home', icon: '🏠', label: 'Save for a place of my own', toward: 'your down payment' },
-    { id: 'invest', icon: '📈', label: 'Make my money do more', toward: 'building your wealth' }
+    // 2026-12-15, per Alex: what people want, not products they need. key = the choice; id = the dashboard goal it
+    // ranks by (marketplace: own = insurance then mortgage rates, protect = life then estate, invest = advisor then
+    // estate, retire = advisor then life). No "home" id: its dashboard copy is about a down payment (RESPA).
+    { key: 'keep', id: 'own', icon: '💰', label: 'Keep more of what I earn', toward: 'keeping more of what you earn' },
+    { key: 'protect', id: 'protect', icon: '🛡️', label: 'Protect myself and my family', toward: 'protecting your family' },
+    { key: 'grow', id: 'invest', icon: '📈', label: 'Grow my savings and investments', toward: 'growing your savings' },
+    { key: 'big', id: 'retire', icon: '🧭', label: 'Prepare for a big life decision', toward: 'your next big decision' },
+    { key: 'confident', id: 'invest', icon: '😌', label: 'Feel more confident about my finances', toward: 'feeling confident about your finances' },
+    { key: 'rewards', id: 'own', icon: '✨', label: 'Discover new ways to earn rewards', toward: 'earning more rewards' }
   ];
   // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values, same order as ../ceo-goodtrust/):
   // car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
@@ -983,10 +988,10 @@
   }
 
   // 5. goal, the last screen (one tap hands off to the dashboard)
-  document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.id + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
+  document.getElementById('goals').innerHTML = GOALS.map(function (g) { return '<button class="goal" data-g="' + g.key + '"><span>' + g.icon + '</span>' + g.label + '</button>'; }).join('');
   document.getElementById('goals').addEventListener('click', function (e) {
     var b = e.target.closest('.goal'); if (!b) return;
-    S.goal = b.dataset.g;
+    S.goalKey = b.dataset.g; var gk = GOALS.filter(function (x) { return x.key === S.goalKey; })[0]; S.goal = gk ? gk.id : 'own';
     document.querySelectorAll('.goal').forEach(function (x) { x.classList.toggle('sel', x === b); });
     // 2026-12-11, per Alex: going straight from the focus pick into car insurance felt disconnected. Hand off to
     // the dashboard instead; its tour ends on "Make your first decision", which opens the car insurance check there.
@@ -1091,7 +1096,7 @@
   function approx(v) { var s = v >= 100000 ? 1000 : v >= 1000 ? 100 : 10; return Math.round(v / s) * s; }
   var shownBig = 0;
   window.renderNumber = function (toggled) {
-    var per = perYear() || 50, g = GOALS.filter(function (x) { return x.id === S.goal; })[0];
+    var per = perYear() || 50, g = GOALS.filter(function (x) { return x.key === S.goalKey; })[0];
     var adv = true;  // 2026-12-11: always the advisor view; the opening screen covers decisions only
     var dec = series(per, YEARS, false), sr = adv ? series(per, YEARS, true) : dec;
     var nEnd = approx(sr[YEARS]), n10 = approx(sr[Math.min(10, YEARS)]);
@@ -1119,7 +1124,7 @@
     p.set('per', String(perYear() || 50));  // the dashboard calculator uses the person's own yearly credits, so its number matches this one
     if (calc) p.set('calc', calc);
     p.set('employer_name', EMPLOYER);
-    p.set('goal', S.goal || 'protect'); p.set('credits', String(S.credits || 25)); p.set('advisor_skipped', '1');
+    p.set('goal', S.goal || 'protect'); var gsel = GOALS.filter(function (x) { return x.key === S.goalKey; })[0]; if (gsel) { p.set('goal_label', gsel.label); p.set('goal_icon', gsel.icon); } p.set('credits', String(S.credits || 25)); p.set('advisor_skipped', '1');
     if (startCar) p.set('first', 'car');
     if (S.plan) p.set('plan', '1');
     try { sessionStorage.setItem('aa_year_picks', JSON.stringify(S.picks)); } catch (e) {}
