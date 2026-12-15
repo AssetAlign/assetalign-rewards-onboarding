@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a5c">
+<title>AssetAlign — Your Financial Checkup</title>
+<!--
+  2026-12-15, per Alex: "we vest it every year... people have to go through their financial checkup to make sure
+  they are on track every year... structure it so we are walking the people through all the clicks, like re check,
+  check rates etc."
+  Prototype of the yearly Financial Checkup. Every step is one real click. A step counts once it is done OR marked
+  "doesn't apply / not right now": vesting rewards reviewing, never buying or switching (anti-rebating, RESPA).
+  Defaults until Alex decides: unvested rewards carry to the next checkup (they do not expire); the $25 welcome
+  reward vests at the first checkup. Amount from ?vest= (default 85), name from ?name=.
+  Same look as ../ceo-beem/: phone full screen; desktop = top bar, centered column, footer bar.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html, body, button { touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
+  body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+  .app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .topbar { flex: none; padding: 14px 18px 8px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .toprow { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+  .back { font-size: 14px; color: #1a3a5c; background: none; border: none; cursor: pointer; font-weight: 500; padding: 4px 0; visibility: hidden; }
+  .back.on { visibility: visible; }
+  .pill { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 11px; }
+  .progress { display: flex; gap: 4px; margin-top: 10px; }
+  .progress i { flex: 1; height: 4px; border-radius: 2px; background: #e0ddd6; transition: background .3s; }
+  .progress i.done { background: #1a3a5c; }
+  .progress i.now { background: #c8a84b; }
+  .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .screen.on { display: flex; animation: in .3s ease; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 22px 12px; }
+  .actions { flex: none; padding: 10px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin: 8px 0; }
+  .h { font-size: 24px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.015em; }
+  .sub { font-size: 14.5px; color: #555; line-height: 1.55; margin-top: 10px; }
+  .fine { font-size: 10.5px; color: #999; line-height: 1.45; margin-top: 10px; text-align: center; }
+  .ico { font-size: 34px; line-height: 1; margin: 6px 0 10px; }
+
+  .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s, opacity .2s; }
+  .btn-p:hover { background: #14304f; }
+  .btn-p:active { transform: scale(.985); }
+  .btn-p:disabled { opacity: .35; pointer-events: none; }
+  .btn-s { display: block; width: 100%; padding: 13px; background: #fff; color: #1a3a5c; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn-s:hover { border-color: #1a3a5c; }
+  .btn-g { display: block; width: 100%; padding: 10px; background: none; border: none; color: #888; font-size: 14px; cursor: pointer; margin-top: 4px; }
+
+  /* intro */
+  .vest-card { margin-top: 18px; background: #0d1f33; color: #fff; border-radius: 16px; padding: 18px 18px 16px; }
+  .vest-card .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #e8c56a; font-weight: 700; }
+  .vest-card .v { font-size: 40px; font-weight: 700; color: #e8c56a; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .vest-card .d { font-size: 13px; color: rgba(255,255,255,.75); line-height: 1.5; margin-top: 4px; }
+  .how { list-style: none; margin-top: 16px; display: grid; gap: 9px; }
+  .how li { display: flex; gap: 10px; font-size: 14px; color: #333; line-height: 1.45; }
+  .how li b { color: #1a3a5c; }
+  .how .n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+  /* step body */
+  .quote { margin-top: 12px; font-size: 15px; color: #444; font-style: italic; line-height: 1.5; }
+  .card { margin-top: 16px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 14px; padding: 14px 16px; }
+  .card .row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 0.5px solid rgba(0,0,0,0.07); font-size: 14px; }
+  .card .row:first-child { border-top: none; padding-top: 2px; }
+  .card .row span:last-child { color: #1a3a5c; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { padding: 10px 14px; border-radius: 999px; border: 1px solid #d9d5cc; background: #fff; font-size: 14px; color: #1a1a1a; cursor: pointer; }
+  .chip.on { background: #eaf3de; border-color: #3b6d11; color: #27500a; font-weight: 600; }
+  .result { display: none; margin-top: 16px; border-radius: 14px; padding: 14px 16px; background: #eaf3de; border: 0.5px solid rgba(59,109,17,.35); color: #27500a; font-size: 14px; line-height: 1.5; }
+  .result.on { display: block; animation: in .3s ease; }
+  .result b { color: #1b4d20; }
+  .working { display: none; margin-top: 16px; font-size: 14px; color: #777; }
+  .working.on { display: flex; align-items: center; gap: 10px; }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #e0ddd6; border-top-color: #1a3a5c; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .earned-note { margin-top: 12px; font-size: 12.5px; color: #8a6d1f; }
+
+  /* done */
+  .done-wrap { text-align: center; padding-top: 10px; }
+  .badge { width: 74px; height: 74px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 38px; display: flex; align-items: center; justify-content: center; margin: 8px auto 14px; box-shadow: 0 10px 26px rgba(46,125,50,.3); animation: pop .5s ease; }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .bignum { font-size: 46px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .list { text-align: left; margin-top: 18px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 14px; padding: 6px 16px; }
+  .list .row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 0.5px solid rgba(0,0,0,0.07); font-size: 14px; }
+  .list .row:first-child { border-top: none; }
+  .list .st { margin-left: auto; font-size: 12px; font-weight: 600; color: #3b6d11; white-space: nowrap; }
+  .list .st.na { color: #999; font-weight: 500; }
+
+  @media (max-width: 560px) and (max-height: 700px) {
+    .h { font-size: 21px; } .sub { font-size: 13.5px; } .ico { font-size: 28px; margin: 2px 0 6px; }
+    .vest-card .v { font-size: 34px; }
+  }
+
+  /* Desktop: same pattern as the Beem onboarding (top bar, centered column, footer bar). */
+  @media (min-width: 561px) {
+    .content, .actions, .topbar { padding-left: max(24px, calc((100% - 600px) / 2)); padding-right: max(24px, calc((100% - 600px) / 2)); }
+  }
+  @media (min-width: 900px) {
+    .topbar { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; align-items: center; column-gap: 24px; padding: 18px 40px; border-bottom: 1px solid #e6e3dc; background: #fff; }
+    .toprow { display: contents; }
+    .back { grid-column: 1; grid-row: 1; justify-self: start; font-size: 15px; }
+    .progress { grid-column: 2; grid-row: 1; margin: 0; }
+    .progress i { height: 6px; border-radius: 3px; }
+    .pill { grid-column: 3; grid-row: 1; justify-self: end; font-size: 13px; }
+    .content { padding: max(28px, 5vh) max(48px, calc((100% - 640px) / 2)) 24px; }
+    .h { font-size: 36px; line-height: 1.18; letter-spacing: -0.02em; }
+    .sub { font-size: 17px; }
+    .quote { font-size: 17px; }
+    .how li, .card .row, .list .row, .result { font-size: 15.5px; }
+    .actions { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; padding: 16px max(40px, calc((100% - 1080px) / 2)); border-top: 1px solid #e6e3dc; background: #fff; }
+    .actions .btn-p, .actions .btn-s { width: auto; min-width: 220px; padding: 14px 26px; margin: 0; }
+    .actions .btn-g { width: auto; margin: 0 auto 0 0; }
+    .actions .fine { margin: 0 auto 0 0; text-align: left; max-width: 520px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="toprow">
+      <button class="back" id="back" onclick="prev()">‹ Back</button>
+      <div class="pill" id="pill">$85 ready to vest</div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <div id="screens"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  var NAME = (qs.get('name') || 'Sarah').slice(0, 30);
+  var VEST = Math.max(0, Math.min(100000, parseInt(qs.get('vest'), 10) || 85));
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // Each step: one real click. kind: 'check' (run a check), 'confirm' (look and confirm), 'choose' (pick one).
+  // Any answer counts as reviewed; nothing here asks anyone to buy or switch.
+  var STEPS = [
+    { id: 'life', icon: '🗓️', title: 'Anything change this year?', quote: 'A lot can happen in a year.',
+      kind: 'chips', chips: ['Moved', 'Got married', 'New baby', 'New job', 'Bought a car', 'Nothing big'],
+      result: 'Got it. We’ll keep this in mind as you go through the rest.' },
+    { id: 'car', icon: '🚗', title: 'Car insurance', quote: '“I want to make sure I’m not overpaying for my car insurance.”',
+      kind: 'check', action: 'Re-check my rate', working: 'Checking rates from 100+ carriers…',
+      result: '<b>Checked.</b> Your quotes are waiting on your dashboard. Switching is up to you, and you’re rewarded either way.',
+      skip: 'I don’t have a car' },
+    { id: 'home', icon: '🏠', title: 'Home or renters insurance', quote: '“I’d like to know I’m still getting a fair price.”',
+      kind: 'check', action: 'Re-check my rate', working: 'Checking home and renters rates…',
+      result: '<b>Checked.</b> Your quotes are on your dashboard whenever you want to look.', skip: 'Doesn’t apply to me' },
+    { id: 'lifeins', icon: '🛡️', title: 'Life insurance', quote: '“I want to know my family would be taken care of if something happened to me.”',
+      kind: 'check', action: 'See if my coverage still fits', working: 'Looking at coverage for your situation…',
+      result: '<b>Done.</b> We saved a coverage estimate to your dashboard. No application, no commitment.', skip: 'Not right now' },
+    { id: 'benef', icon: '👨‍👩‍👧', title: 'Beneficiaries', quote: '“I’m not sure who’s still listed on my accounts.”',
+      kind: 'confirm', rows: [['401(k)', 'Jamie (spouse)'], ['Life insurance', 'Jamie (spouse)'], ['Bank account', 'No one listed']],
+      action: 'Looks right', alt: 'Something needs updating',
+      result: '<b>Confirmed.</b> Thanks for checking. This is one of the most overlooked parts of a financial life.',
+      altResult: '<b>Noted.</b> We added a reminder with the steps to update it on your dashboard.' },
+    { id: 'will', icon: '📜', title: 'Your will', quote: '“I’ve been meaning to put a will in place for my family.”',
+      kind: 'choose', options: ['I have one and it’s up to date', 'I’d like to get mine set up', 'Not right now'],
+      result: 'Got it. If you want to set one up, it’s waiting on your dashboard.' },
+    { id: 'credit', icon: '🔎', title: 'Your credit', quote: '“I’d like to know where my credit stands.”',
+      kind: 'check', action: 'Check my credit', working: 'Checking your credit report…',
+      result: '<b>Done.</b> Checking your own credit doesn’t affect your score. Your report is on your dashboard.', skip: 'Not right now' },
+    { id: 'mortgage', icon: '🏡', title: 'Mortgage rates', quote: '“I’m curious if I could be getting a better mortgage rate.”',
+      kind: 'check', action: 'Check today’s rates', working: 'Comparing today’s rates…',
+      result: '<b>Checked.</b> Today’s rates are on your dashboard. Nothing to apply for.', skip: 'I don’t own a home' },
+    { id: 'taxes', icon: '🧾', title: 'Taxes', quote: '“I just want my taxes done without the stress.”',
+      kind: 'choose', options: ['Already filed', 'I have a plan for this year', 'I could use some help'],
+      result: 'Got it. If you want help, a tax partner is on your dashboard.' },
+    { id: 'advisor', icon: '🤝', title: 'Plan check in', quote: '“I’d love to know if I’m actually on track.”',
+      kind: 'choose', options: ['Book a check in with an advisor', 'Skip this year'],
+      result: 'Got it. This one is always optional.' }
+  ];
+
+  var S = { i: -1, answers: {} };
+  var screens = document.getElementById('screens');
+
+  function progressRender() {
+    var p = document.getElementById('progress');
+    p.innerHTML = STEPS.map(function (s, k) { return '<i class="' + (S.answers[s.id] ? 'done' : (k === S.i ? 'now' : '')) + '"></i>'; }).join('');
+    var left = STEPS.filter(function (s) { return !S.answers[s.id]; }).length;
+    document.getElementById('pill').textContent = S.i >= STEPS.length ? '$' + VEST.toLocaleString() + ' vested' : (left ? left + ' to go · $' + VEST.toLocaleString() + ' ready to vest' : 'All reviewed');
+    document.getElementById('back').classList.toggle('on', S.i >= 0 && S.i < STEPS.length);
+  }
+
+  function introHtml() {
+    return '<section class="screen on"><div class="content">' +
+      '<div class="eyebrow">Your yearly Financial Checkup</div>' +
+      '<div class="h">Hi ' + esc(NAME) + ', it’s time to lock in this year’s rewards.</div>' +
+      '<div class="sub">Ten quick steps, about 10 minutes. You don’t have to buy or switch anything. Just take a look.</div>' +
+      '<div class="vest-card"><div class="k">Ready to vest</div><div class="v">$' + VEST.toLocaleString() + '</div>' +
+      '<div class="d">Everything you earned this year. When you finish, it vests and is invested for potential growth.</div></div>' +
+      '<ul class="how">' +
+      '<li><span class="n">1</span><span>Go through each step. <b>Do it, or tell us it doesn’t apply.</b> Both count.</span></li>' +
+      '<li><span class="n">2</span><span>Finish all ten and <b>your rewards vest.</b></span></li>' +
+      '<li><span class="n">3</span><span>Not done yet? <b>Nothing is lost.</b> Your rewards wait for you.</span></li>' +
+      '</ul></div>' +
+      '<div class="actions"><button class="btn-p" onclick="go(0)">Start my checkup →</button>' +
+      '<div class="fine">Prototype. Rewards vest when every step is reviewed. Investment growth is not guaranteed. See program terms.</div></div></section>';
+  }
+
+  function stepHtml(s, k) {
+    var a = S.answers[s.id];
+    var h = '<section class="screen on"><div class="content">' +
+      '<div class="eyebrow">Step ' + (k + 1) + ' of ' + STEPS.length + '</div>' +
+      '<div class="ico">' + s.icon + '</div><div class="h">' + s.title + '</div>' +
+      '<div class="quote">' + s.quote + '</div>';
+    if (s.kind === 'chips') {
+      h += '<div class="chips">' + s.chips.map(function (c) {
+        var on = a && a.picks && a.picks.indexOf(c) > -1;
+        return '<button class="chip' + (on ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('') + '</div>';
+    }
+    if (s.kind === 'confirm') {
+      h += '<div class="card">' + s.rows.map(function (r) { return '<div class="row"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>';
+    }
+    h += '<div class="working" id="working"><span class="spin"></span>' + (s.working || '') + '</div>';
+    h += '<div class="result' + (a ? ' on' : '') + '" id="result">' + (a ? (a.text || s.result) : '') + '</div>';
+    h += '</div><div class="actions">';
+    var nextLabel = k === STEPS.length - 1 ? 'Finish my checkup →' : 'Next →';
+    if (a) {
+      h += '<button class="btn-p" onclick="go(' + (k + 1) + ')">' + nextLabel + '</button>';
+    } else if (s.kind === 'check') {
+      h += '<button class="btn-p" id="act">' + s.action + ' →</button><button class="btn-g" id="skip">' + s.skip + '</button>';
+    } else if (s.kind === 'confirm') {
+      h += '<button class="btn-p" id="act">' + s.action + '</button><button class="btn-s" id="alt">' + s.alt + '</button>';
+    } else if (s.kind === 'choose') {
+      h += s.options.map(function (o, j) { return '<button class="' + (j === 0 ? 'btn-p' : 'btn-s') + '" data-o="' + j + '">' + o + '</button>'; }).join('');
+    } else if (s.kind === 'chips') {
+      h += '<button class="btn-p" id="act" disabled>Continue →</button>';
+    }
+    return h + '</div></section>';
+  }
+
+  function finishHtml() {
+    var rows = STEPS.map(function (s) {
+      var a = S.answers[s.id]; var na = a && a.na;
+      return '<div class="row"><span>' + s.icon + '</span><span>' + s.title + '</span><span class="st' + (na ? ' na' : '') + '">' + (na ? 'Reviewed' : '✓ Done') + '</span></div>';
+    }).join('');
+    return '<section class="screen on"><div class="content"><div class="done-wrap">' +
+      '<div class="badge">✓</div><div class="h">Checkup complete. Nice work, ' + esc(NAME) + '.</div>' +
+      '<div class="bignum">$' + VEST.toLocaleString() + ' vested</div>' +
+      '<div class="sub">It’s now invested for potential growth. Your next checkup opens a year from today, and we’ll remind you before then.</div>' +
+      '<div class="list">' + rows + '</div></div></div>' +
+      '<div class="actions"><button class="btn-p" onclick="toDash()">Back to my dashboard →</button>' +
+      '<div class="fine">Prototype. Illustrative amounts. Investment growth is not guaranteed and investments can lose value. See program terms.</div></div></section>';
+  }
+
+  function wire(s) {
+    var act = document.getElementById('act'), skip = document.getElementById('skip'), alt = document.getElementById('alt');
+    function answer(text, na, extra) {
+      S.answers[s.id] = Object.assign({ text: text, na: !!na }, extra || {});
+      render();
+    }
+    if (s.kind === 'check') {
+      if (act) act.onclick = function () {
+        act.disabled = true; if (skip) skip.style.visibility = 'hidden';
+        document.getElementById('working').classList.add('on');
+        setTimeout(function () { answer(s.result, false); }, 1400);
+      };
+      if (skip) skip.onclick = function () { answer('No problem. Marked as reviewed.', true); };
+    }
+    if (s.kind === 'confirm') {
+      act.onclick = function () { answer(s.result, false); };
+      alt.onclick = function () { answer(s.altResult, false); };
+    }
+    if (s.kind === 'choose') {
+      [].forEach.call(document.querySelectorAll('[data-o]'), function (b) {
+        b.onclick = function () { var j = +b.dataset.o; answer(s.result, j === s.options.length - 1 && /not right now|skip/i.test(s.options[j])); };
+      });
+    }
+    if (s.kind === 'chips') {
+      var picks = [];
+      [].forEach.call(document.querySelectorAll('.chip'), function (c) {
+        c.onclick = function () {
+          var v = c.dataset.c;
+          if (v === 'Nothing big') { picks = ['Nothing big']; }
+          else { picks = picks.filter(function (x) { return x !== 'Nothing big'; }); var i = picks.indexOf(v); if (i > -1) picks.splice(i, 1); else picks.push(v); }
+          [].forEach.call(document.querySelectorAll('.chip'), function (x) { x.classList.toggle('on', picks.indexOf(x.dataset.c) > -1); });
+          act.disabled = !picks.length;
+        };
+      });
+      act.onclick = function () { answer(s.result, false, { picks: picks.slice() }); };
+    }
+  }
+
+  function render() {
+    if (S.i < 0) screens.innerHTML = introHtml();
+    else if (S.i >= STEPS.length) screens.innerHTML = finishHtml();
+    else { screens.innerHTML = stepHtml(STEPS[S.i], S.i); if (!S.answers[STEPS[S.i].id]) wire(STEPS[S.i]); }
+    progressRender();
+  }
+  window.go = function (k) {
+    if (k >= STEPS.length && STEPS.some(function (s) { return !S.answers[s.id]; })) {
+      k = STEPS.findIndex(function (s) { return !S.answers[s.id]; });
+    }
+    S.i = k; render();
+  };
+  window.prev = function () { if (S.i > 0) { S.i--; render(); } else { S.i = -1; render(); } };
+  window.toDash = function () { location.href = '../dashboard-replica/?name=' + encodeURIComponent(NAME); };
+  render();
+})();
+</script>
+</body>
+</html>
