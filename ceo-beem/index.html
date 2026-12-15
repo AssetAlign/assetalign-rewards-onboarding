@@ -273,6 +273,7 @@
   .dcard.back1 { transform: translateY(8px) scale(.965); opacity: .7; }
   .dcard.back2 { transform: translateY(16px) scale(.93); opacity: .4; }
   .dcard .di { font-size: 38px; }
+  .dcard .dcat { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin-top: 8px; }
   .dcard .dl { font-size: 17px; font-weight: 600; color: #1a3a5c; margin-top: 10px; line-height: 1.35; }
   .dcard .dp { margin-top: 10px; font-size: 11.5px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 10px; }
   .dcard .stamp { position: absolute; top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1.5px solid; opacity: 0; }
@@ -576,9 +577,9 @@
       <section class="screen" id="s2">
         <div class="content">
           <div class="eyebrow">How it works</div>
-          <div class="h">Your financial decisions create value. Now they earn you rewards.</div>
+          <div class="h">Your financial decisions create value. Now you can share in it.</div>
           <div class="hw-viz">
-      <svg id="hwviz" viewBox="0 0 360 310" role="img" aria-label="A circle of four: financial companies work with AssetAlign instead of spending on ads, AssetAlign puts rewards in your account, your account grows for you, and your financial decisions go back to the companies.">
+      <svg id="hwviz" viewBox="0 0 360 310" role="img" aria-label="A circle of four: your financial decisions create value for financial companies, they work with AssetAlign, AssetAlign shares rewards with your account, and your rewards are invested for you.">
         <circle cx="180" cy="152" r="105" fill="none" stroke="#ebe7dc" stroke-width="12"/>
         <path id="hwa1" d="M180 47 A105 105 0 0 1 285 152" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
         <path id="hwa2" d="M285 152 A105 105 0 0 1 180 257" fill="none" stroke="#c8a84b" stroke-width="2.5" stroke-dasharray="5 6"/>
@@ -588,24 +589,22 @@
         <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(254.2 226.2) rotate(135)"/>
         <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(105.8 226.2) rotate(225)"/>
         <path d="M0 -6 L8 0 L0 6 Z" fill="#c8a84b" transform="translate(105.8 77.8) rotate(-45)"/>
-        <text class="lbl" x="300" y="60" text-anchor="middle">instead</text>
-        <text class="lbl" x="300" y="73" text-anchor="middle">of ads</text>
+        <text class="lbl" x="300" y="60" text-anchor="middle">value</text>
+        <text class="lbl" x="300" y="73" text-anchor="middle">created</text>
         <text class="lbl" x="300" y="248" text-anchor="middle">rewards</text>
         <text class="lbl" x="60" y="248" text-anchor="middle">automatically</text>
         <text class="lbl" x="60" y="261" text-anchor="middle">invested</text>
         <text class="lbl" x="60" y="60" text-anchor="middle">your</text>
         <text class="lbl" x="60" y="73" text-anchor="middle">decisions</text>
+        <!-- 2026-12-15, per Alex: center shows an exchange of value, not a crossed-out ad. Ids kept for the animation. -->
         <g id="hwads" transform="translate(180 152)">
           <g id="hwtv">
-            <line x1="-9" y1="-30" x2="0" y2="-21" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="9" y1="-30" x2="0" y2="-21" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/>
-            <rect x="-27" y="-21" width="54" height="38" rx="6" fill="#4a5568"/>
-            <rect x="-22" y="-16" width="44" height="28" rx="3" fill="#ecEAe4"/>
-            <text y="3" text-anchor="middle" font-size="11" font-weight="800" fill="#6b7280">AD</text>
-            <line x1="-12" y1="17" x2="-16" y2="24" stroke="#4a5568" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="12" y1="17" x2="16" y2="24" stroke="#4a5568" stroke-width="2.5" stroke-linecap="round"/>
+            <circle r="23" fill="#faf3df" stroke="#c8a84b" stroke-width="2"/>
+            <text y="9" text-anchor="middle" font-size="25" font-weight="700" fill="#1a3a5c">$</text>
+            <path d="M0 -5 L7 0 L0 5 Z" fill="#c8a84b" transform="translate(7.8 -32.1) rotate(10)"/>
+            <path d="M0 -5 L7 0 L0 5 Z" fill="#c8a84b" transform="translate(-7.8 32.1) rotate(190)"/>
           </g>
-          <path id="hwstrike" d="M34 0 A34 34 0 1 1 -34 0 A34 34 0 1 1 34 0 M-24 -24 L24 24" fill="none" stroke="#b4492f" stroke-width="4" stroke-linecap="round" stroke-dasharray="282" stroke-dashoffset="282"/>
+          <path id="hwstrike" d="M-32 -7 A33 33 0 0 1 6 -32.5 M32 7 A33 33 0 0 1 -6 32.5" fill="none" stroke="#c8a84b" stroke-width="3" stroke-linecap="round" stroke-dasharray="282" stroke-dashoffset="282"/>
         </g>
         <g id="hwcoins"></g>
         <g transform="translate(180 47)">
@@ -643,11 +642,11 @@
           </div>
           <ol class="hw-steps">
             <li><span class="hw-num">1</span><span>Financial companies spend <b>billions of dollars</b> every year to earn your business.<sup><a href="../sources/#src-10" target="_blank" rel="noopener">10</a></sup></span></li>
-            <li><span class="hw-num">2</span><span><b>AssetAlign</b> makes it easier for them to connect with you when you’re already making a financial decision.</span></li>
-            <li><span class="hw-num">3</span><span>You earn rewards for taking the step, like checking a rate, whether or not you buy anything. They’re <b>automatically invested</b> for your financial future.</span></li>
+            <li><span class="hw-num">2</span><span>When you make financial decisions through <b>AssetAlign</b>, our partners pay us for connecting you with their products and services.</span></li>
+            <li><span class="hw-num">3</span><span>We share a portion of that value with you through rewards that are <b>automatically invested</b> for potential long-term growth.</span></li>
           </ol>
           <div class="hw-uses" id="hwuses">
-            <div class="hw-future"><svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><polyline points="3,19 9,13 14,16 23,6" fill="none" stroke="#2e7d32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,6 23,6 23,12" fill="none" stroke="#2e7d32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Yours for your financial future.</b> Use it toward the goals and financial needs ahead of you, whenever you’re ready.</span></div>
+            <div class="hw-future"><svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><polyline points="3,19 9,13 14,16 23,6" fill="none" stroke="#2e7d32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,6 23,6 23,12" fill="none" stroke="#2e7d32" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Funded by our partners. Built for your future.</b> Turn the financial decisions you’re already making into an opportunity to build long-term wealth.</span></div>
           </div>
         </div>
         <div class="actions">
@@ -682,16 +681,16 @@
       <section class="screen" id="s4">
         <div class="content">
           <div class="landed" id="landed">✓ <span><b>Your $25 is in,</b> invested for potential growth.</span></div>
-          <div class="h">What kinds of financial decisions do you make here?</div>
-          <div class="sub" style="margin-top:4px;">Here are a few. Tap the ones you already do, or should do this year. Each one earns you real dollars when you do it through AssetAlign.</div>
+          <div class="h">You’re probably already doing some of these.</div>
+          <div class="sub" style="margin-top:4px;">From protecting your family to planning for the future, you’re always making financial decisions. Now they can earn you rewards. Pick the ones that are part of your life or on your radar.</div>
           <div class="meter"><span class="mk">You could earn</span><span><span class="mv">$</span><span class="mv" id="meter">0</span> <span class="mk">a year</span></span></div>
           <div class="deck" id="deck"></div>
           <div class="deck-count" id="deckCount"></div>
         </div>
         <div class="actions">
           <div class="choices">
-            <button class="choice r" onclick="decide('skip')">Not for me</button>
-            <button class="choice yes" onclick="decide('do')">✓ On my list</button>
+            <button class="choice r" onclick="decide('skip')">Not right now</button>
+            <button class="choice yes" onclick="decide('do')">✓ That sounds like me</button>
           </div>
         </div>
       </section>
@@ -794,16 +793,16 @@
   // 8 of the 14 decisions from ../ceo-aa/ (same per-decision values, same order as ../ceo-goodtrust/):
   // car first (it's the first win), then family protection. Actions, never purchases. No home-purchase items (RESPA).
   var DECK = [
-    { id: 'car', icon: '🚗', label: 'Requote your car insurance', pts: 20, note: '$10 each time, twice a year' },
-    { id: 'life', icon: '🛡️', label: 'See what life insurance would cost you', pts: 10 },
-    { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
+    { id: 'car', icon: '🚗', act: 'Requote your car insurance', label: '“I want to make sure I’m not overpaying for my car insurance.”', cat: 'Car insurance', pts: 20, note: '$10 each time, twice a year' },
+    { id: 'life', icon: '🛡️', act: 'See what life insurance would cost you', label: '“I want to know my family would be taken care of if something happened to me.”', cat: 'Life insurance', pts: 10 },
+    { id: 'benef', icon: '👨‍👩‍👧', act: 'Review your beneficiaries', label: '“I’m not sure who’s still listed as the beneficiary on my accounts.”', cat: 'Beneficiaries', pts: 10 },
     // 2026-12-14, per Alex: swapped out the 401(k) check and open enrollment (not ours to act on) for decisions
     // our partners cover: a will (estate partner) and a credit report check.
-    { id: 'will', icon: '📜', label: 'Get your will set up', pts: 10 },
-    { id: 'credit', icon: '🔎', label: 'Check your credit report', pts: 10 },
-    { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 },
+    { id: 'will', icon: '📜', act: 'Get your will set up', label: '“I’ve been meaning to put a will in place for my family.”', cat: 'Will', pts: 10 },
+    { id: 'credit', icon: '🔎', act: 'Check your credit report', label: '“I’d like to know where my credit stands.”', cat: 'Credit', pts: 10 },
+    { id: 'taxes', icon: '🧾', act: 'File your taxes', label: '“I just want my taxes done without the stress.”', cat: 'Taxes', pts: 10 },
     // 2026-12-14, per Alex: added. RESPA: rewards checking rates (an action), never taking a loan; needs counsel sign-off before real members see it.
-    { id: 'mortgage', icon: '🏠', label: 'Check mortgage rates', pts: 10 }
+    { id: 'mortgage', icon: '🏠', act: 'Check mortgage rates', label: '“I’m curious if I could be getting a better mortgage rate.”', cat: 'Mortgage rates', pts: 10 }
     // 2026-12-11, per Alex: cut two cards. Home/renters requote (same action as car) and the yearly Financial
     // Checkup (our own term; means nothing to someone coming in cold). Both still live on the dashboard.
 
@@ -840,7 +839,7 @@
   function msYears() { var a = parseInt(qs.get('age'), 10); return Math.max(1, Math.min(30, 65 - (a >= 22 && a <= 64 ? a : 38))); }
   (function () {
     var g = document.getElementById('msGrid'), h = '';
-    DECK.forEach(function (d) { h += '<button type="button" class="ms-t" data-id="' + d.id + '"><i>' + d.icon + '</i>' + d.label.replace(' (twice a year)', '') + '</button>'; });
+    DECK.forEach(function (d) { h += '<button type="button" class="ms-t" data-id="' + d.id + '"><i>' + d.icon + '</i>' + (d.act || d.label).replace(' (twice a year)', '') + '</button>'; });
     g.innerHTML = h;
     g.querySelectorAll('.ms-t').forEach(function (b) { b.addEventListener('click', function () {
       var id = b.getAttribute('data-id'); msPicks[id] = !msPicks[id]; b.classList.toggle('on', !!msPicks[id]);
@@ -868,7 +867,7 @@
     S.picks = {}; rows.forEach(function (r) { S.picks[r.d.id] = r.did ? 'do' : 'should'; });
   }
   function msRowHtml(r) {
-    var lbl = r.d.label.replace(' (twice a year)', '');
+    var lbl = (r.d.act || r.d.label).replace(' (twice a year)', '');
     return '<div class="ms-row"><span>' + r.d.icon + ' ' + lbl + '</span><span>' + (r.did ? '<span class="was">0</span>' : (msNone ? '' : '<span class="tag">This year</span>')) + '<span class="now">+' + r.d.pts + '</span></span></div>';
   }
   window.msShow = function (none) {
@@ -881,7 +880,7 @@
     document.getElementById('msList').innerHTML = rows.map(msRowHtml).join('');
     var rest = DECK.filter(function (d) { return !msPicks[d.id]; });
     if (!msNone && rest.length) {
-      document.getElementById('msChips').innerHTML = rest.map(function (d) { return '<button type="button" class="ms-chip" data-id="' + d.id + '">' + d.icon + ' ' + d.label.replace(' (twice a year)', '') + ' +' + d.pts + '</button>'; }).join('');
+      document.getElementById('msChips').innerHTML = rest.map(function (d) { return '<button type="button" class="ms-chip" data-id="' + d.id + '">' + d.icon + ' ' + (d.act || d.label).replace(' (twice a year)', '') + ' +' + d.pts + '</button>'; }).join('');
       document.querySelectorAll('#msChips .ms-chip').forEach(function (c) { c.addEventListener('click', function () {
         var id = c.getAttribute('data-id'); msAdded[id] = !msAdded[id]; c.classList.toggle('on', !!msAdded[id]);
         document.getElementById('msList').innerHTML = msRows().map(msRowHtml).join('');
@@ -994,7 +993,7 @@
     rest.slice().reverse().forEach(function (d, k) {
       var pos = rest.length - 1 - k;
       var el = document.createElement('div'); el.className = 'dcard' + (pos === 1 ? ' back1' : pos === 2 ? ' back2' : '');
-      el.innerHTML = '<span class="stamp l">Not for me</span><span class="stamp r">On my list</span><div class="di">' + d.icon + '</div><div class="dl">' + d.label + '</div><div class="dp">+$' + d.pts + ' / year</div>' + (d.note ? '<div class="dn" style="font-size:12.5px;color:#888;margin-top:6px">' + d.note + '</div>' : '');
+      el.innerHTML = '<span class="stamp l">Not right now</span><span class="stamp r">Sounds like me</span><div class="di">' + d.icon + '</div>' + (d.cat ? '<div class="dcat">' + d.cat + '</div>' : '') + '<div class="dl">' + d.label + '</div><div class="dp">+$' + d.pts + ' / year</div>' + (d.note ? '<div class="dn" style="font-size:12.5px;color:#888;margin-top:6px">' + d.note + '</div>' : '');
       if (pos === 0) dragify(el);
       deck.appendChild(el);
     });
@@ -1160,11 +1159,11 @@ function reset() {
   $('fill').style.transition = 'none'; $('fill').setAttribute('y', 40); $('fill').setAttribute('height', 0);
   $('strike').style.transition = 'none'; $('strike').style.strokeDashoffset = 282;
   $('grow').style.transition = 'none'; $('grow').style.strokeDashoffset = 60;
-  $('tv').style.transition = 'none'; $('tv').style.opacity = 1;
+  $('tv').style.transition = 'none'; $('tv').style.opacity = .35;
 }
 function finalState() {
   steps.forEach(s => s.classList.add('on')); $('uses').classList.add('on');
-  $('strike').style.strokeDashoffset = 0; $('tv').style.opacity = .5;
+  $('strike').style.strokeDashoffset = 0; $('tv').style.opacity = 1;
   filled = 2; addFill(); $('grow').style.strokeDashoffset = 0;
 }
 function play() {
@@ -1173,7 +1172,7 @@ function play() {
   later(200, () => steps[0].classList.add('on'));
   later(1200, () => {
     $('strike').style.transition = 'stroke-dashoffset .7s ease'; $('strike').style.strokeDashoffset = 0;
-    $('tv').style.transition = 'opacity .6s'; $('tv').style.opacity = .5;
+    $('tv').style.transition = 'opacity .6s'; $('tv').style.opacity = 1;
   });
   later(1800, () => steps[1].classList.add('on'));
   lap(1900);
