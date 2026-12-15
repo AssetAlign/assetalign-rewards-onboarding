@@ -4093,15 +4093,15 @@
     renderEarnRail();
     const goal = goalContent[session.goal] || goalContent.home;
 
-    document.getElementById('goalIcon').textContent = goal.icon;
-    document.getElementById('goalName').textContent = goal.name;
+    document.getElementById('goalIcon').textContent = session.goalIcon || goal.icon; // 2026-12-15: member's own words when present
+    document.getElementById('goalName').textContent = session.goalLabel || goal.name;
     // SKUNKWORKS -- messaging test, 2026-09-13: same goal.name already used
     // for the hero above, reused for the car-insurance nudge's goal-
     // personalized copy (see #nudgeTodo/#nudgePrompt's own dev notes).
     const nudgeGoalName = document.getElementById('nudgeGoalName');
-    if (nudgeGoalName) nudgeGoalName.textContent = goal.name;
+    if (nudgeGoalName) nudgeGoalName.textContent = session.goalLabel ? 'your goal' : goal.name;
     const nudgeGoalName2 = document.getElementById('nudgeGoalName2');
-    if (nudgeGoalName2) nudgeGoalName2.textContent = goal.name;
+    if (nudgeGoalName2) nudgeGoalName2.textContent = session.goalLabel ? 'your goal' : goal.name;
     updateGoalTrack(goal);
     // SKUNKWORKS — real off-ramp, 2026-09-11: only ever shown when the
     // real session flag is set — see the card's own dev note above for why.
