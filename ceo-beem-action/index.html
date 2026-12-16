@@ -481,7 +481,7 @@
   // ---- no-data mode: the few things we ask ourselves ----
   function afterQs() {
     if (!NODATA) { act(); return; }
-    if (S.goal === 'car') about(); else pre();
+    if (S.goal === 'car') about(); else preDetails();
   }
   function about(noHist) {
     show('about', '<div class="content"><div class="eyebrow">🚗 Car insurance · a little about you</div>' +
@@ -499,9 +499,9 @@
     ZIP = document.getElementById('fZip').value; DOB = document.getElementById('fDob').value;
     var b = new Date(DOB + 'T00:00:00'), n = new Date(), age = n.getFullYear() - b.getFullYear() - ((n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) ? 1 : 0);
     if (age >= 16 && age <= 100) AGE = age;
-    pre();
+    preDetails();
   };
-  function pre(noHist) {
+  function preDetails(noHist) {
     var car = S.goal === 'car';
     show('pre', '<div class="content"><div class="eyebrow">Your account</div>' +
       '<div class="h">Where should we send your ' + (car ? 'quotes' : 'results') + '?</div>' +
@@ -558,7 +558,7 @@
     location.href = '../dashboard-replica/?' + p.toString();
   };
 
-  var RENDER = { pick: pick, q: question, about: about, pre: pre, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+  var RENDER = { pick: pick, q: question, about: about, pre: preDetails, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
 
   // Beem campaign links: skip the picker when we already know why they came
   var pre = (qs.get('goal') || '').toLowerCase();
