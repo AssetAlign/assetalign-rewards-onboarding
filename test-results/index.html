@@ -50,8 +50,8 @@
   var RANK = { pick: 0, q: 1, about: 2, pre: 3, confirm: 4, zebra: 5, act: 5, result: 5, reward: 6, details: 6, story: 7, feedback: 8, thanks: 8 };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function load() {
-    fetch(SB + '/rest/v1/beem_test?select=*&order=created_at.asc&limit=5000', { headers: { apikey: SBK, Authorization: 'Bearer ' + SBK } })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)
+    fetch(SB + '/rest/v1/rpc/beem_test_results', { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (rows) { if (!rows.length && !seen) { localStorage.removeItem('bt_pass'); } seen = true; draw(rows); })
       .catch(function (e) { document.getElementById('meta').textContent = 'Could not load results (' + e.message + '). The results table may not be set up yet.'; });
   }
   function draw(rows) {
@@ -89,6 +89,8 @@
         (a.confusing ? '<div class="q"><span>Confusing: </span>' + esc(a.confusing) + '</div>' : '') + '</div>';
     }).join('') : '<div class="empty">No answers yet.</div>';
   }
+  var seen = false, PASS = localStorage.getItem('bt_pass') || prompt('Passcode') || '';
+  localStorage.setItem('bt_pass', PASS);
   load(); setInterval(load, 30000);
 })();
 </script>
