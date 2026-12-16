@@ -206,6 +206,18 @@
     .actions .fine { margin: 0 auto 0 0; text-align: left; max-width: 520px; }
     .actions:empty { display: none; }
   }
+  /* friends test mode (?test=1) */
+  .stopbtn { display: none; position: fixed; right: 12px; bottom: 12px; z-index: 50; padding: 8px 13px; border-radius: 999px; border: 1px solid #d9d5cc; background: #fff; color: #555; font-size: 12.5px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); cursor: pointer; }
+  body.testing .stopbtn { display: block; }
+  body.testing.nofb .stopbtn { display: none; }
+  .fbq { margin-top: 16px; }
+  .fbq label { display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 7px; }
+  .fbq textarea, .fbq input { width: 100%; padding: 11px 13px; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 16px; font-family: inherit; background: #fff; color: #1a1a1a; resize: none; }
+  .fbq textarea { min-height: 64px; }
+  .scale { display: flex; gap: 4px; }
+  .scale button { flex: 1; padding: 10px 0; border: 1px solid #d9d5cc; border-radius: 9px; background: #fff; font-size: 14px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .scale button.on { border-color: #1a3a5c; background: #1a3a5c; color: #fff; }
+  .scale-k { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -220,6 +232,7 @@
   </div>
   <div id="screens"></div>
 </div>
+<button class="stopbtn" onclick="stopHere()">✋ I’d stop here</button>
 
 <script>
 (function () {
@@ -228,6 +241,10 @@
   // ?data=none: the member arrives cold from the Beem email, nothing passed over. We ask the minimum ourselves
   // and The Zebra asks the rest; we're paid once all 21 Zebra fields are filled, by us or by them.
   var NODATA = qs.get('data') === 'none';
+  var TEST = qs.get('test') === '1';
+  var SB = 'https://wopxffmfsensimvfocck.supabase.co', SBK = 'sb_publishable_f0E07Rc6WPgAWowMGHJFqQ_RGPh78Hc';
+  var TSID = TEST ? (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)) : '';
+  if (TEST) document.body.classList.add('testing');
   var NAME = NODATA ? '' : (qs.get('name') || 'Sarah').slice(0, 30), LAST = '';
   var EMAIL = NODATA ? '' : (qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com').slice(0, 80);
   var STATE = NODATA ? '' : (qs.get('state') || 'MA').slice(0, 2).toUpperCase();
@@ -289,7 +306,7 @@
   }
   function progress() {
     // pick, questions, action, reward/details, story
-    var n = 5, at = { pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4 }[S.screen] || 0;
+    var n = 5, at = { pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4, feedback: 4, thanks: 5 }[S.screen] || 0;
     document.getElementById('progress').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></i>'; }).join('');
     document.getElementById('back').classList.toggle('on', S.hist.length > 0 && S.screen !== 'reward' && S.screen !== 'work');
   }
@@ -297,6 +314,7 @@
     if (!noHist && S.screen && S.screen !== 'work') S.hist.push({ screen: S.screen, step: S.step });
     S.screen = name;
     screens.innerHTML = '<section class="screen">' + html + '</section>';
+    if (TEST) tLog('step', name, null);
     progress(); wallet(name === 'reward');
     var c = screens.querySelector('.content'); if (c) c.scrollTop = 0;
   }
@@ -501,7 +519,7 @@
       '<div class="more-k">More ways to earn on your dashboard</div><div class="chips">' +
       others.map(function (id) { return '<span class="chip">' + GOALS[id].icon + ' ' + esc(GOALS[id].short) + ' <b>$' + ACTION_REWARD + '</b></span>'; }).join('') + '</div>' +
       (S.goal === 'plan' && S.earned ? '' : '<div class="adv">Plus, a <b>personal financial plan from a vetted, independent advisor</b> is covered by your ' + esc(EMPLOYER) + ' membership, whenever you want it.</div>') +
-      '</div><div class="actions"><button class="btn-p" onclick="toDash()">Go to my dashboard →</button>' +
+      '</div><div class="actions"><button class="btn-p" onclick="' + (TEST ? 'feedback()' : 'toDash()') + '">Go to my dashboard →</button>' +
       '<div class="fine">Illustration only, not a guarantee. Assumes $' + per + ' in rewards a year, 7% a year, ' + years + ' years. Rewards vest at your yearly Financial Checkup. Investments can lose value. See program terms.</div></div>', noHist);
   };
 
@@ -678,7 +696,43 @@
     location.href = '../dashboard-replica/?' + p.toString();
   };
 
-  var RENDER = { pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+  // ---- friends test (?test=1): log how far people get, ask four questions at the end ----
+  function tLog(kind, screen, answers) {
+    try {
+      fetch(SB + '/rest/v1/beem_test', { method: 'POST', keepalive: true, headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ session: TSID, kind: kind, screen: screen, goal: S.goal, answers: answers }) }).catch(function () {});
+    } catch (e) {}
+  }
+  var FB = { stopped: null, real: '', trust: 0 };
+  window.stopHere = function () { FB.stopped = S.screen; window.feedback(); };
+  window.feedback = function (noHist) {
+    document.body.classList.add('nofb');
+    var stop = !!FB.stopped;
+    show('feedback', '<div class="content"><div class="eyebrow">Thanks for testing</div>' +
+      '<div class="h">' + (stop ? 'Got it. Where you stopped is the most useful thing we can learn.' : 'That’s the whole thing. A few quick questions.') + '</div>' +
+      '<div class="fbq"><label>In one sentence, what is AssetAlign?</label><textarea id="q1" placeholder="No wrong answers"></textarea></div>' +
+      (stop ? '<div class="fbq"><label>What made you stop here?</label><textarea id="q2"></textarea></div>' :
+        '<div class="fbq"><label>Would you have done this for real?</label><div class="seg" id="qReal"><button data-r="Yes">Yes</button><button data-r="Maybe">Maybe</button><button data-r="No">No</button></div>' +
+        '<textarea id="q2" style="margin-top:8px" placeholder="Why? (optional)"></textarea></div>') +
+      '<div class="fbq"><label>How much did you trust it?</label><div class="scale" id="qTrust">' +
+      [1,2,3,4,5,6,7,8,9,10].map(function (n) { return '<button data-t="' + n + '">' + n + '</button>'; }).join('') +
+      '</div><div class="scale-k"><span>Not at all</span><span>Completely</span></div></div>' +
+      '<div class="fbq"><label>Anything confusing or off? (optional)</label><textarea id="q4"></textarea></div>' +
+      '<div class="fbq"><label>Your name (optional, so Alex knows who said it)</label><input id="q5" autocomplete="off"></div>' +
+      '</div><div class="actions"><button class="btn-p" id="fbGo" onclick="fbSend()">Send to Alex →</button>' +
+      '<div class="fine">Only these answers and how far you got are saved. Nothing you typed into the test screens is kept.</div></div>', noHist);
+    [].forEach.call(document.querySelectorAll('[data-r]'), function (b) { b.onclick = function () { FB.real = b.dataset.r; [].forEach.call(document.querySelectorAll('[data-r]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { FB.trust = +b.dataset.t; [].forEach.call(document.querySelectorAll('[data-t]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+  };
+  window.fbSend = function () {
+    var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim().slice(0, 1000) : ''; };
+    tLog('feedback', FB.stopped || 'finished', { what: v('q1'), real: FB.stopped ? 'Stopped' : FB.real, why: v('q2'), trust: FB.trust || null, confusing: v('q4'), name: v('q5').slice(0, 60) });
+    show('thanks', '<div class="content"><div class="center"><div class="badge">✓</div><div class="h">Thank you!</div>' +
+      '<div class="sub">Your answers went straight to Alex. You can close this page.</div></div></div>', true);
+    document.getElementById('back').classList.remove('on');
+  };
+
+  var RENDER = { feedback: window.feedback, pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
 
   // Beem campaign links: skip the picker when we already know why they came
   var pre = (qs.get('goal') || '').toLowerCase();
