@@ -506,9 +506,10 @@
   };
   function preDetails(noHist) {
     var car = S.goal === 'car';
-    show('pre', '<div class="content"><div class="eyebrow">Your account</div>' +
-      '<div class="h">Where should we send your ' + (car ? 'quotes' : 'results') + '?</div>' +
-      '<div class="sub">This also creates your account, so your $' + WELCOME + ' welcome reward and the $' + ACTION_REWARD + ' you’re about to earn have somewhere to go.</div>' +
+    // Alex 12/16 (ChatGPT wording)
+    show('pre', '<div class="content">' +
+      '<div class="h">A little about you</div>' +
+      '<div class="sub">We just need a few details to set up your account and keep track of the rewards you earn.</div>' +
       '<div class="two"><div class="field"><label>First name</label><input id="pFirst" autocomplete="given-name" value="' + esc(NAME) + '"></div>' +
       '<div class="field"><label>Last name</label><input id="pLast" autocomplete="family-name" value="' + esc(LAST) + '"></div></div>' +
       '<div class="field"><label>Email</label><input id="pEmail" type="email" autocomplete="email" value="' + esc(EMAIL) + '"></div>' +
