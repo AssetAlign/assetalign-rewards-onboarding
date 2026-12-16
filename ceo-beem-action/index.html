@@ -190,11 +190,11 @@
 
   // Goal ids map onto the dashboard's goals (dashboard-replica goalContent): never 'home' (down-payment copy, RESPA).
   var GOALS = {
-    car:    { icon: '🚗', label: 'Save money on my car insurance', dash: 'own', did: 'getting your car insurance quotes', short: 'Car insurance quotes' },
-    life:   { icon: '🛡️', label: 'Protect my family with life insurance', dash: 'protect', did: 'getting your life insurance estimate', short: 'Life insurance estimate' },
-    estate: { icon: '📜', label: 'Create an estate plan', dash: 'protect', did: 'checking your beneficiaries', short: 'Beneficiary check' },
-    taxes:  { icon: '🧾', label: 'Get help preparing my taxes', dash: 'own', did: 'getting matched with a tax pro', short: 'Tax pro match' },
-    plan:   { icon: '🧭', label: 'Build a financial plan', dash: 'invest', did: 'booking your intro call', short: 'Advisor intro call' }
+    car:    { topic: 'Car insurance', icon: '🚗', label: 'Save money on my car insurance', dash: 'own', did: 'getting your car insurance quotes', short: 'Car insurance quotes' },
+    life:   { topic: 'Life insurance', icon: '🛡️', label: 'Protect my family with life insurance', dash: 'protect', did: 'getting your life insurance estimate', short: 'Life insurance estimate' },
+    estate: { topic: 'Estate plan', icon: '📜', label: 'Create an estate plan', dash: 'protect', did: 'checking your beneficiaries', short: 'Beneficiary check' },
+    taxes:  { topic: 'Taxes', icon: '🧾', label: 'Get help preparing my taxes', dash: 'own', did: 'getting matched with a tax pro', short: 'Tax pro match' },
+    plan:   { topic: 'Financial plan', icon: '🧭', label: 'Build a financial plan', dash: 'invest', did: 'booking your intro call', short: 'Advisor intro call' }
   };
   var ORDER = ['car', 'life', 'estate', 'taxes', 'plan'];
 
@@ -268,7 +268,7 @@
     var list = Q[S.goal], q = list[S.step], g = GOALS[S.goal];
     var opts = q.o.map(function (o, i) { var on = S.answers[q.k] === o; return '<button class="opt plain' + (on ? ' on' : '') + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('');
     show('q', '<div class="content">' +
-      '<div class="eyebrow">' + g.icon + ' ' + esc(g.short.replace(/ quotes| estimate| check| match| call/, '')) + ' · ' + (S.step + 1) + ' of ' + (list.length + 1) + '</div>' +
+      '<div class="eyebrow">' + g.icon + ' ' + esc(g.topic) + ' · ' + (S.step + 1) + ' of ' + (list.length + 1) + '</div>' +
       '<div class="h">' + esc(q.t) + '</div>' +
       '<div class="opts">' + opts + '</div>' +
       '</div><div class="actions"></div>', noHist);
