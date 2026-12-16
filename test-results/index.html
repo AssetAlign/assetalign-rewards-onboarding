@@ -56,6 +56,7 @@
   }
   function draw(rows) {
     var S = {};
+    rows = rows.filter(function (r) { return r.kind === 'step' || r.kind === 'feedback'; });
     rows.forEach(function (r) {
       var s = S[r.session] || (S[r.session] = { max: -1, fb: null, at: r.created_at });
       if (r.kind === 'step' && RANK[r.screen] != null) s.max = Math.max(s.max, RANK[r.screen]);
