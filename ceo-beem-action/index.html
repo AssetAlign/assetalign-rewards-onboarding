@@ -126,6 +126,17 @@
   .field input { width: 100%; padding: 13px 14px; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 16px; background: #fff; color: #1a1a1a; }
   .field input:focus { outline: none; border-color: #1a3a5c; }
   .prefill { font-size: 12.5px; color: #3b6d11; margin-top: 10px; }
+  /* no-data arrival (?data=none), 2026-12-16 */
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 12px; border: 1px solid #d9d5cc; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .seg button.on { border-color: #3b6d11; background: #eaf3de; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .zeb { margin-top: 14px; border: 1px dashed #b9b3a6; border-radius: 14px; padding: 12px 14px; background: #fbfaf7; }
+  .zeb .k { font-size: 11px; font-weight: 700; color: #8a6d1f; text-transform: uppercase; letter-spacing: .06em; }
+  .zeb ul { margin: 8px 0 0 18px; padding: 0; font-size: 13.5px; color: #444; line-height: 1.6; }
+  .meter { margin-top: 12px; font-size: 13px; color: #1a3a5c; font-weight: 600; }
+  .meter i { display: block; height: 6px; border-radius: 3px; background: #e6e2d8; margin-top: 6px; overflow: hidden; }
+  .meter i b { display: block; height: 100%; background: #3b6d11; }
 
   /* story */
   .steps { list-style: none; display: grid; gap: 12px; margin-top: 16px; }
@@ -191,9 +202,13 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search);
-  var NAME = (qs.get('name') || 'Sarah').slice(0, 30);
-  var EMAIL = (qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com').slice(0, 80);
-  var STATE = (qs.get('state') || 'MA').slice(0, 2).toUpperCase();
+  // ?data=none: the member arrives cold from the Beem email, nothing passed over. We ask the minimum ourselves
+  // and The Zebra asks the rest; we're paid once all 21 Zebra fields are filled, by us or by them.
+  var NODATA = qs.get('data') === 'none';
+  var NAME = NODATA ? '' : (qs.get('name') || 'Sarah').slice(0, 30), LAST = '';
+  var EMAIL = NODATA ? '' : (qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com').slice(0, 80);
+  var STATE = NODATA ? '' : (qs.get('state') || 'MA').slice(0, 2).toUpperCase();
+  var ZIP = '', DOB = '', INSURED = '';
   var AGE = parseInt(qs.get('age'), 10); if (!(AGE >= 18 && AGE <= 80)) AGE = 38;
   var EMPLOYER = (qs.get('employer') || 'Beem').slice(0, 30);
   var WELCOME = 25, ACTION_REWARD = 10;   // examples; dollars, earned now, vest at the first checkup
@@ -249,7 +264,7 @@
   }
   function progress() {
     // pick, questions, action, reward/details, story
-    var n = 5, at = { pick: 0, q: 1, act: 2, work: 2, result: 2, reward: 3, details: 3, story: 4 }[S.screen] || 0;
+    var n = 5, at = { pick: 0, q: 1, about: 1, pre: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4 }[S.screen] || 0;
     document.getElementById('progress').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></i>'; }).join('');
     document.getElementById('back').classList.toggle('on', S.hist.length > 0 && S.screen !== 'reward' && S.screen !== 'work');
   }
@@ -272,7 +287,7 @@
     var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + g.label + '</span></button>'; }).join('');
     show('pick', '<div class="content">' +
       '<div class="eyebrow">Your new ' + esc(EMPLOYER) + ' benefit</div>' +
-      '<div class="h">Hi ' + esc(NAME) + '. AssetAlign rewards you for smart financial decisions.</div>' +
+      '<div class="h">' + (NAME ? 'Hi ' + esc(NAME) + '.' : 'Hi there.') + ' AssetAlign rewards you for smart financial decisions.</div>' +
       '<div class="sub">You’ve already earned a $' + WELCOME + ' welcome reward. Here’s the easiest way to add to it.</div>' +
       '<div class="feat"><div class="ft">Best place to start</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
@@ -298,7 +313,7 @@
       b.onclick = function () {
         S.answers[q.k] = q.o[+b.dataset.i];
         b.classList.add('on');
-        setTimeout(function () { if (S.step < list.length - 1) { S.step++; question(); } else { S.step = list.length; act(); } }, 180);
+        setTimeout(function () { if (S.step < list.length - 1) { S.step++; question(); } else { S.step = list.length; afterQs(); } }, 180);
       };
     });
   }
@@ -309,6 +324,16 @@
     var g = GOALS[S.goal], a = S.answers, html = '<div class="content"><div class="eyebrow">' + g.icon + ' Last step</div>';
     var foot = '';
     if (S.goal === 'car') {
+      if (NODATA) {
+        html += '<div class="h">Ready for your quotes.</div>' +
+          '<div class="sub">Our partner The Zebra compares rates for you. They’ll ask a few questions about your car, about 2 minutes.</div>' +
+          '<div class="card"><div class="card-k">What we’ll send</div>' +
+          '<div class="row"><span>Name</span><span>' + esc(NAME + ' ' + LAST) + '</span></div><div class="row"><span>Email</span><span>' + esc(EMAIL) + '</span></div>' +
+          '<div class="row"><span>ZIP</span><span>' + esc(ZIP) + '</span></div><div class="row"><span>Age</span><span>' + AGE + '</span></div>' +
+          '<div class="row"><span>Insured now</span><span>' + esc(INSURED) + '</span></div><div class="row"><span>Tickets or accidents</span><span>' + esc(a.record) + '</span></div></div>';
+        foot = '<button class="btn-p" onclick="doAction()">Get my quotes · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now, just show me an example</button>' +
+          '<div class="fine">By tapping Get my quotes, you agree we can share these details with The Zebra. Your $' + ACTION_REWARD + ' lands when your quotes are ready. Getting quotes is free and switching is up to you.</div>';
+      } else {
       html += '<div class="h">Let’s get your quotes.</div>' +
         '<div class="sub">We already have most of what we need from ' + esc(EMPLOYER) + '. Our partner The Zebra compares rates for you.</div>' +
         '<div class="card"><div class="card-k">What we’ll use</div>' +
@@ -317,6 +342,7 @@
         '<div class="row"><span>Pays now</span><span>' + esc(a.pay) + (a.pay === 'Not sure' ? '' : ' a month') + '</span></div></div>';
       foot = '<button class="btn-p" onclick="doAction()">Get my quotes · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now, just show me an example</button>' +
         '<div class="fine">By tapping Get my quotes, you agree we can share these details with The Zebra to get your quotes. Getting quotes is free and switching is up to you.</div>';
+      }
     } else if (S.goal === 'life') {
       var deps = a.who && a.who !== 'No one right now';
       html += '<div class="h">' + (deps ? 'Let’s see what would keep them covered.' : 'Good time to look, while it’s simple.') + '</div>' +
@@ -362,8 +388,9 @@
     S.needsUpdate = !!needsUpdate;
     var fetch = { car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…', estate: 'Setting up your plan…' }[S.goal];
     if (!fetch) { S.earned = true; reward(); return; }
+    if (NODATA && S.goal === 'car') fetch = 'Taking you to The Zebra…';
     show('work', '<div class="content"><div class="eyebrow">' + GOALS[S.goal].icon + ' Working on it</div><div class="h">One moment.</div><div class="working"><span class="spin"></span>' + fetch + '</div></div><div class="actions"></div>');
-    setTimeout(function () { S.earned = true; result(); }, 1600);
+    setTimeout(function () { if (NODATA && S.goal === 'car') { zebra(); return; } S.earned = true; result(); }, 1600);
   };
 
   function carQuotes() {
@@ -411,7 +438,7 @@
       '<div class="ledger"><div class="row"><span>' + g.icon + ' ' + esc(g.short) + (S.slot ? ' · ' + esc(S.slot) : '') + '</span><b>+$' + ACTION_REWARD + '</b></div>' +
       '<div class="row"><span>👋 Welcome reward</span><b>+$' + WELCOME + '</b></div></div>' +
       '<div class="vest">Your rewards vest at your first yearly Financial Checkup. Then they’re invested for potential growth.</div>' +
-      '</div></div><div class="actions"><button class="btn-p" onclick="details()">Save my rewards →</button>' +
+      '</div></div><div class="actions"><button class="btn-p" onclick="' + (S.detailsDone ? 'story()' : 'details()') + '">' + (S.detailsDone ? 'Continue →' : 'Save my rewards →') + '</button>' +
       '<div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying a product. Investment growth is not guaranteed. See program terms.</div></div>', noHist);
   };
 
@@ -450,12 +477,78 @@
   };
 
   // just exploring: skip the journey, keep the welcome reward
+  // ---- no-data mode: the few things we ask ourselves ----
+  function afterQs() {
+    if (!NODATA) { act(); return; }
+    if (S.goal === 'car') about(); else pre();
+  }
+  function about(noHist) {
+    show('about', '<div class="content"><div class="eyebrow">🚗 Car insurance · a little about you</div>' +
+      '<div class="h">Just three quick ones.</div>' +
+      '<div class="field"><label>Are you insured right now?</label><div class="seg"><button data-ins="Yes"' + (INSURED === 'Yes' ? ' class="on"' : '') + '>Yes</button><button data-ins="No"' + (INSURED === 'No' ? ' class="on"' : '') + '>No</button></div></div>' +
+      '<div class="two"><div class="field"><label>ZIP code</label><input id="fZip" inputmode="numeric" maxlength="5" placeholder="02110" value="' + esc(ZIP) + '"></div>' +
+      '<div class="field"><label>Date of birth</label><input id="fDob" type="date" value="' + esc(DOB) + '"></div></div>' +
+      '</div><div class="actions"><button class="btn-p" id="aboutGo" disabled onclick="aboutDone()">Continue →</button>' +
+      '<div class="fine">Insurers use these to price your quotes.</div></div>', noHist);
+    var chk = function () { var z = document.getElementById('fZip').value, d = document.getElementById('fDob').value; document.getElementById('aboutGo').disabled = !(INSURED && /^\d{5}$/.test(z) && d); };
+    [].forEach.call(document.querySelectorAll('[data-ins]'), function (b) { b.onclick = function () { INSURED = b.dataset.ins; [].forEach.call(document.querySelectorAll('[data-ins]'), function (x) { x.classList.toggle('on', x === b); }); chk(); }; });
+    document.getElementById('fZip').oninput = chk; document.getElementById('fDob').oninput = chk; chk();
+  }
+  window.aboutDone = function () {
+    ZIP = document.getElementById('fZip').value; DOB = document.getElementById('fDob').value;
+    var b = new Date(DOB + 'T00:00:00'), n = new Date(), age = n.getFullYear() - b.getFullYear() - ((n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) ? 1 : 0);
+    if (age >= 16 && age <= 100) AGE = age;
+    pre();
+  };
+  function pre(noHist) {
+    var car = S.goal === 'car';
+    show('pre', '<div class="content"><div class="eyebrow">Your account</div>' +
+      '<div class="h">Where should we send your ' + (car ? 'quotes' : 'results') + '?</div>' +
+      '<div class="sub">This also creates your account, so your $' + WELCOME + ' welcome reward and the $' + ACTION_REWARD + ' you’re about to earn have somewhere to go.</div>' +
+      '<div class="two"><div class="field"><label>First name</label><input id="pFirst" autocomplete="given-name" value="' + esc(NAME) + '"></div>' +
+      '<div class="field"><label>Last name</label><input id="pLast" autocomplete="family-name" value="' + esc(LAST) + '"></div></div>' +
+      '<div class="field"><label>Email</label><input id="pEmail" type="email" autocomplete="email" value="' + esc(EMAIL) + '"></div>' +
+      (car ? '' : '<div class="field"><label>State</label><input id="pState" maxlength="2" autocomplete="address-level1" value="' + esc(STATE) + '"></div>') +
+      '</div><div class="actions"><button class="btn-p" id="preGo" disabled onclick="preDone()">Continue →</button>' +
+      '<div class="fine">By continuing, you agree to the program terms and privacy policy.</div></div>', noHist);
+    var ids = ['pFirst', 'pLast', 'pEmail'].concat(car ? [] : ['pState']);
+    var chk = function () { document.getElementById('preGo').disabled = !ids.every(function (id) { var v = document.getElementById(id).value.trim(); return id === 'pEmail' ? /.+@.+\..+/.test(v) : v.length > 0; }); };
+    ids.forEach(function (id) { document.getElementById(id).oninput = chk; }); chk();
+  }
+  window.preDone = function () {
+    NAME = document.getElementById('pFirst').value.trim(); LAST = document.getElementById('pLast').value.trim(); EMAIL = document.getElementById('pEmail').value.trim();
+    var st = document.getElementById('pState'); if (st) STATE = st.value.trim().toUpperCase();
+    S.detailsDone = true; act();
+  };
+  // stand-in for The Zebra's own pages (prototype only): shows what they ask and where we get paid
+  function zebra(noHist) {
+    var sent = 8, total = 21;
+    show('zebra', '<div class="content"><div class="eyebrow">On The Zebra’s site</div>' +
+      '<div class="h">The Zebra asks the rest.</div>' +
+      '<div class="sub">You’re on The Zebra now, with what you gave us already filled in.</div>' +
+      '<div class="meter">' + sent + ' of ' + total + ' details filled in by AssetAlign<i><b style="width:' + Math.round(sent / total * 100) + '%"></b></i></div>' +
+      '<div class="zeb"><div class="k">The Zebra will ask</div><ul>' +
+      '<li>Your car: year, make, model, trim, and whether it’s owned, financed or leased</li>' +
+      '<li>Home address and whether you rent or own</li>' +
+      '<li>Marital status, gender, education, credit range</li>' +
+      '<li>About how many miles you drive and what the car’s used for</li></ul></div>' +
+      '</div><div class="actions"><button class="btn-p" onclick="zebraDone()">I finished my quotes →</button>' +
+      '<button class="btn-g" onclick="zebraLeft()">I left before finishing</button>' +
+      '<div class="fine">Prototype stand-in for The Zebra’s own pages. AssetAlign is paid once all 21 details are filled in, by us or by The Zebra.</div></div>', noHist);
+  }
+  window.zebraDone = function () { S.earned = true; result(); };
+  window.zebraLeft = function () {
+    show('result', '<div class="content"><div class="eyebrow">🚗 Car insurance quotes</div><div class="h">Your quotes aren’t finished yet.</div>' +
+      '<div class="sub">No problem. Pick up where you left off any time from your dashboard. Your $' + ACTION_REWARD + ' lands when your quotes are ready.</div></div>' +
+      '<div class="actions"><button class="btn-p" onclick="story()">Continue →</button><button class="btn-g" onclick="back()">Actually, let’s finish</button></div>');
+  };
+
   window.explore = function () { S.goal = null; S.earned = false; details(); };
 
   // ---- 7. hand off to the existing dashboard ----
   window.toDash = function () {
     var p = new URLSearchParams(), g = S.goal ? GOALS[S.goal] : null;
-    p.set('name', NAME); p.set('email', EMAIL); p.set('state', STATE); p.set('age', String(AGE));
+    p.set('name', NAME || 'there'); p.set('email', EMAIL); p.set('state', STATE); p.set('age', String(AGE));
     p.set('per', '60'); p.set('employer_name', EMPLOYER);
     p.set('goal', g ? g.dash : 'own');
     if (g) { p.set('goal_label', g.label); p.set('goal_icon', g.icon); }
@@ -464,7 +557,7 @@
     location.href = '../dashboard-replica/?' + p.toString();
   };
 
-  var RENDER = { pick: pick, q: question, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+  var RENDER = { pick: pick, q: question, about: about, pre: pre, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
 
   // Beem campaign links: skip the picker when we already know why they came
   var pre = (qs.get('goal') || '').toLowerCase();
