@@ -566,14 +566,19 @@ function aaPaintNav(session) {
 // specific DOM element, so it works identically whether or not a page has
 // a hero coin to animate (only the Dashboard does — the animation branch
 // below just no-ops elsewhere since those elements don't exist there). ──
+// 2026-12-16: rewards are shown to members in dollars (was "Align Credits").
+// session.credits is still the stored number; this only formats it.
+function aaFmtRewards(n) {
+  return '$' + (parseInt(n, 10) || 0).toLocaleString('en-US');
+}
 function setLiveCredits(total) {
   aaSaveSession({ credits: total });
   const navCredits = document.getElementById('navCreditsNum');
-  if (navCredits) navCredits.textContent = total;
+  if (navCredits) navCredits.textContent = aaFmtRewards(total);
   const exCredits = document.getElementById('exCreditsNum');
-  if (exCredits) exCredits.textContent = total;
+  if (exCredits) exCredits.textContent = aaFmtRewards(total);
   const spendLaneCredits = document.getElementById('spendLaneCredits');
-  if (spendLaneCredits) spendLaneCredits.textContent = total;
+  if (spendLaneCredits) spendLaneCredits.textContent = aaFmtRewards(total);
 
   const heroNum = document.getElementById('liveCredits');
   const heroCoin = document.getElementById('liveCreditsCoin');
@@ -582,10 +587,10 @@ function setLiveCredits(total) {
       heroCoin.classList.remove('coin-flip');
       void heroCoin.offsetWidth;
       heroCoin.classList.add('coin-flip');
-      setTimeout(function () { heroNum.textContent = total; }, 550);
+      setTimeout(function () { heroNum.textContent = aaFmtRewards(total); }, 550);
     }, 1000);
   } else if (heroNum) {
-    heroNum.textContent = total;
+    heroNum.textContent = aaFmtRewards(total);
   }
 }
 function addLiveCredits(delta) {
@@ -602,7 +607,7 @@ function showCreditToast(delta) {
   const toast = document.createElement('div');
   toast.id = 'creditToast';
   toast.className = 'credit-toast show';
-  toast.innerHTML = '<div class="credit-toast-coin">⬡</div><div class="credit-toast-label">+' + delta + '</div>';
+  toast.innerHTML = '<div class="credit-toast-coin">⬡</div><div class="credit-toast-label">+$' + delta + '</div>';
   document.body.appendChild(toast);
   setTimeout(function () { toast.remove(); }, 2200);
 }
@@ -878,16 +883,16 @@ function openCreditsCheckout(productKey) {
 
   const applied = Math.min(balance, product.cost);
   const shortfall = product.cost - applied;
-  html += '<div class="cc-row"><span>Cost</span><span style="font-weight:700;">' + product.cost + ' Align Credits ($' + product.cost + ')</span></div>';
-  html += '<div class="cc-row"><span>Your Align Credit balance</span><span>' + balance + ' Align Credits</span></div>';
-  html += '<div class="cc-row"><span>Align Credits applied</span><span style="color:#15803d;font-weight:700;">-' + applied + '</span></div>';
+  html += '<div class="cc-row"><span>Cost</span><span style="font-weight:700;">$' + product.cost + '</span></div>';
+  html += '<div class="cc-row"><span>Your rewards balance</span><span>$' + balance + '</span></div>';
+  html += '<div class="cc-row"><span>Rewards applied</span><span style="color:#15803d;font-weight:700;">-$' + applied + '</span></div>';
   if (shortfall > 0) {
     html += '<div class="cc-row" style="background:var(--yellow-bg);margin:0 -20px;padding:12px 20px;border-bottom:none;"><span>Remaining balance due</span><span style="font-weight:700;">$' + shortfall + '</span></div>';
-    html += '<div style="font-size:11px;color:var(--muted);margin:10px 0;">Your Align Credits cover $' + applied + ' of this. The rest is billed to a card — this is a prototype, no real charge occurs.</div>';
+    html += '<div style="font-size:11px;color:var(--muted);margin:10px 0;">Your rewards cover $' + applied + ' of this. The rest is billed to a card — this is a prototype, no real charge occurs.</div>';
     html += ccCardFormHtml();
-    html += '<button class="btn-run-quotes" style="width:100%;" onclick="confirmCreditsPurchase()">Apply ' + applied + ' Align Credits + pay $' + shortfall + ' →</button>';
+    html += '<button class="btn-run-quotes" style="width:100%;" onclick="confirmCreditsPurchase()">Apply $' + applied + ' in rewards + pay $' + shortfall + ' →</button>';
   } else {
-    html += '<div style="font-size:12px;color:#15803d;font-weight:600;margin:14px 0;">✓ Fully covered by your Align Credits.</div>';
+    html += '<div style="font-size:12px;color:#15803d;font-weight:600;margin:14px 0;">✓ Fully covered by your rewards.</div>';
     html += '<button class="btn-run-quotes" style="width:100%;" onclick="confirmCreditsPurchase()">Confirm purchase →</button>';
   }
 
