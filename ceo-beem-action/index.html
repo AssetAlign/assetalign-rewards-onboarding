@@ -132,6 +132,28 @@
   .seg button { flex: 1; padding: 12px; border: 1px solid #d9d5cc; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
   .seg button.on { border-color: #3b6d11; background: #eaf3de; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* confirm sheet (Alex 12/16): all 21 Zebra details pre-filled, guesses in orange */
+  .cgrp { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 2px; }
+  .crow { background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; margin-top: 6px; overflow: hidden; }
+  .crow.guess { background: #fff6ec; border-color: #f3c99a; box-shadow: inset 4px 0 0 #e8730c; }
+  .crow.ask { border-style: dashed; border-color: #b9b3a6; background: #fbfaf7; }
+  .crow.open { border-color: #1a3a5c; }
+  .crh { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; font: inherit; color: inherit; cursor: pointer; }
+  .crh:disabled { cursor: default; color: inherit; }
+  .crh .cl { font-size: 11.5px; color: #777; }
+  .crh .cv { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .crh .ct { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 11px; font-weight: 700; color: #3b6d11; white-space: nowrap; }
+  .crow.guess .ct, .og { color: #c25e05; }
+  .crow.ask .ct { color: #1a3a5c; }
+  .crow.ask .cv { color: #999; font-weight: 500; }
+  .ced { padding: 0 12px 10px; }
+  .cchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cchip { border: 1px solid #d6d1c6; background: #fff; border-radius: 99px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; color: #1a1a1a; }
+  .cchip.on { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+  .ced select { width: 100%; padding: 8px; border: 1px solid #d6d1c6; border-radius: 8px; font: inherit; font-size: 14px; margin-bottom: 6px; background: #fff; }
+  .ced .two { gap: 6px; }
+  .cdone { width: 100%; padding: 9px; border: 0; border-radius: 10px; background: #1a3a5c; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .cdone:disabled { opacity: .45; cursor: default; }
   .zeb { margin-top: 14px; border: 1px dashed #b9b3a6; border-radius: 14px; padding: 12px 14px; background: #fbfaf7; }
   .zeb .k { font-size: 11px; font-weight: 700; color: #8a6d1f; text-transform: uppercase; letter-spacing: .06em; }
   .zeb ul { margin: 8px 0 0 18px; padding: 0; font-size: 13.5px; color: #444; line-height: 1.6; }
@@ -267,7 +289,7 @@
   }
   function progress() {
     // pick, questions, action, reward/details, story
-    var n = 5, at = { pick: 0, q: 1, about: 1, pre: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4 }[S.screen] || 0;
+    var n = 5, at = { pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4 }[S.screen] || 0;
     document.getElementById('progress').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></i>'; }).join('');
     document.getElementById('back').classList.toggle('on', S.hist.length > 0 && S.screen !== 'reward' && S.screen !== 'work');
   }
@@ -329,6 +351,7 @@
   function act(noHist) {
     var g = GOALS[S.goal], a = S.answers, html = '<div class="content"><div class="eyebrow">' + g.icon + ' Last step</div>';
     var foot = '';
+    if (S.goal === 'car' && NODATA) { confirmSheet(noHist); return; }   // Alex 12/16: confirm sheet replaces the short "What we'll send" card
     if (S.goal === 'car') {
       if (NODATA) {
         html += '<div class="h">Ready for your quotes.</div>' +
@@ -394,9 +417,9 @@
     S.needsUpdate = !!needsUpdate;
     var fetch = { car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…', estate: 'Setting up your plan…' }[S.goal];
     if (!fetch) { S.earned = true; reward(); return; }
-    if (NODATA && S.goal === 'car') fetch = 'Taking you to The Zebra…';
+    if (NODATA && S.goal === 'car') fetch = cMissing().length ? 'Taking you to The Zebra…' : 'Sending your details to The Zebra…';
     show('work', '<div class="content"><div class="eyebrow">' + GOALS[S.goal].icon + ' Working on it</div><div class="h">One moment.</div><div class="working"><span class="spin"></span>' + fetch + '</div></div><div class="actions"></div>');
-    setTimeout(function () { if (NODATA && S.goal === 'car') { zebra(); return; } S.earned = true; result(); }, 1600);
+    setTimeout(function () { if (NODATA && S.goal === 'car' && cMissing().length) { zebra(); return; } S.earned = true; result(); }, 1600);
   };
 
   function carQuotes() {
@@ -525,20 +548,111 @@
   window.preDone = function () {
     NAME = document.getElementById('pFirst').value.trim(); LAST = document.getElementById('pLast').value.trim(); EMAIL = document.getElementById('pEmail').value.trim();
     var st = document.getElementById('pState'); if (st) STATE = st.value.trim().toUpperCase();
-    S.detailsDone = true; act();
+    S.detailsDone = true; C = null; act();
   };
+  // ---- confirm sheet (Alex 12/16, from the 11/20 zebra-revenue-lab/confirm concept) ----
+  // Every one of The Zebra's 21 required details is pre-filled: what they told us, plus labeled best guesses.
+  // They skim, fix anything wrong, and tap once. Only the car (and gender) can't be sensibly guessed; left blank, The Zebra asks.
+  var ZIP3 = [[5,5,'NY'],[6,9,'PR'],[10,27,'MA'],[28,29,'RI'],[30,38,'NH'],[39,49,'ME'],[50,54,'VT'],[55,55,'MA'],[56,59,'VT'],[60,69,'CT'],[70,89,'NJ'],[100,149,'NY'],[150,196,'PA'],[197,199,'DE'],[200,205,'DC'],[206,219,'MD'],[220,246,'VA'],[247,268,'WV'],[270,289,'NC'],[290,299,'SC'],[300,319,'GA'],[320,349,'FL'],[350,369,'AL'],[370,385,'TN'],[386,397,'MS'],[398,399,'GA'],[400,427,'KY'],[430,459,'OH'],[460,479,'IN'],[480,499,'MI'],[500,528,'IA'],[530,549,'WI'],[550,567,'MN'],[570,577,'SD'],[580,588,'ND'],[590,599,'MT'],[600,629,'IL'],[630,658,'MO'],[660,679,'KS'],[680,693,'NE'],[700,714,'LA'],[716,729,'AR'],[730,749,'OK'],[750,799,'TX'],[800,816,'CO'],[820,831,'WY'],[832,838,'ID'],[840,847,'UT'],[850,865,'AZ'],[870,884,'NM'],[885,885,'TX'],[889,898,'NV'],[900,961,'CA'],[967,968,'HI'],[970,979,'OR'],[980,994,'WA'],[995,999,'AK']];
+  function zipState(z) { var n = parseInt(String(z).slice(0, 3), 10); for (var i = 0; i < ZIP3.length; i++) if (n >= ZIP3[i][0] && n <= ZIP3[i][1]) return ZIP3[i][2]; return ''; }
+  var CARS = {
+    Honda: { Civic: ['LX','Sport','EX','Touring'], Accord: ['LX','Sport','EX-L','Touring'], 'CR-V': ['LX','EX','EX-L','Touring'] },
+    Toyota: { Camry: ['LE','SE','XLE','XSE'], Corolla: ['L','LE','SE','XSE'], RAV4: ['LE','XLE','XLE Premium','Limited'] },
+    Ford: { 'F-150': ['XL','XLT','Lariat','Platinum'], Escape: ['S','SE','SEL','Titanium'], Explorer: ['Base','XLT','Limited','ST'] },
+    Chevrolet: { Equinox: ['LS','LT','RS','Premier'], Silverado: ['WT','LT','RST','LTZ'], Malibu: ['LS','RS','LT','Premier'] },
+    Subaru: { Outback: ['Base','Premium','Limited','Touring'], Forester: ['Base','Premium','Sport','Limited'] }
+  };   // prototype list; production uses The Zebra's own vehicle lookup
+  var YEARS = []; for (var yy = 2026; yy >= 2011; yy--) YEARS.push(String(yy));
+  // n = how many of The Zebra's 21 fields the row covers
+  var CROWS = [
+    { g: 'About you', k: 'name', label: 'Name', n: 2 },
+    { g: 'About you', k: 'dob', label: 'Date of birth', n: 1 },
+    { g: 'About you', k: 'gender', label: 'Gender (as on your license)', n: 1, opts: ['Female', 'Male', 'Non-binary'] },
+    { g: 'About you', k: 'marital', label: 'Marital status', n: 1, opts: ['Single', 'Married', 'Divorced', 'Widowed'] },
+    { g: 'About you', k: 'education', label: 'Highest education', n: 1, opts: ['High school', 'Some college', 'Associate’s degree', 'Bachelor’s degree', 'Master’s or higher'] },
+    { g: 'About you', k: 'email', label: 'Email for your quotes', n: 1 },
+    { g: 'Where you live', k: 'home', label: 'Home', n: 2 },
+    { g: 'Where you live', k: 'garage', label: 'Where the car is parked overnight', n: 1, opts: ['Same as home ZIP', 'Somewhere else'] },
+    { g: 'Where you live', k: 'residence', label: 'Do you own or rent?', n: 1, opts: ['Own', 'Rent', 'Live with family'] },
+    { g: 'Your driving', k: 'insured', label: 'Insured right now?', n: 1, opts: ['Yes', 'No'] },
+    { g: 'Your driving', k: 'violations', label: 'Tickets or accidents (3 years)', n: 1, opts: ['None in the last 3 years', '1 ticket', '1 accident', '2 or more'] },
+    { g: 'Your driving', k: 'credit', label: 'Your credit, roughly', n: 1, opts: ['Excellent (740+)', 'Good (670 to 739)', 'Fair (580 to 669)', 'Poor (under 580)'] },
+    { g: 'Your car', k: 'car', label: 'Vehicle', n: 4 },
+    { g: 'Your car', k: 'ownership', label: 'Own, financed or leased?', n: 1, opts: ['Owned (paid off)', 'Financed', 'Leased'] },
+    { g: 'Your car', k: 'use', label: 'Mostly used for', n: 1, opts: ['Commute to work', 'Personal and errands', 'Business'] },
+    { g: 'Your car', k: 'miles', label: 'Miles per year', n: 1, opts: ['Under 7,500', '7,500 to 12,000', '12,000 to 15,000', 'Over 15,000'] }
+  ];
+  var C = null, cOpen = null, cDraft = null;
+  function confirmInit() {
+    var st = STATE || zipState(ZIP), a = S.answers;
+    C = {
+      name: { v: (NAME + ' ' + LAST).trim(), s: 'you' }, dob: { v: DOB, s: 'you' }, gender: { v: null },
+      marital: { v: AGE >= 30 ? 'Married' : 'Single', s: 'guess' }, education: { v: 'Some college', s: 'guess' }, email: { v: EMAIL, s: 'you' },
+      home: { v: 'ZIP ' + ZIP + (st ? ', ' + st : ''), s: 'you' }, garage: { v: 'Same as home ZIP', s: 'guess' }, residence: { v: AGE >= 35 ? 'Own' : 'Rent', s: 'guess' },
+      insured: { v: INSURED || null, s: 'you' }, violations: { v: a.record === 'No' ? 'None in the last 3 years' : null, s: 'you' },
+      credit: /^(MA|CA|HI)$/.test(st) ? { v: 'Not used in ' + st, s: 'na' } : { v: 'Good (670 to 739)', s: 'guess' },
+      car: { v: null }, ownership: { v: 'Owned (paid off)', s: 'guess' }, use: { v: 'Commute to work', s: 'guess' }, miles: { v: '12,000 to 15,000', s: 'guess' }
+    };
+  }
+  function cMissing() { if (!C) return []; return CROWS.filter(function (r) { return C[r.k].v == null; }); }
+  function carTxt(c) { return c.year + ' ' + c.make + ' ' + c.model + ' ' + c.trim; }
+  function fmtDob(d) { var p = String(d).split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) + '/' + p[0] : d; }
+  function cEditor(r) {
+    if (r.k === 'car') {
+      var c = cDraft || { year: '', make: '', model: '', trim: '' };
+      var sel = function (id, list, cur, ph) { return '<select id="' + id + '" onchange="cCarChg()"><option value="">' + ph + '</option>' + list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'; };
+      var models = c.make ? Object.keys(CARS[c.make]) : [], trims = c.make && c.model ? CARS[c.make][c.model] : [];
+      return '<div class="two">' + sel('cYear', YEARS, c.year, 'Year') + sel('cMake', Object.keys(CARS), c.make, 'Make') + '</div>' +
+        '<div class="two">' + sel('cModel', models, c.model, 'Model') + sel('cTrim', trims, c.trim, 'Trim') + '</div>' +
+        '<button class="cdone" onclick="cCarDone()"' + (c.year && c.make && c.model && c.trim ? '' : ' disabled') + '>Done</button>';
+    }
+    return '<div class="cchips">' + r.opts.map(function (o, i) { return '<button class="cchip' + (o === C[r.k].v ? ' on' : '') + '" onclick="cSet(\'' + r.k + '\',' + i + ')">' + esc(o) + '</button>'; }).join('') + '</div>';
+  }
+  function confirmSheet(noHist) {
+    if (!C) confirmInit();
+    var filled = 0, html = '', grp = '';
+    CROWS.forEach(function (r) {
+      var c = C[r.k], missing = c.v == null; if (!missing) filled += r.n;
+      if (r.g !== grp) { grp = r.g; html += '<div class="cgrp">' + r.g + '</div>'; }
+      var cls = missing ? 'ask' : (c.s === 'guess' ? 'guess' : '');
+      var tag = missing ? 'Tap to add' : ({ guess: 'Best guess', edited: 'Updated', na: 'Not needed' }[c.s] || 'You told us');
+      var val = missing ? (r.k === 'car' ? 'Year, make and model' : 'Tap to pick, or The Zebra asks') : (r.k === 'car' ? carTxt(c.v) : r.k === 'dob' ? fmtDob(c.v) : c.v);
+      var editable = (r.opts || r.k === 'car') && c.s !== 'na';
+      html += '<div class="crow ' + cls + (cOpen === r.k ? ' open' : '') + '"><button class="crh"' + (editable ? ' onclick="cTap(\'' + r.k + '\')"' : ' disabled') + '>' +
+        '<span class="cl">' + r.label + '</span><span class="ct">' + tag + '</span><span class="cv">' + esc(val) + '</span></button>' +
+        (cOpen === r.k ? '<div class="ced">' + cEditor(r) + '</div>' : '') + '</div>';
+    });
+    var all = filled === 21;
+    show('confirm', '<div class="content"><div class="eyebrow">🚗 Last step</div>' +
+      '<div class="h">Here’s what we’ll send The Zebra.</div>' +
+      '<div class="sub">We filled in everything we could. Give the <b class="og">orange</b> best guesses a quick look and tap anything that’s wrong.</div>' +
+      '<div class="meter">' + filled + ' of 21 details filled in<i><b style="width:' + Math.round(filled / 21 * 100) + '%"></b></i></div>' + html + '</div>' +
+      '<div class="actions"><button class="btn-p" onclick="doAction()">' + (all ? 'Looks right, get my quotes' : 'Get my quotes') + ' · earn $' + ACTION_REWARD + '</button>' +
+      '<div class="fine">' + (all ? '' : 'The Zebra will ask for anything left blank. ') + 'By tapping, you agree we can share these details with The Zebra. Your $' + ACTION_REWARD + ' lands when your quotes are ready. Getting quotes is free and switching is up to you.</div></div>', noHist);
+  }
+  function cRedraw() { var c = screens.querySelector('.content'), y = c ? c.scrollTop : 0; confirmSheet(true); c = screens.querySelector('.content'); if (c) c.scrollTop = y; }
+  window.cTap = function (k) { cOpen = cOpen === k ? null : k; if (k === 'car') cDraft = C.car.v ? JSON.parse(JSON.stringify(C.car.v)) : null; cRedraw(); };
+  window.cSet = function (k, i) {
+    var r = CROWS.filter(function (x) { return x.k === k; })[0], v = r.opts[i];
+    C[k] = (k === 'garage' && v === 'Somewhere else') ? { v: null } : { v: v, s: 'edited' };
+    cOpen = null; cRedraw();
+  };
+  window.cCarChg = function () {
+    var c = { year: document.getElementById('cYear').value, make: document.getElementById('cMake').value, model: document.getElementById('cModel').value, trim: document.getElementById('cTrim').value };
+    var p = cDraft || {};
+    if (c.make !== p.make) { c.model = ''; c.trim = ''; } else if (c.model !== p.model) c.trim = '';
+    cDraft = c; cRedraw();
+  };
+  window.cCarDone = function () { if (cDraft && cDraft.year && cDraft.make && cDraft.model && cDraft.trim) { C.car = { v: cDraft, s: 'edited' }; cOpen = null; cRedraw(); } };
+
   // stand-in for The Zebra's own pages (prototype only): shows what they ask and where we get paid
   function zebra(noHist) {
-    var sent = 8, total = 21;
+    var miss = cMissing(), total = 21, sent = total - miss.reduce(function (t, r) { return t + r.n; }, 0);
     show('zebra', '<div class="content"><div class="eyebrow">On The Zebra’s site</div>' +
       '<div class="h">The Zebra asks the rest.</div>' +
-      '<div class="sub">You’re on The Zebra now, with what you gave us already filled in.</div>' +
+      '<div class="sub">You’re on The Zebra now, with everything else already filled in.</div>' +
       '<div class="meter">' + sent + ' of ' + total + ' details filled in by AssetAlign<i><b style="width:' + Math.round(sent / total * 100) + '%"></b></i></div>' +
-      '<div class="zeb"><div class="k">The Zebra will ask</div><ul>' +
-      '<li>Your car: year, make, model, trim, and whether it’s owned, financed or leased</li>' +
-      '<li>Home address and whether you rent or own</li>' +
-      '<li>Marital status, gender, education, credit range</li>' +
-      '<li>About how many miles you drive and what the car’s used for</li></ul></div>' +
+      '<div class="zeb"><div class="k">The Zebra will ask</div><ul>' + miss.map(function (r) { return '<li>' + r.label + '</li>'; }).join('') + '</ul></div>' +
       '</div><div class="actions"><button class="btn-p" onclick="zebraDone()">I finished my quotes →</button>' +
       '<button class="btn-g" onclick="zebraLeft()">I left before finishing</button>' +
       '<div class="fine">Prototype stand-in for The Zebra’s own pages. AssetAlign is paid once all 21 details are filled in, by us or by The Zebra.</div></div>', noHist);
@@ -564,7 +678,7 @@
     location.href = '../dashboard-replica/?' + p.toString();
   };
 
-  var RENDER = { pick: pick, q: question, about: about, pre: preDetails, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+  var RENDER = { pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
 
   // Beem campaign links: skip the picker when we already know why they came
   var pre = (qs.get('goal') || '').toLowerCase();
