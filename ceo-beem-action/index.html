@@ -227,6 +227,8 @@
   var ORDER = ['car', 'life', 'estate', 'taxes', 'plan'];
   var FEATURED = 'car';
   GOALS.car.pitch = 'See if you’re overpaying for car insurance';
+  // Alex 12/16 (ChatGPT wording): shorter, more personal labels for screen 1's smaller choices.
+  var MINI = { life: 'Protect my family', estate: 'Create or update my estate plan', taxes: 'Get help with my taxes', plan: 'Plan for my financial future' };
 
   var S = { goal: null, answers: {}, earned: false, hist: [], screen: null, step: 0, slot: null };
 
@@ -284,18 +286,19 @@
   function pick(noHist) {
     // Alex 12/16: say who we are in one line, then decide for them: one recommended action, the rest smaller.
     var F = GOALS[FEATURED];
-    var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + g.label + '</span></button>'; }).join('');
+    var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + '</span></button>'; }).join('');
     show('pick', '<div class="content">' +
       '<div class="eyebrow">Your new ' + esc(EMPLOYER) + ' benefit</div>' +
       '<div class="h">' + (NAME ? 'Hi ' + esc(NAME) + '.' : 'Hi there.') + ' Meet AssetAlign: rewards for your financial decisions.</div>' +
-      '<div class="sub">Like points for flights and credit cards, but for things like checking your car insurance. Because of our partnership with ' + esc(EMPLOYER) + ', you’ve already earned $' + WELCOME + '.</div>' +
-      '<div class="feat"><div class="ft">Best place to start</div>' +
+      '<div class="sub">You’re used to earning rewards for how you spend. Now you can earn rewards for the financial decisions you make.</div>' +
+      '<div class="sub"><b>Thanks to our partnership with ' + esc(EMPLOYER) + ', you’ve already earned $' + WELCOME + '.</b></div>' +
+      '<div class="feat"><div class="ft">An easy way to get started</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
         '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + ' each time, twice a year</div>' +
-        '<button class="btn-p" data-g="' + FEATURED + '">Start here</button></div>' +
-      '<div class="more-l">Or pick something else, each earns $' + ACTION_REWARD + ':</div>' +
+        '<button class="btn-p" data-g="' + FEATURED + '">Let’s get started</button></div>' +
+      '<div class="more-l">What else is on your radar?<br><span style="font-weight:400">Earn $' + ACTION_REWARD + ' for each qualifying activity.</span></div>' +
       '<div class="minis">' + minis + '</div>' +
-      '<button class="explore" onclick="explore()">I’m just looking around</button>' +
+      '<button class="explore" onclick="explore()">I’ll explore on my own</button>' +
       '</div><div class="actions"><div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying a product. See program terms.</div></div>', noHist);
     [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { S.goal = b.dataset.g; S.answers = {}; S.step = 0; question(); }; });
   }
