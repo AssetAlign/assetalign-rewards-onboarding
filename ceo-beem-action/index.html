@@ -205,7 +205,7 @@
   var GOALS = {
     car:    { topic: 'Car insurance', icon: '🚗', label: 'Save money on my car insurance', dash: 'own', did: 'getting your car insurance quotes', short: 'Car insurance quotes' },
     life:   { topic: 'Life insurance', icon: '🛡️', label: 'Protect my family with life insurance', dash: 'protect', did: 'getting your life insurance estimate', short: 'Life insurance estimate' },
-    estate: { topic: 'Estate plan', icon: '📜', label: 'Create an estate plan', dash: 'protect', did: 'checking your beneficiaries', short: 'Beneficiary check' },
+    estate: { topic: 'Estate plan', icon: '📜', label: 'Create an estate plan', dash: 'protect', did: 'starting your estate plan', short: 'Estate plan started' },
     taxes:  { topic: 'Taxes', icon: '🧾', label: 'Get help preparing my taxes', dash: 'own', did: 'getting matched with a tax pro', short: 'Tax pro match' },
     plan:   { topic: 'Financial plan', icon: '🧭', label: 'Build a financial plan', dash: 'invest', did: 'booking your intro call', short: 'Advisor intro call' }
   };
@@ -325,16 +325,17 @@
       foot = '<button class="btn-p" onclick="doAction()">See my coverage estimate · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
         '<div class="fine">By continuing, you agree we can share your basic details with PolicyGenius to prepare your estimate.</div>';
     } else if (S.goal === 'estate') {
-      var w = a.will || '';
+      // 2026-12-16, per Alex: no beneficiary review (no partner behind it). The action is starting the plan with our estate partner.
+      var w = a.will || '', hasWill = w.indexOf('up to date') > -1;
       var st = function (ok, t) { return '<span class="' + (ok ? 'ok' : 'warn') + '">' + t + '</span>'; };
-      html += '<div class="h">Here’s what a complete plan covers.</div>' +
-        '<div class="sub">Start with the quickest one: making sure the right people are listed on your accounts.</div>' +
-        '<div class="card">' +
-        '<div class="row"><span>Beneficiaries</span>' + st(false, 'Check now · 2 min') + '</div>' +
-        '<div class="row"><span>Will</span>' + (w.indexOf('up to date') > -1 ? st(true, '✓ In place') : st(false, w === 'No' ? 'Not yet' : 'Worth a review')) + '</div>' +
-        '<div class="row"><span>Power of attorney</span><span>Next</span></div>' +
-        '<div class="row"><span>Healthcare directive</span><span>Next</span></div></div>';
-      foot = '<button class="btn-p" onclick="benef()">Check my beneficiaries · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>';
+      html += '<div class="h">' + (hasWill ? 'Your will is done. Let’s finish the rest.' : 'Let’s get your estate plan started.') + '</div>' +
+        '<div class="sub">Our estate planning partner walks you through it online. Starting is free, and you decide later whether to finish.</div>' +
+        '<div class="card"><div class="card-k">A complete plan covers</div>' +
+        '<div class="row"><span>Will</span>' + (hasWill ? st(true, '✓ In place') : st(false, w === 'No' ? 'Not yet' : 'Worth updating')) + '</div>' +
+        '<div class="row"><span>Power of attorney</span>' + st(false, 'Not yet') + '</div>' +
+        '<div class="row"><span>Healthcare directive</span>' + st(false, 'Not yet') + '</div></div>';
+      foot = '<button class="btn-p" onclick="doAction()">Start my estate plan · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">By continuing, you agree we can share your basic details with our estate planning partner to start your plan.</div>';
     } else if (S.goal === 'taxes') {
       var filed = a.where === 'Already filed';
       html += '<div class="h">' + (filed ? 'Nice. Let’s make next year easier.' : 'Let’s take this off your plate.') + '</div>' +
@@ -356,19 +357,10 @@
     });
   }
 
-  // estate: the beneficiary check is its own small confirm step
-  window.benef = function () {
-    show('act', '<div class="content"><div class="eyebrow">📜 Beneficiary check</div><div class="h">Is this still who you want?</div>' +
-      '<div class="sub">Here’s what’s on file. Take a quick look.</div>' +
-      '<div class="card"><div class="row"><span>401(k)</span><span>Jamie (spouse)</span></div><div class="row"><span>Life insurance through work</span><span>Jamie (spouse)</span></div><div class="row"><span>Bank account</span><span class="warn">No one listed</span></div></div>' +
-      '</div><div class="actions"><button class="btn-p" onclick="doAction()">Looks right</button><button class="btn-s" onclick="doAction(1)">Something needs updating</button>' +
-      '<div class="fine">Example accounts. Either answer counts.</div></div>');
-  };
-
   // the qualifying action: a short "working" moment where there's something to fetch, then the result
   window.doAction = function (needsUpdate) {
     S.needsUpdate = !!needsUpdate;
-    var fetch = { car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…' }[S.goal];
+    var fetch = { car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…', estate: 'Setting up your plan…' }[S.goal];
     if (!fetch) { S.earned = true; reward(); return; }
     show('work', '<div class="content"><div class="eyebrow">' + GOALS[S.goal].icon + ' Working on it</div><div class="h">One moment.</div><div class="working"><span class="spin"></span>' + fetch + '</div></div><div class="actions"></div>');
     setTimeout(function () { S.earned = true; result(); }, 1600);
@@ -386,6 +378,8 @@
         '<div class="quotes">' + qs2.map(function (q) { return '<div class="quote"><span>' + q.name + '<br><span class="save">Save ~' + money(q.save) + '/yr</span></span><span><b>$' + q.m + '</b>/mo</span></div>'; }).join('') + '</div>';
     } else if (S.goal === 'life') {
       html += '<div class="h">Your estimate is ready.</div><div class="sub">It’s saved to your dashboard. Look it over whenever you want. No application, no commitment.</div>';
+    } else if (S.goal === 'estate') {
+      html += '<div class="h">Your plan is started.</div><div class="sub">It’s saved to your dashboard. Pick up where you left off whenever you’re ready. You decide if and when to finish.</div>';
     } else if (S.goal === 'taxes') {
       html += '<div class="h">You’ve got a match.</div><div class="sub">A tax pro who fits how you file is waiting on your dashboard. Reach out when you’re ready.</div>';
     }
