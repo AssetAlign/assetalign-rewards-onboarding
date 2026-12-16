@@ -276,7 +276,7 @@
       '<div class="sub">You’ve already earned a $' + WELCOME + ' welcome reward. Here’s the easiest way to add to it.</div>' +
       '<div class="feat"><div class="ft">Best place to start</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
-        '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + '</div>' +
+        '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + ' each time, twice a year</div>' +
         '<button class="btn-p" data-g="' + FEATURED + '">Start here</button></div>' +
       '<div class="more-l">Or pick something else, each earns $' + ACTION_REWARD + ':</div>' +
       '<div class="minis">' + minis + '</div>' +
@@ -437,7 +437,7 @@
   function future(start, per, years) { var v = start; for (var y = 0; y < years; y++) v = v * 1.07 + per; return v; }
   window.story = function (noHist) {
     var f = document.getElementById('fName'); if (f) { NAME = f.value.trim() || NAME; EMAIL = document.getElementById('fEmail').value.trim() || EMAIL; STATE = (document.getElementById('fState').value.trim() || STATE).toUpperCase(); }
-    var years = Math.max(1, Math.min(30, 65 - AGE)), per = 60;   // example: six $10 decisions a year
+    var years = Math.max(1, Math.min(30, 65 - AGE)), per = 60;   // example, same as ceo-beem: car $20 (twice a year) + four $10 decisions
     var proj = Math.round(future(totalEarned(), per, years) / 100) * 100;
     var others = ORDER.filter(function (id) { return !(S.earned && id === S.goal); });
     show('story', '<div class="content"><div class="eyebrow">How it works</div>' +
@@ -447,7 +447,7 @@
       '<li><span class="n">2</span><span>When you make financial decisions through AssetAlign, <b>our partners pay us</b> for connecting you.</span></li>' +
       '<li><span class="n">3</span><span>We share a portion with you as <b>rewards, invested once they vest</b> for potential long term growth.</span></li></ul>' +
       '<div class="grow"><div class="k">Keep going and it adds up</div><div class="v">~' + money(proj) + '</div>' +
-      '<div class="d">Example: about six decisions a year like the one ' + (S.earned ? 'you just made' : 'above') + ', invested until age 65.</div></div>' +
+      '<div class="d">Example: about five decisions a year like the one ' + (S.earned ? 'you just made' : 'above') + ', invested until age 65.</div></div>' +
       '<div class="more-k">More ways to earn on your dashboard</div><div class="chips">' +
       others.map(function (id) { return '<span class="chip">' + GOALS[id].icon + ' ' + esc(GOALS[id].short) + ' <b>$' + ACTION_REWARD + '</b></span>'; }).join('') + '</div>' +
       (S.goal === 'plan' && S.earned ? '' : '<div class="adv">Plus, a <b>personal financial plan from a vetted, independent advisor</b> is covered by your ' + esc(EMPLOYER) + ' membership, whenever you want it.</div>') +
