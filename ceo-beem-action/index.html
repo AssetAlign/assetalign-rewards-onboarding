@@ -73,6 +73,7 @@
   .feat .fh span:first-child { font-size: 24px; }
   .feat .fm { font-size: 13px; color: #666; margin: 4px 0 12px; }
   .feat .btn-p { padding: 13px; }
+  .feat .fwhy { font-size: 13.5px; color: #333; line-height: 1.4; margin-top: 6px; }
   .more-l { font-size: 13px; color: #777; margin: 16px 0 8px; }
   .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mini { display: flex; align-items: center; gap: 8px; text-align: left; padding: 10px 12px; background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; line-height: 1.25; }
@@ -292,8 +293,9 @@
       '<div class="h">' + (NAME ? 'Hi ' + esc(NAME) + '.' : 'Hi there.') + ' Meet AssetAlign: rewards for your financial decisions.</div>' +
       '<div class="sub">You’re used to earning rewards for how you spend. Now you can earn rewards for the financial decisions you make.</div>' +
       '<div class="sub"><b>Thanks to our partnership with ' + esc(EMPLOYER) + ', you’ve already earned $' + WELCOME + '.</b></div>' +
-      '<div class="feat"><div class="ft">An easy way to get started</div>' +
+      '<div class="feat"><div class="ft">An easy one most people skip</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
+        '<div class="fwhy">Most people just renew without checking, and many end up overpaying.</div>' +
         '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + ' each time, twice a year</div>' +
         '<button class="btn-p" data-g="' + FEATURED + '">Let’s get started</button></div>' +
       '<div class="more-l">What else is on your radar?<br><span style="font-weight:400">Earn $' + ACTION_REWARD + ' for each qualifying activity.</span></div>' +
