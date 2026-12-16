@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AssetAlign — Your Align Credits</title>
+  <title>AssetAlign — Your Rewards</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1229,11 +1229,11 @@
   <ul class="nav-links">
     <li><a href="../../" id="navDashboard">Dashboard</a></li>
     <li><a href="../" id="navExchange" class="nav-marketplace">Marketplace</a></li>
-    <li><a href="#" onclick="event.preventDefault(); openCreditsDetail();">Align Credits</a></li>
+    <li><a href="#" onclick="event.preventDefault(); openCreditsDetail();">Rewards</a></li>
     <li><a href="../../vault/" id="navVault">Documents</a></li>
   </ul>
   <div class="nav-right">
-    <div class="points-pill" id="tutPointsPill" onclick="openCreditsDetail()" style="cursor:pointer;" title="See your Align Credits">⬡ <span id="navCreditsNum">175</span> Align Credits<span class="points-badge">+10</span></div>
+    <div class="points-pill" id="tutPointsPill" onclick="openCreditsDetail()" style="cursor:pointer;" title="See your rewards">⬡ <span id="navCreditsNum">$175</span> in rewards<span class="points-badge">+$10</span></div>
     <div class="nav-user">
       <div class="nav-avatar" id="navAvatarInitial"></div>
       <span class="nav-user-name" id="navUserName"></span>
@@ -1251,7 +1251,7 @@
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#F4D35E" stroke-width="1.5"/><path d="M7 4v3l2 1.5" stroke="#F4D35E" stroke-width="1.5" stroke-linecap="round"/></svg>
       AssetAlign · Your Financial Decision Engine
     </div>
-    <div class="decision-banner-right">Every Align Credit you earn is a dollar saved on your next financial move</div>
+    <div class="decision-banner-right">Every dollar in rewards you earn is a dollar saved on your next financial move</div>
   </div>
 
   <!-- ── ALIGN MARKETPLACE ── this page IS the marketplace now (2026-09-04
@@ -1382,10 +1382,7 @@
         <div class="vesting-row"><span>Company NMLS #</span><span class="vesting-pts spend">39179</span></div>
       </div>
 
-      <div style="background: var(--yellow-bg); border: 1px solid var(--yellow-dark); border-radius: 12px; padding: 18px 20px;">
-        <div class="mp-section-title" style="margin-bottom:6px;">Apply Your Align Credits</div>
-        <div style="font-size:12px; color:var(--muted); line-height:1.6;">Use your Align Credits toward closing costs, appraisal fees, or other costs of working with Sarah — on their own, or combined with dollars to cover the rest.</div>
-      </div>
+      <!-- 2026-12-16: "Apply Your Align Credits toward closing costs, appraisal fees..." box removed (RESPA: rewards must not go toward a home purchase or mortgage costs). -->
     </div>
   </div><!-- /ex-lanes-wrap -->
   </div><!-- /mkt-body-layout -->
@@ -1398,7 +1395,7 @@
     <div class="disclosure-box" style="max-width: 640px;">
       <div class="disclosure-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
         <div>
-          <h2>How Align Credits Work</h2>
+          <h2>How Your Rewards Work</h2>
           <p>The full breakdown — earning and spending.</p>
         </div>
         <button class="btn-msg" onclick="closeCreditsDetail()" style="flex-shrink:0;">✕ Close</button>
@@ -1407,13 +1404,13 @@
         <div class="vesting-grid" style="grid-template-columns: 1fr; gap: 20px;">
 
           <div class="vesting-card" style="padding:0; border:none;">
-            <div class="vesting-card-title" style="margin-bottom:10px;">Earning Align Credits</div>
+            <div class="vesting-card-title" style="margin-bottom:10px;">Earning rewards</div>
             <div class="vesting-table">
-              <div class="vesting-row"><span>Complete your financial profile</span><span class="vesting-pts">+10</span></div>
-              <div class="vesting-row"><span>Schedule time with your advisor</span><span class="vesting-pts">+25</span></div>
-              <div class="vesting-row vesting-row-clickable" onclick="window.location.href='../?dept=insurance'"><span>Submit insurance information →</span><span class="vesting-pts">+10</span></div>
-              <div class="vesting-row vesting-row-clickable" onclick="window.location.href='../'"><span>Review quotes in the Marketplace →</span><span class="vesting-pts">+10</span></div>
-              <div class="vesting-row"><span>Complete a financial plan review</span><span class="vesting-pts">+10</span></div>
+              <div class="vesting-row"><span>Complete your financial profile</span><span class="vesting-pts">+$10</span></div>
+              <div class="vesting-row"><span>Schedule time with your advisor</span><span class="vesting-pts">+$10</span></div>
+              <div class="vesting-row vesting-row-clickable" onclick="window.location.href='../?dept=insurance'"><span>Submit insurance information →</span><span class="vesting-pts">+$10</span></div>
+              <div class="vesting-row vesting-row-clickable" onclick="window.location.href='../'"><span>Review quotes in the Marketplace →</span><span class="vesting-pts">+$10</span></div>
+              <div class="vesting-row"><span>Complete a financial plan review</span><span class="vesting-pts">+$10</span></div>
             </div>
           </div>
 
@@ -1431,17 +1428,15 @@
                if this page's modal is ever revisited. -->
 
           <div class="vesting-card" style="padding:0; border:none; border-top: 1px solid var(--border); padding-top: 20px;">
-            <div class="vesting-card-title" style="margin-bottom:10px;">Spending Align Credits</div>
+            <div class="vesting-card-title" style="margin-bottom:10px;">Spending rewards</div>
             <div class="vesting-table">
-              <div class="vesting-row"><span>Auto &amp; Home insurance review</span><span class="vesting-pts spend">10 Align Credits</span></div>
-              <div class="vesting-row"><span>Life insurance policy review</span><span class="vesting-pts spend">25 Align Credits</span></div>
-              <div class="vesting-row"><span>Beneficiary audit</span><span class="vesting-pts spend">10 Align Credits</span></div>
-              <div class="vesting-row"><span>Will &amp; trust setup</span><span class="vesting-pts spend">25 Align Credits</span></div>
-              <div class="vesting-row"><span>Tax preparation</span><span class="vesting-pts spend">25 Align Credits</span></div>
-              <div class="vesting-row"><span>Home down payment boost</span><span class="vesting-pts spend">25 Align Credits</span></div>
-              <div class="vesting-row"><span>Debt paydown contribution</span><span class="vesting-pts spend">10 Align Credits</span></div>
+              <div class="vesting-row"><span>Auto &amp; Home insurance review</span><span class="vesting-pts spend">$10</span></div>
+              <div class="vesting-row"><span>Life insurance policy review</span><span class="vesting-pts spend">$25</span></div>
+              <div class="vesting-row"><span>Will &amp; trust setup</span><span class="vesting-pts spend">$25</span></div>
+              <div class="vesting-row"><span>Tax preparation</span><span class="vesting-pts spend">$25</span></div>
+              <div class="vesting-row"><span>Debt paydown contribution</span><span class="vesting-pts spend">$10</span></div>
             </div>
-            <div style="font-size:11px; color:var(--muted); margin-top:10px; line-height:1.5;">1 Align Credit = $1 value when applied toward Marketplace services. Align Credits have no cash value and cannot be transferred.</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:10px; line-height:1.5;">Rewards apply dollar for dollar toward Marketplace services. They vest when you complete your yearly Financial Checkup, have no cash value and cannot be transferred.</div>
           </div>
 
         </div>
@@ -1465,6 +1460,7 @@
       <h4>Item 1. Who We Are</h4>
       <p>AssetAlign is a <strong>financial wellness enablement platform</strong>, operated by ABTW Corporation, which is registered as an investment adviser with the Massachusetts Securities Division. We connect you with the right financial solutions, efficiently — whether that's a vetted independent advisor or a trusted partner for insurance, estate planning, tax prep, or debt management. Advisors available through our platform are independent professionals, registered as investment advisers or broker-dealers in their own right; AssetAlign itself does not manage your investments or provide investment, legal, or tax advice directly.</p>
 
+      <!-- 2026-12-16: still says Align Credits on purpose. Rewards are now shown in dollars with yearly vesting; counsel must rewrite this disclosure. -->
       <h4>Item 2. Align Credits</h4>
       <p>Align Credits are a loyalty reward issued solely by AssetAlign. They carry no monetary value outside the AssetAlign platform, cannot be exchanged for cash, and may only be redeemed for services in the AssetAlign Exchange (the Align Marketplace). Your welcome bonus and Align Credits tied to a real partner transaction (like a completed insurance quote) are available to use the moment you earn them; other Align Credits vest 90 days after being earned. Align Credits are non-transferable.</p>
       <p>Because you can earn and spend Align Credits across different services, they may encourage you to try something you wouldn't otherwise — make each choice on its own merits, not your Align Credit balance.</p>
@@ -1485,6 +1481,7 @@
       <p>If you have questions about these disclosures or our compensation arrangements, please contact us at <strong>compliance@assetalign.net</strong> before proceeding. The complete disclosure, including how we work with employers, is always available via the "Disclosures" link.</p>
     </div>
     <div class="disclosure-footer">
+      <!-- 2026-12-16: still says Align Credits on purpose. Rewards are now shown in dollars with yearly vesting; counsel must rewrite this disclosure. -->
       <label class="disclosure-check-row">
         <input type="checkbox" id="disclosureCheck" onchange="toggleAgreeBtn()"/>
         <span>I have read and understand AssetAlign's disclosures, including that AssetAlign receives compensation from advisors and Exchange partners, and that Align Credits create an incentive to use additional services.</span>
@@ -1507,6 +1504,7 @@
       <h4>Item 1. Who We Are</h4>
       <p>AssetAlign is a <strong>financial wellness enablement platform</strong>, operated by ABTW Corporation, which is registered as an investment adviser with the Massachusetts Securities Division. We connect you with the right financial solutions, efficiently — whether that's a vetted independent advisor or a trusted partner for insurance, estate planning, tax prep, or debt management. Advisors available through our platform are independent professionals, registered as investment advisers or broker-dealers in their own right; AssetAlign itself does not manage your investments or provide investment, legal, or tax advice directly.</p>
 
+      <!-- 2026-12-16: still says Align Credits on purpose. Rewards are now shown in dollars with yearly vesting; counsel must rewrite this disclosure. -->
       <h4>Item 2. Align Credits</h4>
       <p>Align Credits are a loyalty reward issued solely by AssetAlign. They carry no monetary value outside the AssetAlign platform, cannot be exchanged for cash, and may only be redeemed for services in the AssetAlign Exchange (the Align Marketplace). Your welcome bonus and Align Credits tied to a real partner transaction (like a completed insurance quote) are available to use the moment you earn them; other Align Credits vest 90 days after being earned. Align Credits are non-transferable.</p>
       <p>Because you can earn and spend Align Credits across different services, they may encourage you to try something you wouldn't otherwise — make each choice on its own merits, not your Align Credit balance.</p>
@@ -1552,8 +1550,8 @@
     <div class="check">🎉</div>
     <h3>We're on it!</h3>
     <p>Your insurance review is underway. We're shopping the market now and will have results for you within 24 hours. You'll get a notification when your quotes are ready.</p>
-    <div class="success-credits">⬡ +25 Align Credits added to your account</div>
-    <button class="btn-success" onclick="document.getElementById('successOverlay').classList.remove('show')">Back to My Align Credits</button>
+    <div class="success-credits">⬡ +$25 added to your rewards</div>
+    <button class="btn-success" onclick="document.getElementById('successOverlay').classList.remove('show')">Back to my rewards</button>
   </div>
 </div>
 
