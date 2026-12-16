@@ -66,6 +66,18 @@
   .opt .og { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
   .opt.plain { font-weight: 500; }
   .opt.on { border-color: #3b6d11; background: #eaf3de; }
+  /* first screen: one recommended action, the rest smaller (2026-12-16, Alex + Eric) */
+  .feat { margin-top: 16px; border: 1.5px solid #1a3a5c; border-radius: 16px; padding: 14px 16px 16px; background: #fff; }
+  .feat .ft { font-size: 11px; font-weight: 700; color: #3b6d11; text-transform: uppercase; letter-spacing: .06em; }
+  .feat .fh { display: flex; gap: 10px; align-items: center; margin-top: 6px; font-size: 17px; font-weight: 600; color: #1a1a1a; line-height: 1.3; }
+  .feat .fh span:first-child { font-size: 24px; }
+  .feat .fm { font-size: 13px; color: #666; margin: 4px 0 12px; }
+  .feat .btn-p { padding: 13px; }
+  .more-l { font-size: 13px; color: #777; margin: 16px 0 8px; }
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini { display: flex; align-items: center; gap: 8px; text-align: left; padding: 10px 12px; background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; line-height: 1.25; }
+  .mini:hover { border-color: #1a3a5c; }
+  .mini span:first-child { font-size: 18px; flex: none; }
   .explore { display: block; margin: 14px auto 0; background: none; border: none; color: #1a3a5c; font-size: 14.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .perk { margin-top: 14px; font-size: 13px; color: #555; display: flex; gap: 8px; align-items: center; }
   .perk b { color: #1a3a5c; }
@@ -197,6 +209,8 @@
     plan:   { topic: 'Financial plan', icon: '🧭', label: 'Build a financial plan', dash: 'invest', did: 'booking your intro call', short: 'Advisor intro call' }
   };
   var ORDER = ['car', 'life', 'estate', 'taxes', 'plan'];
+  var FEATURED = 'car';
+  GOALS.car.pitch = 'See if you’re overpaying for car insurance';
 
   var S = { goal: null, answers: {}, earned: false, hist: [], screen: null, step: 0, slot: null };
 
@@ -252,12 +266,19 @@
 
   // ---- 1. what do you want to get done ----
   function pick(noHist) {
-    var opts = ORDER.map(function (id) { var g = GOALS[id]; return '<button class="opt" data-g="' + id + '"><span class="oi">' + g.icon + '</span><span class="ot">' + g.label + '</span><span class="og">Earn $' + ACTION_REWARD + '</span></button>'; }).join('');
+    // Alex 12/16: say who we are in one line, then decide for them: one recommended action, the rest smaller.
+    var F = GOALS[FEATURED];
+    var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + g.label + '</span></button>'; }).join('');
     show('pick', '<div class="content">' +
-      '<div class="eyebrow">Free with your ' + esc(EMPLOYER) + ' membership</div>' +
-      '<div class="h">Hi ' + esc(NAME) + '. What would you like to get done today?</div>' +
-      '<div class="sub">Pick one. It takes about 2 minutes, and you earn a reward when you finish.</div>' +
-      '<div class="opts grid2">' + opts + '</div>' +
+      '<div class="eyebrow">Your new ' + esc(EMPLOYER) + ' benefit</div>' +
+      '<div class="h">Hi ' + esc(NAME) + '. AssetAlign rewards you for smart financial decisions.</div>' +
+      '<div class="sub">You’ve already earned a $' + WELCOME + ' welcome reward. Here’s the easiest way to add to it.</div>' +
+      '<div class="feat"><div class="ft">Best place to start</div>' +
+        '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
+        '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + '</div>' +
+        '<button class="btn-p" data-g="' + FEATURED + '">Start here</button></div>' +
+      '<div class="more-l">Or pick something else, each earns $' + ACTION_REWARD + ':</div>' +
+      '<div class="minis">' + minis + '</div>' +
       '<button class="explore" onclick="explore()">I’m just looking around</button>' +
       '</div><div class="actions"><div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying a product. See program terms.</div></div>', noHist);
     [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { S.goal = b.dataset.g; S.answers = {}; S.step = 0; question(); }; });
