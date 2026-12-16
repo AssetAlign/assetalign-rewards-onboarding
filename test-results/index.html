@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beem test results</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: #f7f5f0; color: #1a1a1a; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-size: 22px; margin: 0; color: #1a3a5c; }
+  .meta { font-size: 13px; color: #777; margin-top: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .kpi { background: #fff; border: 1px solid #e6e2d8; border-radius: 12px; padding: 12px; }
+  .kpi .v { font-size: 24px; font-weight: 700; color: #1a3a5c; }
+  .kpi .k { font-size: 11.5px; color: #777; margin-top: 2px; }
+  h2 { font-size: 15px; margin: 26px 0 10px; color: #1a3a5c; }
+  .funnel .row { display: grid; grid-template-columns: 150px 1fr 40px; gap: 10px; align-items: center; font-size: 13px; margin: 5px 0; }
+  .bar { height: 12px; background: #ebe7dd; border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #1a3a5c; border-radius: 6px; }
+  .row b { text-align: right; }
+  .card { background: #fff; border: 1px solid #e6e2d8; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #777; }
+  .card .who { font-weight: 700; color: #1a1a1a; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f1ede2; color: #8a6d1f; margin-left: 6px; }
+  .tag.yes { background: #eaf3de; color: #3b6d11; } .tag.no, .tag.stop { background: #fbe9e7; color: #a33; }
+  .what { font-size: 15px; margin: 8px 0 4px; line-height: 1.4; }
+  .what:before { content: '“'; color: #c8a84b; } .what:after { content: '”'; color: #c8a84b; }
+  .q { font-size: 13px; color: #444; margin-top: 6px; line-height: 1.4; } .q span { color: #999; }
+  .empty { color: #888; font-size: 14px; padding: 18px; text-align: center; background: #fff; border-radius: 12px; border: 1px dashed #d9d5cc; }
+  @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, 1fr); } .funnel .row { grid-template-columns: 110px 1fr 30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Beem friends test</h1>
+  <div class="meta" id="meta">Loading…</div>
+  <div class="kpis" id="kpis"></div>
+  <h2>How far people got</h2>
+  <div class="funnel" id="funnel"></div>
+  <h2>What they said</h2>
+  <div id="cards"></div>
+</div>
+<script>
+(function () {
+  var SB = 'https://wopxffmfsensimvfocck.supabase.co', SBK = 'sb_publishable_f0E07Rc6WPgAWowMGHJFqQ_RGPh78Hc';
+  var STEPS = [['pick', 'Welcome'], ['q', 'Questions'], ['about', 'ZIP / birthday'], ['pre', 'Name / email'], ['confirm', 'Confirm sheet'], ['result', 'Quotes ready'], ['reward', 'Reward'], ['story', 'How it works'], ['feedback', 'Feedback']];
+  var LABEL = {}; STEPS.forEach(function (s) { LABEL[s[0]] = s[1]; }); LABEL.zebra = 'The Zebra asks the rest'; LABEL.details = 'Account'; LABEL.act = 'Action'; LABEL.finished = 'Finished';
+  var RANK = { pick: 0, q: 1, about: 2, pre: 3, confirm: 4, zebra: 5, act: 5, result: 5, reward: 6, details: 6, story: 7, feedback: 8, thanks: 8 };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() {
+    fetch(SB + '/rest/v1/beem_test?select=*&order=created_at.asc&limit=5000', { headers: { apikey: SBK, Authorization: 'Bearer ' + SBK } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)
+      .catch(function (e) { document.getElementById('meta').textContent = 'Could not load results (' + e.message + '). The results table may not be set up yet.'; });
+  }
+  function draw(rows) {
+    var S = {};
+    rows.forEach(function (r) {
+      var s = S[r.session] || (S[r.session] = { max: -1, fb: null, at: r.created_at });
+      if (r.kind === 'step' && RANK[r.screen] != null) s.max = Math.max(s.max, RANK[r.screen]);
+      if (r.kind === 'feedback') { s.fb = r; s.at = r.created_at; }
+    });
+    var list = Object.keys(S).map(function (k) { return S[k]; }), n = list.length;
+    var fbs = list.filter(function (s) { return s.fb; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    var fin = list.filter(function (s) { return s.max >= 7; }).length;
+    var trusts = fbs.map(function (s) { return s.fb.answers && s.fb.answers.trust; }).filter(Boolean);
+    var avg = trusts.length ? (trusts.reduce(function (a, b) { return a + b; }, 0) / trusts.length).toFixed(1) : '–';
+    var yes = fbs.filter(function (s) { return s.fb.answers && s.fb.answers.real === 'Yes'; }).length;
+    document.getElementById('meta').textContent = n + ' people opened it · updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · refreshes every 30s';
+    document.getElementById('kpis').innerHTML =
+      '<div class="kpi"><div class="v">' + n + '</div><div class="k">Started</div></div>' +
+      '<div class="kpi"><div class="v">' + fin + '</div><div class="k">Made it to the end</div></div>' +
+      '<div class="kpi"><div class="v">' + yes + '/' + fbs.length + '</div><div class="k">Would do it for real</div></div>' +
+      '<div class="kpi"><div class="v">' + avg + '</div><div class="k">Avg trust (1 to 10)</div></div>';
+    document.getElementById('funnel').innerHTML = n ? STEPS.map(function (st, i) {
+      var c = list.filter(function (s) { return s.max >= i; }).length;
+      return '<div class="row"><span>' + st[1] + '</span><div class="bar"><i style="width:' + Math.round(c / n * 100) + '%"></i></div><b>' + c + '</b></div>';
+    }).join('') : '<div class="empty">No one yet.</div>';
+    document.getElementById('cards').innerHTML = fbs.length ? fbs.map(function (s) {
+      var a = s.fb.answers || {}, real = a.real || '';
+      var cls = real === 'Yes' ? 'yes' : real === 'No' ? 'no' : real === 'Stopped' ? 'stop' : '';
+      return '<div class="card"><div class="top"><span><span class="who">' + esc(a.name || 'Anonymous') + '</span>' +
+        (real ? '<span class="tag ' + cls + '">' + (real === 'Stopped' ? 'Stopped at ' + esc(LABEL[s.fb.screen] || s.fb.screen) : 'For real: ' + esc(real)) + '</span>' : '') +
+        (a.trust ? '<span class="tag">Trust ' + a.trust + '/10</span>' : '') + '</span>' +
+        '<span>' + new Date(s.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '</span></div>' +
+        (a.what ? '<div class="what">' + esc(a.what) + '</div>' : '') +
+        (a.why ? '<div class="q"><span>' + (real === 'Stopped' ? 'Why they stopped: ' : 'Why: ') + '</span>' + esc(a.why) + '</div>' : '') +
+        (a.confusing ? '<div class="q"><span>Confusing: </span>' + esc(a.confusing) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="empty">No answers yet.</div>';
+  }
+  load(); setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
