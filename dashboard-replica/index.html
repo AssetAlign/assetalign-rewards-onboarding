@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AssetAlign — Your Align Credits</title>
+  <title>AssetAlign — Your Rewards</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet" />
   <!-- SKUNKWORKS V2 -- 2026-09-15, per Alex: porting the onboarding neighbor
        growth-chart into the advisor-intro modal here needs the same
@@ -2020,7 +2020,7 @@
   <ul class="nav-links">
     <li><a href="./" id="navDashboard" class="active">Dashboard</a></li>
     <li><a href="marketplace/" id="navExchange" class="nav-marketplace">Marketplace</a></li>
-    <li><a href="#" onclick="event.preventDefault(); openCreditsDetail();">Align Credits</a></li>
+    <li><a href="#" onclick="event.preventDefault(); openCreditsDetail();">Rewards</a></li>
     <li><a href="vault/" id="navVault">Documents</a></li>
   </ul>
   <div class="nav-right">
@@ -2033,7 +2033,7 @@
          filled circle (U+25CF), which is in every standard font -- no
          visual identity riding on the hexagon specifically, so this is a
          reliability fix, not a design change. -->
-    <div class="points-pill" id="tutPointsPill" onclick="openCreditsDetail(&quot;earn&quot;)" style="cursor:pointer;" title="See how to earn more">● <span id="navCreditsNum"></span> Align Credits</div>
+    <div class="points-pill" id="tutPointsPill" onclick="openCreditsDetail(&quot;earn&quot;)" style="cursor:pointer;" title="See how to earn more">● <span id="navCreditsNum"></span> in rewards</div>
     <div class="nav-user">
       <div class="nav-avatar" id="navAvatarInitial"></div>
       <span class="nav-user-name" id="navUserName"></span>
@@ -2053,7 +2053,7 @@
     <div class="marketplace-rail-icon">🔄</div>
     <div class="marketplace-rail-eyebrow">Align Marketplace</div>
     <h4>Your Decision Engine</h4>
-    <p>Every partner and offer here — powered by the Align Credits you've already earned.</p>
+    <p>Every partner and offer here — powered by the rewards you've already earned.</p>
     <div class="marketplace-rail-arrow">Explore →</div>
   </div>
 </div>
@@ -2353,9 +2353,9 @@
             <div class="dash-welcome">Welcome, <em id="dashWelcomeName"></em></div>
           </div>
           <div class="dash-credits-count">
-            <div class="dash-credits-label">Align Credits</div>
+            <div class="dash-credits-label">Your rewards</div>
             <div class="dash-credits-coin" id="liveCreditsCoin">
-              <div class="dash-credits-num" id="liveCredits">25</div>
+              <div class="dash-credits-num" id="liveCredits">$25</div>
             </div>
           </div>
         </div>
@@ -2404,7 +2404,7 @@
             <div class="goal-step-label-item" id="goalLabel4">Grow</div>
           </div>
           <div class="goal-track-callout" id="goalTrackCallout" onclick="document.getElementById('nudgeTodo').scrollIntoView({behavior:'smooth', block:'center'})">
-            <b>Make your first decision →</b> <span id="goalNextStep">It's just ahead, and it earns Align Credits.</span>
+            <b>Make your first decision →</b> <span id="goalNextStep">It's just ahead, and it earns rewards.</span>
           </div>
 
 
@@ -2462,20 +2462,20 @@
     <div class="yr-title">Your year of financial decisions</div>
     <div class="yr-sub">The financial decisions most people make every year. Drag each one left if you already do it, or right if you know you should.</div>
     <div class="yr-grid">
-      <div class="yr-zone" data-zone="do"><div class="yr-zone-h">✓ Already do<span class="yr-zone-n" id="yrDoN">0</span></div><div class="yr-zone-s">Keep doing it, and earn credits for it here.</div><div class="yr-list" id="yrDo"></div></div>
+      <div class="yr-zone" data-zone="do"><div class="yr-zone-h">✓ Already do<span class="yr-zone-n" id="yrDoN">0</span></div><div class="yr-zone-s">Keep doing it, and earn rewards for it here.</div><div class="yr-list" id="yrDo"></div></div>
       <div class="yr-mid"><div class="yr-mid-h">← Drag left or right →</div><div class="yr-list" id="yrPool"></div></div>
       <div class="yr-zone" data-zone="should"><div class="yr-zone-h">Should do<span class="yr-zone-n" id="yrShouldN">0</span></div><div class="yr-zone-s">We'll remind you, one at a time.</div><div class="yr-list" id="yrShould"></div></div>
     </div>
     <div class="yr-foot">
       <div id="yrTotal"></div>
-      <div class="yr-fine">Illustrative only. Not a guarantee. Credit amounts per decision are examples. Credits are invested for potential growth, assumed at 7% a year; actual returns vary and can be negative. Credits are subject to vesting and program terms.</div>
+      <div class="yr-fine">Illustrative only. Not a guarantee. Reward amounts per decision are examples. Rewards are invested for potential growth, assumed at 7% a year; actual returns vary and can be negative. Rewards vest when you complete your yearly Financial Checkup and are subject to program terms.</div>
     </div>
   </div>
 </div>
 <div class="disclosure-overlay" id="calcModal" onclick="if (event.target === this) closeCalc()">
   <div class="calc-modal-box">
     <button type="button" class="calc-modal-close" onclick="closeCalc()" aria-label="Close">×</button>
-    <div class="calc-modal-intro">Every decision you make earns Align Credits, and they're invested for potential growth. Here's what that could add up to.</div>
+    <div class="calc-modal-intro">Every decision you make earns rewards, and they're invested for potential growth. Here's what that could add up to.</div>
 <!-- ═════════════ BEGIN AACALC MODULE (Align Credits projection) ═════════════
      Built 2026-12-09 (v3: contributions + job-change rollovers). Drop-in module
      for dashboard-replica/index.html.
@@ -2583,8 +2583,8 @@
 </style>
 
 <div class="aacalc" id="aacalc">
-  <div class="aacalc-top"><div class="aacalc-tag">Your credits, invested</div></div>
-  <div class="aacalc-head" id="aacalcHead">Your lifetime credits could reach <b>~0</b></div>
+  <div class="aacalc-top"><div class="aacalc-tag">Your rewards, invested</div></div>
+  <div class="aacalc-head" id="aacalcHead">Your lifetime rewards could reach <b>~$0</b></div>
   <div class="aacalc-sub" id="aacalcSub"></div>
   <div class="aacalc-advcall aacalc-dec-only" id="aacalcAdvCall"></div>
   <button type="button" class="aacalc-exactbtn aacalc-dec-only" id="aacalcExactBtn">Enter my own numbers →</button>
@@ -2624,11 +2624,11 @@
           <label>Savings in your workplace plan ($)<input type="number" id="aacalcXBal" min="0" step="1000" inputmode="numeric"></label>
           <label>Already with an advisor ($)<input type="number" id="aacalcXMgd" min="0" step="1000" inputmode="numeric"></label>
         </div>
-        <div class="aacalc-exact-note">Money already with an advisor earns advisor credits from the first year. Workplace-plan savings move to your advisor when you change jobs.</div>
+        <div class="aacalc-exact-note">Money already with an advisor earns advisor rewards from the first year. Workplace-plan savings move to your advisor when you change jobs.</div>
       </details>
     </div>
     <div class="aacalc-chart">
-      <svg id="aacalcChart" viewBox="0 0 220 110" role="img" aria-label="Projected credits by age"></svg>
+      <svg id="aacalcChart" viewBox="0 0 220 110" role="img" aria-label="Projected rewards by age"></svg>
       <div class="aacalc-legend"><span><i style="background:#F4D35E"></i>With an advisor</span><span><i style="background:rgba(255,255,255,0.55)"></i>Decisions only</span></div>
     </div>
   </div>
@@ -2718,7 +2718,7 @@
     return '$' + Math.round(v).toLocaleString('en-US');
   }
   function approx(n) { n = Math.round(n); var s = n >= 100000 ? 1000 : n >= 1000 ? 100 : n >= 100 ? 10 : 1; return Math.round(n / s) * s; }
-  function fmt(n) { return approx(n).toLocaleString('en-US'); }
+  function fmt(n) { return '$' + approx(n).toLocaleString('en-US'); }
 
   (function ticks() {
     g('aacalcTicks').innerHTML = [[10000, '$10K'], [100000, '$100K'], [1000000, '$1M'], [5000000, '$5M']].map(function (t) {
@@ -2806,7 +2806,7 @@
     [['aacalcXAge', age], ['aacalcXPay', pay], ['aacalcXBal', bal], ['aacalcXMgd', mgd0]].forEach(function (x) { var e = g(x[0]); if (e && document.activeElement !== e) e.value = Math.round(x[1]); });
     g('aacalcBalVal').textContent = money(bal);
     g('aacalcPayVal').textContent = money(pay);
-    g('aacalcHead').innerHTML = 'Your lifetime credits could reach <b>~' + fmt(on ? adv : dec) + '</b>';
+    g('aacalcHead').innerHTML = 'Your lifetime rewards could reach <b>~' + fmt(on ? adv : dec) + '</b>';
     var goalEl = document.getElementById('goalName');
     var goal = goalEl && goalEl.textContent.trim();
     // 2026-12-10: was 'Every decision toward buying a home adds to it' -- read as home buying earning credits (RESPA). Goal-neutral now.
@@ -2820,8 +2820,8 @@
       g('aacalcYrsVal').textContent = years;
       var mult = dec > 0 ? Math.round(adv / dec) : 0;
       g('aacalcAdvCall').innerHTML = '<div class="advc-k">With a vetted advisor</div>' +
-        '<div class="advc-v">~' + fmt(adv) + ' <span>lifetime credits</span></div>' +
-        '<div class="advc-s">' + (mult >= 2 ? 'About ' + mult + '× more. ' : '') + 'You also earn credits on the savings your advisor manages, based on typical savings and pay for your age.</div>';
+        '<div class="advc-v">~' + fmt(adv) + ' <span>in lifetime rewards</span></div>' +
+        '<div class="advc-s">' + (mult >= 2 ? 'About ' + mult + '× more. ' : '') + 'You also earn rewards on the savings your advisor manages, based on typical savings and pay for your age.</div>';
     }
     // 2026-12-10: shared with the dashboard's calculator teaser (calcPeekHtml).
     window.aacalcLast = { age: age, endAge: endAge, years: years, dec: dec, adv: adv, decSeries: p.dec.slice(), advSeries: p.adv.slice(), fmt: fmt };
@@ -2832,13 +2832,13 @@
       ? 'put the 401(k) maximum in each year (' + c(6) + '$24,500 in 2026, more at 50+)'
       : 'save ' + A.deferPct + '% of pay' + c(5) + ' (up to the 401(k) limit' + c(6) + ')';
     g('aacalcFoot').innerHTML =
-      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years' + (inline ? '' : ' (30 years, or until age ' + A.retire + ' if that comes first)') + c('a') + '. You earn about ' + A.decisions + ' credits a year from everyday decisions' + (A.lifeMoves ? ', plus about ' + A.lifeMoves + ' a year on average from bigger life moves like getting a life insurance policy or setting up an estate plan' : '') + c('a') + ', starting from your current ' + p.start + '. ' +
-      'With an advisor, you also earn credits each year on the savings your advisor manages. We assume you ' + saveLine +
+      '<p><b>Illustrative only. Not a guarantee.</b> Projections run ' + years + ' years' + (inline ? '' : ' (30 years, or until age ' + A.retire + ' if that comes first)') + c('a') + '. You earn about $' + A.decisions + ' in rewards a year from everyday decisions' + (A.lifeMoves ? ', plus about $' + A.lifeMoves + ' a year on average from bigger life moves like checking your life insurance or setting up an estate plan' : '') + c('a') + ', starting from your current $' + p.start + '. ' +
+      'With an advisor, you also earn rewards each year on the savings your advisor manages. We assume you ' + saveLine +
       ', plus a ' + A.match + '% employer contribution' + c(4) + '. Money in a current employer’s plan usually can’t move until you leave, so we assume your first job change about ' +
       (Math.round(A.tenure / 2 * 10) / 10) + ' years in, then one about every ' + A.tenure + ' years' + c(7) + '. Each time, your 401(k) rolls over to your advisor.</p>' +
       '<p>Unless you change them, savings are the <i>average</i> workplace-plan balance for your age' + c(4) + ' (the median is lower) and pay is the median for your age' + c(8) + '. ' +
-      'Investments grow ' + A.balGrow + '% a year and pay grows ' + A.payGrow + '% a year' + c('a') + '; contribution limits stay at 2026 levels. Credits are invested for potential growth, assumed at ' +
-      A.credRet + '% a year' + c('a') + '; actual returns will vary and can be negative. Credits are subject to vesting and program terms.</p>' +
+      'Investments grow ' + A.balGrow + '% a year and pay grows ' + A.payGrow + '% a year' + c('a') + '; contribution limits stay at 2026 levels. Rewards are invested for potential growth, assumed at ' +
+      A.credRet + '% a year' + c('a') + '; actual returns will vary and can be negative. Rewards vest when you complete your yearly Financial Checkup and are subject to program terms.</p>' +
       '<p><a href="../sources/" target="_blank" rel="noopener" style="color:inherit;">See all sources</a></p>';
     if (!g('aacalcTune').hidden) {
       g('aacalcTRate').innerHTML = 'Advisor credits/yr = ' + (p.rate * 100).toFixed(5) + '% of managed money (~1 credit per $' + Math.round(1 / p.rate).toLocaleString('en-US') + '). ' +
@@ -2924,7 +2924,7 @@
   <div class="egs-card" id="exploreOnYourOwnCard" style="display:none; text-align:center;">
     <div style="font-size:11px; font-weight:700; color:var(--yellow-dark); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">🔍 Explore On Your Own</div>
     <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px;">No advisor yet? Here's what's already yours.</div>
-    <div style="font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:16px; max-width:480px; margin-left:auto; margin-right:auto;">You don't need a matched advisor to start earning Align Credits, tracking your accounts, or watching for insurance rate changes — all of it's ready whenever you are.</div>
+    <div style="font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:16px; max-width:480px; margin-left:auto; margin-right:auto;">You don't need a matched advisor to start earning rewards, tracking your accounts, or watching for insurance rate changes — all of it's ready whenever you are.</div>
     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
       <button class="btn-run-quotes" style="width:auto; padding:10px 18px;" onclick="document.getElementById('tutExchangeTeaser').scrollIntoView({behavior:'smooth', block:'center'})">Explore the Marketplace →</button>
       <button class="rate-watch-cta ghost" style="width:auto;" onclick="document.getElementById('rateWatchAlert').scrollIntoView({behavior:'smooth', block:'center'})">See Rate Watch →</button>
@@ -2990,7 +2990,7 @@
             <div><div class="checklist-label">Car insurance</div><div class="checklist-sub">Your next step</div></div>
           </div>
         </div>
-        <div class="nudge-eyebrow">🚗 Your next credits · Powered by The Zebra</div>
+        <div class="nudge-eyebrow">🚗 Your next reward · Powered by The Zebra</div>
         <!-- SKUNKWORKS -- messaging test, 2026-09-13, see #nudgeTodo's own
              dev note above -- same goal-personalization swap, replacing
              the 68%-of-drivers stat with the member's own goal, plus the
@@ -3003,7 +3003,7 @@
              as its own readable block, before the question. -->
         <!-- 2026-12-12, per Alex: too cluttered. One headline, one line, the estimate, three short steps. -->
         <div class="car-lead">Let us show you how easy it is.</div>
-        <div class="car-sub">Are you overpaying for car insurance? Find out in about 2 minutes, and earn 10 credits just for checking.</div>
+        <div class="car-sub">Are you overpaying for car insurance? Find out in about 2 minutes, and earn $10 just for checking.</div>
         <!-- 2026-09-03, per Alex: "we want to really make it bigger when we
              say, based on your information, our partners estimate that you
              should be paying x for monthly insurance." Bumped the dollar
@@ -3026,7 +3026,7 @@
         <div class="car-steps">
           <div><b>1</b><span>We’ve filled in most of it</span></div>
           <div><b>2</b><span>The Zebra checks 100+ carriers</span></div>
-          <div><b>3</b><span>You earn 10 credits, invested</span></div>
+          <div><b>3</b><span>You earn $10 in rewards</span></div>
         </div>
         <button class="btn-nudge-yes" style="width:100%; margin-bottom:8px;" onclick="openNudge()">Am I overpaying? Find out →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; display:block;" onclick="dismissNudge()">Maybe later</button>
@@ -3035,14 +3035,17 @@
       </div>
 
       <!-- 2026-12-12, per Alex: no-car path. Same "first win" (2 minutes, credits, invested moment), different decision. -->
+      <!-- 2026-12-16: was a beneficiary review (no partner behind it, so no longer a rewarded action).
+           The no-car first decision is now a life insurance estimate via PolicyGenius, $10, same card
+           pattern. Element ids and handler names (nudgeBenef, aaStartBenef, aaBenefDone...) kept as-is. -->
       <div id="nudgeBenef" style="display:none;">
-        <div class="nudge-eyebrow">👨‍👩‍👧 Your next credits</div>
+        <div class="nudge-eyebrow">🛡️ Your next reward · Powered by PolicyGenius</div>
         <div class="car-lead">No car? Here’s an easy one instead.</div>
-        <div class="car-sub">Check who’s listed as the beneficiary on your accounts. Life changes, and these forms often don’t. About 2 minutes, and it earns 5 credits.</div>
+        <div class="car-sub">See what term life insurance would cost you. Three quick questions, about 2 minutes, and you earn $10 just for checking.</div>
         <div class="bn-rows" id="bnRows"></div>
-        <button class="btn-nudge-yes" id="bnGo" style="width:100%; margin-bottom:8px;" disabled onclick="aaBenefDone()">I’ve checked mine →</button>
+        <button class="btn-nudge-yes" id="bnGo" style="width:100%; margin-bottom:8px;" disabled onclick="aaBenefDone()">See my estimate →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; display:block;" onclick="aaBenefBack()">‹ Back to car insurance</button>
-        <div class="car-fine">Not sure who’s listed? That’s common. We’ll remind you, and your account provider can tell you in a few minutes.</div>
+        <div class="car-fine">No purchase necessary. You’re never locked in.</div>
       </div>
       <div id="nudgeBenefDone" style="display:none;"></div>
 
@@ -3074,9 +3077,9 @@
           <div style="font-size:11px; color:#7a5c00; font-weight:600; margin-bottom:4px;">The Zebra found a better rate</div>
           <div style="font-size:18px; font-weight:700; color:var(--navy);">$124/month <span style="font-size:12px; color:#15803d;">↓ save $648/yr</span></div>
           <div style="font-size:11px; color:#4a5a70; margin-bottom:8px;">via The Zebra · Same coverage</div>
-          <div style="font-size:11px; color:#7a5c00; font-weight:600;">+ Apply 10 Align Credits → save $10 more on year one</div>
+          <div style="font-size:11px; color:#7a5c00; font-weight:600;">+ Apply $10 in rewards → save $10 more on year one</div>
         </div>
-        <button class="btn-nudge-submit" onclick="acceptComparison()">Claim this rate + 10 Align Credits →</button>
+        <button class="btn-nudge-submit" onclick="acceptComparison()">Claim this rate + $10 reward →</button>
         <button class="btn-nudge-no" style="width:100%; text-align:center; margin-top:8px;" onclick="dismissNudge()">Not right now</button>
       </div>
 
@@ -3166,7 +3169,7 @@
           <option>Poor</option>
           <option>Prefer not to say</option>
         </select>
-        <div class="nudge-earn-note" style="margin-top:14px;">● Earn 10 Align Credits just for looking.</div>
+        <div class="nudge-earn-note" style="margin-top:14px;">● Earn $10 just for looking.</div>
         <button class="btn-nudge-submit" onclick="goToQuoteFinalize()">See my estimate →</button>
       </div>
 
@@ -3202,7 +3205,7 @@
         <div class="nudge-success-icon">🎉</div>
         <div class="nudge-success-title">We're on it.</div>
         <div class="nudge-success-body">Sending your details to The Zebra now — your real rate arrives within 24 hours.</div>
-        <div class="nudge-credits-badge">● +10 Align Credits added</div>
+        <div class="nudge-credits-badge">● +$10 added to your rewards</div>
         <div class="nudge-next-up" id="nudgeNextUp" style="display:none;">
           <div class="nudge-next-label">Up next</div>
           <div class="nudge-next-text" id="nudgeNextText">Estate Planning</div>
@@ -3240,22 +3243,22 @@
        used at onboarding S1 ("earn them, grow them, spend them"), just
        spelled out with what each actually means on the dashboard. -->
   <div class="egs-card">
-    <div class="egs-eyebrow">● How Align Credits Work</div>
+    <div class="egs-eyebrow">● How Your Rewards Work</div>
     <div class="egs-row">
       <div class="egs-icon">💠</div>
       <!-- SKUNKWORKS V2 -- 2026-09-15, per Alex: same "advisor sessions"
            fix as the tutCredits tutorial step -- this is the same
            underlying message duplicated in the real "How Align Credits
            Work" card, so it needed the same correction for consistency. -->
-      <div class="egs-text"><div class="egs-title">Earn</div><div class="egs-sub">Make the decisions you already make. Earn Align Credits.</div></div>
+      <div class="egs-text"><div class="egs-title">Earn</div><div class="egs-sub">Make the decisions you already make. Earn rewards.</div></div>
     </div>
     <div class="egs-row">
       <div class="egs-icon">📈</div>
-      <div class="egs-text"><div class="egs-title">Grow</div><div class="egs-sub">Invested for potential growth over time.</div></div>
+      <div class="egs-text"><div class="egs-title">Grow</div><div class="egs-sub">Vested at your yearly Financial Checkup, then invested for potential growth.</div></div>
     </div>
     <div class="egs-row">
       <div class="egs-icon">🛍️</div>
-      <div class="egs-text"><div class="egs-title">Spend</div><div class="egs-sub">Use them on insurance, estate planning, your mortgage and more.</div></div>
+      <div class="egs-text"><div class="egs-title">Spend</div><div class="egs-sub">Use them on insurance, estate planning and more.</div></div>
     </div>
   </div>
 
@@ -3322,10 +3325,10 @@
   <div class="exchange-hero" id="tutExchangeTeaser" onclick="handleExchangeHeroClick(this)">
     <div class="cp-eyebrow">● The Align Marketplace</div>
     <!-- 2026-12-09, per Alex: not "waiting to be spent" (fights the invested/growing message). Also drops "real value": disclosures say credits carry no monetary value outside the platform. -->
-    <div class="cp-hero-line">Every Align Credit you earn is <em>invested for potential growth</em></div>
+    <div class="cp-hero-line">Every reward you earn vests at your yearly Financial Checkup, then is <em>invested for potential growth</em></div>
     <div class="cp-goal-payoff" style="margin-top:6px;">
       <span style="font-size:16px;">🔄</span>
-      Auto, home, life, estate, tax, mortgage &amp; debt — all in one place, powered by your Align Credits
+      Auto, home, life, estate, tax, mortgage &amp; debt — all in one place, powered by your rewards
     </div>
     <div class="exchange-hero-cta">
       <div class="exchange-hero-cta-label">Explore the Marketplace</div>
@@ -3352,16 +3355,16 @@
        variant (see .credit-projection-plain CSS) since the bold navy
        treatment moved to the Marketplace hero card instead. -->
   <div class="credit-projection credit-projection-plain">
-    <div class="cp-eyebrow">● The Power of Your Align Credits</div>
+    <div class="cp-eyebrow">● The Power of Your Rewards</div>
     <!-- 2026-12-10, per Alex: this card used to run its own 25-year projection in DOLLARS ($10,350, a
          529 row), which disagreed with the calculator and broke the no-dollar-value rule. It now shows
          the calculator's own numbers (credits) and opens it. Old version: index.dash-before-power-card-2026-12-10.html.bak -->
-    <div class="cp-hero-line">Your lifetime credits could reach<span id="cpNameSpan" hidden></span></div>
-    <div class="cp-hero-number" id="cpHeroNumber">~0</div>
+    <div class="cp-hero-line">Your lifetime rewards could reach<span id="cpNameSpan" hidden></span></div>
+    <div class="cp-hero-number" id="cpHeroNumber">~$0</div>
     <div id="cpPeekChart" style="margin:6px 0 4px;"></div>
     <div class="cp-adv-line" id="cpAdvLine"></div>
     <button type="button" class="cp-open-calc" onclick="openCalc()">Play with the numbers →</button>
-    <div class="cp-citations">Illustrative only. Not a guarantee. Credits are invested for potential growth; actual returns vary and can be negative.</div>
+    <div class="cp-citations">Illustrative only. Not a guarantee. Rewards are invested for potential growth; actual returns vary and can be negative.</div>
   </div>
 
   <!-- ── GIVE THE GIFT OF FINANCIAL PLANNING — 2026-09-09, per Alex's idea
@@ -3456,7 +3459,7 @@
     <div class="disclosure-box" style="max-width: 640px;">
       <div class="disclosure-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
         <div>
-          <h2>Align Credits</h2>
+          <h2>Your rewards</h2>
           <p>History, how to earn more, and how to buy more.</p>
         </div>
         <button class="btn-msg" onclick="closeCreditsDetail()" style="flex-shrink:0;">✕ Close</button>
@@ -3475,7 +3478,7 @@
         <div id="cdmEarn" class="cdm-pane" style="display:none;">
           <div class="vesting-grid" style="grid-template-columns: 1fr; gap: 20px;">
             <div class="vesting-card" style="padding:0; border:none;">
-              <div class="vesting-card-title" style="margin-bottom:10px;">Earning Align Credits</div>
+              <div class="vesting-card-title" style="margin-bottom:10px;">Earning rewards</div>
               <div class="vesting-table" id="cdmEarnRows"><!-- rendered by renderEarnRail(), same source of truth as the left-rail box --></div>
               <!-- 2026-09-04, per Alex: "i think we want to remove the
                    vesting stuff. i am not wild about it. i don't think
@@ -3488,7 +3491,7 @@
                    confirmed partner revenue; others aren't yet) -- see
                    shared.js's AA_VESTING_DAYS dev note for the full
                    reasoning. -->
-              <div style="font-size:11px; color:var(--muted); margin-top:10px; line-height:1.5;">Your welcome bonus and Align Credits tied to a real partner transaction (like a completed insurance quote) are available the moment you earn them. Other Align Credits vest 90 days after being earned — you'll see them as "Pending" in your history until then.</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:10px; line-height:1.5;">Rewards are earned the moment you make the decision. They vest when you complete your yearly Financial Checkup, then they're invested for potential growth. Growth isn't guaranteed.</div>
             </div>
           </div>
         </div>
@@ -3506,8 +3509,8 @@
   <div class="vesting-section">
     <div class="vesting-header">
       <div>
-        <div class="activity-title" style="margin-bottom:4px;">How Align Credits Work</div>
-        <div style="font-size:13px; color:var(--muted);">Earn Align Credits for engaging with your financial plan. Use them toward real goals.</div>
+        <div class="activity-title" style="margin-bottom:4px;">How Your Rewards Work</div>
+        <div style="font-size:13px; color:var(--muted);">Earn rewards for engaging with your financial plan. Use them toward real goals.</div>
       </div>
     </div>
 
@@ -3536,7 +3539,7 @@
         <div class="vesting-card-icon">●</div>
         <div class="vesting-card-title">Earn</div>
         <div class="vesting-body">
-          <p>Complete your profile, get organized with My Financial Life, and review your options in the Marketplace — every real step earns Align Credits.</p>
+          <p>Complete your profile, get organized with My Financial Life, and review your options in the Marketplace — every real step earns rewards.</p>
         </div>
       </div>
 
@@ -3544,7 +3547,7 @@
         <div class="vesting-card-icon">🌱</div>
         <div class="vesting-card-title">Grow</div>
         <div class="vesting-body">
-          <p>Align Credits are available the moment you earn them — the balance you see today keeps building as you take more real steps, no extra effort required.</p>
+          <p>Rewards are earned when you take a real step. They vest when you complete your yearly Financial Checkup, then they're invested for potential growth. Growth isn't guaranteed.</p>
         </div>
       </div>
 
@@ -3552,12 +3555,12 @@
         <div class="vesting-card-icon">🎯</div>
         <div class="vesting-card-title">Spend</div>
         <div class="vesting-body">
-          <p>Use Align Credits anywhere in the Align Marketplace — insurance, estate planning, tax prep, or straight toward your down payment. They stay invested until you use them.</p>
+          <p>Use your rewards anywhere in the Align Marketplace: insurance, estate planning or tax prep. They stay invested until you use them.</p>
         </div>
       </div>
 
     </div>
-    <a href="#" class="vesting-detail-link" onclick="event.preventDefault(); openCreditsDetail();">See your full Align Credit history &amp; how to earn →</a>
+    <a href="#" class="vesting-detail-link" onclick="event.preventDefault(); openCreditsDetail();">See your full rewards history &amp; how to earn →</a>
   </div>
 
   <!-- ── YOUR ADVISOR ── -->
@@ -3640,6 +3643,7 @@
       <h4>Item 1. Who We Are</h4>
       <p>AssetAlign is a <strong>financial wellness enablement platform</strong>, operated by ABTW Corporation, which is registered as an investment adviser with the Massachusetts Securities Division. We connect you with the right financial solutions, efficiently — whether that's a vetted independent advisor or a trusted partner for insurance, estate planning, tax prep, or debt management. Advisors available through our platform are independent professionals, registered as investment advisers or broker-dealers in their own right; AssetAlign itself does not manage your investments or provide investment, legal, or tax advice directly.</p>
 
+      <!-- 2026-12-16: still says Align Credits on purpose. Rewards are now shown in dollars with yearly vesting; counsel must rewrite this disclosure. -->
       <h4>Item 2. Align Credits</h4>
       <p>Align Credits are a loyalty reward issued solely by AssetAlign. They carry no monetary value outside the AssetAlign platform, cannot be exchanged for cash, and may only be redeemed for services in the AssetAlign Exchange (the Align Marketplace). Your welcome bonus and Align Credits tied to a real partner transaction (like a completed insurance quote) are available to use the moment you earn them; other Align Credits vest 90 days after being earned. Align Credits are non-transferable.</p>
       <p>Because you can earn and spend Align Credits across different services, they may encourage you to try something you wouldn't otherwise — make each choice on its own merits, not your Align Credit balance.</p>
@@ -3660,6 +3664,7 @@
       <p>If you have questions about these disclosures or our compensation arrangements, please contact us at <strong>compliance@assetalign.net</strong> before proceeding. The complete disclosure, including how we work with employers, is always available via the "Disclosures" link.</p>
     </div>
     <div class="disclosure-footer">
+      <!-- 2026-12-16: still says Align Credits on purpose. Rewards are now shown in dollars with yearly vesting; counsel must rewrite this disclosure. -->
       <label class="disclosure-check-row">
         <input type="checkbox" id="disclosureCheck" onchange="toggleAgreeBtn()"/>
         <span>I have read and understand AssetAlign's disclosures, including that AssetAlign receives compensation from advisors and Exchange partners, and that Align Credits create an incentive to use additional services.</span>
@@ -3684,6 +3689,7 @@
       <h4>Item 1. Who We Are</h4>
       <p>AssetAlign is a <strong>financial wellness enablement platform</strong>, operated by ABTW Corporation, which is registered as an investment adviser with the Massachusetts Securities Division. We connect you with the right financial solutions, efficiently — whether that's a vetted independent advisor or a trusted partner for insurance, estate planning, tax prep, or debt management. Advisors available through our platform are independent professionals, registered as investment advisers or broker-dealers in their own right; AssetAlign itself does not manage your investments or provide investment, legal, or tax advice directly.</p>
 
+      <!-- 2026-12-16: still says Align Credits on purpose. Rewards are now shown in dollars with yearly vesting; counsel must rewrite this disclosure. -->
       <h4>Item 2. Align Credits</h4>
       <p>Align Credits are a loyalty reward issued solely by AssetAlign. They carry no monetary value outside the AssetAlign platform, cannot be exchanged for cash, and may only be redeemed for services in the AssetAlign Exchange (the Align Marketplace). Your welcome bonus and Align Credits tied to a real partner transaction (like a completed insurance quote) are available to use the moment you earn them; other Align Credits vest 90 days after being earned. Align Credits are non-transferable.</p>
       <p>Because you can earn and spend Align Credits across different services, they may encourage you to try something you wouldn't otherwise — make each choice on its own merits, not your Align Credit balance.</p>
@@ -3729,8 +3735,8 @@
     <div class="check">🎉</div>
     <h3>We're on it!</h3>
     <p>Your insurance review is underway. We're shopping the market now and will have results for you within 24 hours. You'll get a notification when your quotes are ready.</p>
-    <div class="success-credits">● +25 Align Credits added to your account</div>
-    <button class="btn-success" onclick="document.getElementById('successOverlay').classList.remove('show')">Back to My Align Credits</button>
+    <div class="success-credits">● +$25 added to your rewards</div>
+    <button class="btn-success" onclick="document.getElementById('successOverlay').classList.remove('show')">Back to my rewards</button>
   </div>
 </div>
 
@@ -3771,10 +3777,10 @@
   // Falls back to a sensible default if opened with no params.
   // ═══════════════════════════════════════════════════════════════
   const goalContent = {
-    home:    { icon: '🏠', name: 'Buying a Home',        next: "Your next step is right below — start putting Align Credits toward your down payment." },
-    debt:    { icon: '💳', name: 'Paying Down Debt',      next: "Your next step is right below — start putting Align Credits toward paying it down." },
-    invest:  { icon: '📈', name: 'Building Wealth',       next: "Your next step is right below — start growing your Align Credits toward this goal." },
-    retire:  { icon: '🌅', name: 'Retiring Comfortably',  next: "Your next step is right below — start building Align Credits toward retirement." },
+    home:    { icon: '🏠', name: 'Buying a Home',        next: "Your next step is right below. Every financial decision you make earns rewards." },
+    debt:    { icon: '💳', name: 'Paying Down Debt',      next: "Your next step is right below — start putting your rewards toward paying it down." },
+    invest:  { icon: '📈', name: 'Building Wealth',       next: "Your next step is right below — start growing your rewards toward this goal." },
+    retire:  { icon: '🌅', name: 'Retiring Comfortably',  next: "Your next step is right below — start building rewards toward retirement." },
     own:     { icon: '🏡', name: 'Making the Most of My Home', next: "Your next step is right below — check your mortgage rate and home insurance." },
     protect: { icon: '🛡️', name: 'Protecting My Family', next: "Your next step is right below — let's get your insurance and estate plan in place." },
   };
@@ -3852,7 +3858,7 @@
       // here always matches what actually pays out (see
       // addSavedAccount()/vault's startBeneficiaryAudit()/marketplace's
       // submitLifeQuote() for the real award sites).
-      { label: 'Complete your profile', pts: '+5', done: !!dashboardProgress.goalKnown },
+      { label: 'Complete your profile', pts: '+$5', done: !!dashboardProgress.goalKnown },
       // SKUNKWORKS — real bug found and fixed 2026-09-11, caught via live
       // testing of the new advisor off-ramp: this shared the exact same
       // `goalKnown` condition as "Complete your profile" above (a
@@ -3873,15 +3879,14 @@
       // the "have 2 minutes?" spotlight can pick whichever of these is
       // actually still undone, not just the one row that already had a
       // key.
-      { label: 'Add financial favorites', pts: '+2 each', done: false, /* +2 for every new kind of favorite, so never a one-time checkmark. (ACCOUNT_CATEGORIES is not declared yet when this first renders.) */ dest: "openAccountsScreen()", key: 'financiallife' },
-      { label: 'Submit insurance info', pts: '+10', done: !!dashboardProgress.autoInsuranceDone, dest: "goToWorkflow('insurance')", key: 'insurance' },
+      { label: 'Add financial favorites', pts: '+$2 each', done: false, /* +2 for every new kind of favorite, so never a one-time checkmark. (ACCOUNT_CATEGORIES is not declared yet when this first renders.) */ dest: "openAccountsScreen()", key: 'financiallife' },
+      { label: 'Submit insurance info', pts: '+$10', done: !!dashboardProgress.autoInsuranceDone, dest: "goToWorkflow('insurance')", key: 'insurance' },
       // SKUNKWORKS V2 -- 2026-09-15: broadened to any RATE_WATCH_CATEGORIES
       // match, same as renderRateWatchBox() above -- adding auto or life
       // insurance now earns this credit too, not just home.
-      { label: 'Add to Rate Watch', pts: '+5', done: savedAccounts.some(function (a) { return RATE_WATCH_CATEGORIES.indexOf(a.category) !== -1; }), dest: "openAccountsScreen()", key: 'ratewatch' },
-      { label: 'Review quotes', pts: '+5', done: false, dest: "window.location.href=aaExternalHref('marketplace/')" },
-      { label: 'Beneficiary audit', pts: '+5', done: !!dashboardProgress.beneficiaryAuditDone, dest: "window.location.href=aaExternalHref('vault/')", key: 'beneficiary' },
-      { label: 'Complete plan review', pts: '+5', soon: true },
+      { label: 'Add to Rate Watch', pts: '+$5', done: savedAccounts.some(function (a) { return RATE_WATCH_CATEGORIES.indexOf(a.category) !== -1; }), dest: "openAccountsScreen()", key: 'ratewatch' },
+      { label: 'Review quotes', pts: '+$5', done: false, dest: "window.location.href=aaExternalHref('marketplace/')" },
+      { label: 'Complete plan review', pts: '+$5', soon: true },
     ];
   }
   function renderEarnRail() {
@@ -3946,11 +3951,11 @@
     }));
     const calloutLabel = callout.querySelector('b');
     if (engaged) {
-      if (calloutLabel) calloutLabel.textContent = 'Your credits are growing →';
+      if (calloutLabel) calloutLabel.textContent = 'Your rewards are adding up →';
       nextStep.textContent = "Every decision you make adds to them. There's more just ahead.";
     } else {
       if (calloutLabel) calloutLabel.textContent = 'Make your first decision →';
-      nextStep.textContent = "It's just ahead, and it earns Align Credits.";
+      nextStep.textContent = "It's just ahead, and it earns rewards.";
     }
     // 2026-12-09, per Alex: clicking "Make your first decision" only scrolled to the next
     // box, which read as a dead end. It now opens the car insurance check itself; once
@@ -3985,20 +3990,20 @@
     if (!list) return;
     const session = aaLoadSession();
     const rows = [];
-    if (session.lifeInsurancePaid) rows.push({ icon: '🛡️', cls: 'redeem', title: 'Life insurance — annual payment', sub: '$500,000 term life policy', pts: '-480', ptsCls: 'spend' });
-    if (session.estateRenewalDone) rows.push({ icon: '🏛', cls: 'redeem', title: 'MyGoodTrust — Year 2 renewal', sub: 'Will & trust renewed', pts: '-39', ptsCls: 'spend' });
-    if (session.estatePlanningDone) rows.push({ icon: '🏛', cls: 'redeem', title: 'MyGoodTrust — Will & Trust Setup', sub: 'Documents started', pts: '-139', ptsCls: 'spend' });
-    if (session.autoInsuranceDone) rows.push({ icon: '🚗', cls: 'earn', title: 'The Zebra — auto insurance info submitted', sub: 'Real quote requested', pts: '+10', ptsCls: 'earn' });
+    if (session.lifeInsurancePaid) rows.push({ icon: '🛡️', cls: 'redeem', title: 'Life insurance — annual payment', sub: '$500,000 term life policy', pts: '-$480', ptsCls: 'spend' });
+    if (session.estateRenewalDone) rows.push({ icon: '🏛', cls: 'redeem', title: 'MyGoodTrust — Year 2 renewal', sub: 'Will & trust renewed', pts: '-$39', ptsCls: 'spend' });
+    if (session.estatePlanningDone) rows.push({ icon: '🏛', cls: 'redeem', title: 'MyGoodTrust — Will & Trust Setup', sub: 'Documents started', pts: '-$139', ptsCls: 'spend' });
+    if (session.autoInsuranceDone) rows.push({ icon: '🚗', cls: 'earn', title: 'The Zebra — auto insurance info submitted', sub: 'Real quote requested', pts: '+$10', ptsCls: 'earn' });
     // SKUNKWORKS — real off-ramp, 2026-09-11: this row used to be
     // unconditional — honest for every path through onboarding before the
     // off-ramp existed. Now gated on the real session.advisor_skipped flag
     // instead of claiming a match that may not have happened.
     if (!session.advisor_skipped) rows.push({ icon: '🤝', cls: 'earn', title: 'Matched with your advisor', sub: 'Advisor matched during onboarding', pts: '', ptsCls: '' });
-    rows.push({ icon: '🎉', cls: 'earn', title: 'Welcome bonus', sub: 'Account created', pts: '+25', ptsCls: 'earn' });
+    rows.push({ icon: '🎉', cls: 'earn', title: 'Welcome bonus', sub: 'Account created', pts: '+$25', ptsCls: 'earn' });
 
     let teaser;
     if (!session.autoInsuranceDone) {
-      teaser = { icon: '🚗', title: "See if you're overpaying for car insurance", sub: 'The Zebra · 2 minutes · Earn 10 Align Credits', action: "openNudgeTodo()" };
+      teaser = { icon: '🚗', title: "See if you're overpaying for car insurance", sub: 'The Zebra · 2 minutes · Earn $10', action: "openNudgeTodo()" };
     } else if (!session.estatePlanningDone) {
       teaser = { icon: '🏛', title: 'Set up your will & trust', sub: 'MyGoodTrust · under 15 minutes', action: "window.location.href=aaExternalHref('marketplace/?dept=estate')" };
     } else if (!session.lifeInsurancePaid) {
@@ -4362,7 +4367,7 @@
     const L = window.aacalcLast, hero = document.getElementById('cpHeroNumber');
     if (!L || !hero) return;
     hero.textContent = '~' + L.fmt(L.dec);
-    document.getElementById('cpAdvLine').innerHTML = 'With a vetted advisor: <b>~' + L.fmt(L.adv) + '</b> lifetime credits';
+    document.getElementById('cpAdvLine').innerHTML = 'With a vetted advisor: <b>~' + L.fmt(L.adv) + '</b> in lifetime rewards';
     const W = 300, H = 74, PH = 60, pad = 3, n = L.decSeries.length - 1, max = Math.max.apply(null, L.decSeries) || 1;
     const pts = L.decSeries.map(function (v, i) { return (pad + i / n * (W - 2 * pad)).toFixed(1) + ' ' + (PH - pad - v / max * (PH - 2 * pad)).toFixed(1); });
     const end = pts[n].split(' ');
@@ -4450,8 +4455,8 @@
   // WHEN a credit actually became usable, not just that it was earned.
   function earnRow(source, label, amount) {
     const pending = aaGetPendingCredit(source);
-    if (pending) return { label: label, pts: 'Pending', sub: aaDaysUntil(pending.maturesAt), earn: true, pendingRow: true };
-    return { label: label, pts: '+' + amount, earn: true };
+    if (pending) return { label: label, pts: '+$' + amount, sub: 'Earned. Vests at your yearly Financial Checkup.', earn: true, pendingRow: true };
+    return { label: label, pts: '+$' + amount, earn: true };
   }
   function renderCreditsHistory() {
     const list = document.getElementById('cdmHistoryList');
@@ -4459,17 +4464,16 @@
     const session = aaLoadSession();
     const savedAccounts = getSavedAccounts();
     const rows = [];
-    rows.push({ label: 'Welcome bonus', pts: '+25', earn: true });
+    rows.push({ label: 'Welcome bonus', pts: '+$25', earn: true });
     if (favCredited().length > 0) rows.push(earnRow('financiallife', 'Financial favorites (' + favCredited().length + ')', favCredited().length * 2));
     if (savedAccounts.some(function (a) { return RATE_WATCH_CATEGORIES.indexOf(a.category) !== -1; })) rows.push(earnRow('ratewatch', 'Added to Rate Watch', 5));
-    if (session.autoInsuranceDone) rows.push({ label: 'The Zebra — auto insurance info submitted', pts: '+10', earn: true });
-    if (session.lifeQuoteDone) rows.push(earnRow('lifequote', 'PolicyGenius — term life quote submitted', 5));
-    if (session.beneficiaryAuditDone) rows.push(earnRow('beneficiary', 'Beneficiary audit started', 5));
-    if (session.refiLeadSent) rows.push(earnRow('refilead', 'Mortgage refinance lead sent to Kevin', 5));
+    if (session.autoInsuranceDone) rows.push({ label: 'The Zebra — auto insurance info submitted', pts: '+$10', earn: true });
+    if (session.lifeQuoteDone) rows.push(earnRow('lifequote', 'PolicyGenius — term life quote submitted', 10));
+    // 2026-12-16: refi lead no longer rewarded (RESPA).
     if (session.mortgageRateWatch) rows.push(earnRow('mortgageratewatch', 'Added to Mortgage Rate Watch', 5));
-    if (session.estatePlanningDone) rows.push({ label: 'MyGoodTrust — Will & Trust Setup', pts: '-139', earn: false });
-    if (session.estateRenewalDone) rows.push({ label: 'MyGoodTrust — Year 2 renewal', pts: '-39', earn: false });
-    if (session.lifeInsurancePaid) rows.push({ label: 'Life Insurance — annual payment', pts: '-480', earn: false });
+    if (session.estatePlanningDone) rows.push({ label: 'MyGoodTrust — Will & Trust Setup', pts: '-$139', earn: false });
+    if (session.estateRenewalDone) rows.push({ label: 'MyGoodTrust — Year 2 renewal', pts: '-$39', earn: false });
+    if (session.lifeInsurancePaid) rows.push({ label: 'Life Insurance — annual payment', pts: '-$480', earn: false });
     list.innerHTML = rows.map(function (r) {
       return '<div class="vesting-row' + (r.pendingRow ? ' vesting-row-pending' : '') + '"><span>' + r.label + (r.sub ? '<span class="vesting-row-sub">' + r.sub + '</span>' : '') + '</span><span class="vesting-pts' + (r.earn ? '' : ' spend') + (r.pendingRow ? ' pending' : '') + '">' + r.pts + '</span></div>';
     }).join('');
@@ -5001,7 +5005,7 @@
           ? '<span class="accounts-tile-status accounts-tile-status-linked">Open site ↗</span>'
           : count
             ? '<span class="accounts-tile-status accounts-tile-status-linked">' + count + ' linked</span>'
-            : '<span class="accounts-tile-status accounts-tile-status-empty">+ Add' + (favCredited().indexOf(cat.key) === -1 ? ' <span class="fav-coin" title="Earn 2 Align Credits">+2</span>' : '') + '</span>';
+            : '<span class="accounts-tile-status accounts-tile-status-empty">+ Add' + (favCredited().indexOf(cat.key) === -1 ? ' <span class="fav-coin" title="Earn $2 in rewards">+$2</span>' : '') + '</span>';
       const iconInner = single && single.favicon
         ? '<img src="' + single.favicon + '" class="accounts-tile-logo-img" alt="" onerror="this.parentElement.textContent=\'' + cat.icon + '\'">'
         : cat.icon;
@@ -5622,9 +5626,9 @@
     // 2026-12-10, per Alex: Maybe later should reinforce what AssetAlign does (same decisions you already
     // make + credits invested for potential growth = X credits), then offer the advisor view of the calculator.
     if (laterPlan) {
-      const GOAL_TOWARD = { home: 'your down payment', debt: 'paying down your debt', invest: 'building your wealth', retire: 'your retirement', own: 'your home', protect: 'protecting your family' };
+      const GOAL_TOWARD = { home: 'your goal', debt: 'paying down your debt', invest: 'building your wealth', retire: 'your retirement', own: 'your goal', protect: 'protecting your family' }; // 2026-12-16: home/own no longer say "down payment"/"your home" (RESPA)
       const toward = GOAL_TOWARD[dashboardProgress.goal] || 'your goal';
-      const cap = 'Your credit card rewards you for spending. We reward you for the financial decisions you already make, like checking your car insurance, and invest your credits for potential growth. Imagine what that could put toward ' + toward + '.';
+      const cap = 'Your credit card rewards you for spending. We reward you for the financial decisions you already make, like checking your car insurance, and invest your rewards for potential growth. Imagine what that could put toward ' + toward + '.';
       parkCalc();
       laterPlan.innerHTML = '<div class="calc-focus calc-inline"><div class="calc-focus-q">Here\'s what your everyday decisions could add up to.</div><div class="calc-peek-cap">' + cap + ' Move the sliders to make it yours.</div><div class="calc-inline-host"></div></div>' + planOfferInlineHtml() + '<button type="button" class="calc-back-link" onclick="closeNudgeLater()">Back to my dashboard</button>';
       fillPlanOfferTitle();
@@ -5817,12 +5821,12 @@
     success.innerHTML = `
       <div class="inv-moment" id="invMoment">
         <div class="im-did">✓ You requoted your car insurance.</div>
-        <div class="im-plus">+10 credits, <span>invested.</span></div>
-        <div class="im-flow"><i id="imF1">Earned</i>→<i id="imF2">Invested</i>→<i id="imF3">Growing</i></div>
-        <div class="im-bal"><div><div class="k">Your Align Credits</div><div class="v" id="imBal">0.00</div></div><div class="im-live" id="imLive" style="visibility:hidden">Invested</div></div>
+        <div class="im-plus">+$10, <span>earned.</span></div>
+        <div class="im-flow"><i id="imF1">Earned</i>→<i id="imF2">Vested</i>→<i id="imF3">Invested</i></div>
+        <div class="im-bal"><div><div class="k">Your rewards</div><div class="v" id="imBal">$0.00</div></div><div class="im-live" id="imLive" style="visibility:hidden">Invested</div></div>
         <svg viewBox="0 0 300 46" preserveAspectRatio="none" id="imSpark"></svg>
         <button type="button" class="im-share" onclick="aaShareInvested()">Tell a friend you got paid for this →</button>
-        <div class="im-fine">Your credits are invested, so the balance moves with the market, up or down. Movement shown is an example, not real performance.</div>
+        <div class="im-fine">Your rewards vest when you complete your yearly Financial Checkup, then they're invested, so the balance moves with the market, up or down. Movement shown is an example, not real performance.</div>
       </div>
       <div style="font-size:28px; margin-bottom:10px;">🛑</div>
       <div class="nudge-success-title">This is where it goes live.</div>
@@ -5832,7 +5836,7 @@
       <div class="passport-popover">${aaPassportPopoverHtml(passportExplainer, passportFields, PASSPORT_ALL_KEYS.length)}</div>
       <!-- 2026-12-10, per Alex: the calculator is THE focus point after the car requote. -->
       <div class="calc-focus calc-inline">
-        <div class="calc-focus-q">Want to see how many credits you could potentially generate?</div>
+        <div class="calc-focus-q">Want to see how much you could potentially earn in rewards?</div>
         <div class="calc-peek-cap">Like credit card points, but for smart financial decisions, and invested for potential growth. Move the sliders to make it yours.</div>
         <div class="calc-inline-host"></div>
       </div>
@@ -5847,7 +5851,7 @@
   function aaRunInvestedMoment(delta) {
     const total = parseInt(aaLoadSession().credits, 10) || 35, from = Math.max(0, total - delta);
     const bal = document.getElementById('imBal'); if (!bal) return;
-    const fmt = function (v) { return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    const fmt = function (v) { return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     bal.textContent = fmt(from);
     const pts = [from]; let cur = from;
     function draw() {
@@ -5874,13 +5878,20 @@
     }, 2100);
   }
   // 2026-12-12 no-car path: beneficiary review as the first decision.
-  const BN_ACCTS = [{ id: 'k401', t: '🏦 401(k) or retirement account' }, { id: 'life', t: '🛡️ Life insurance' }, { id: 'bank', t: '💳 Bank or brokerage account' }];
-  const BN_OPTS = [['ok', 'Up to date'], ['unsure', 'Not sure'], ['na', 'Don’t have one']];
+  // 2026-12-16: replaced with a life insurance estimate (PolicyGenius, $10). A beneficiary
+  // review has no partner behind it, so it is no longer a rewarded action. Same card pattern:
+  // one row per question, each with its own options (o: [value, label]). Values match the
+  // Marketplace's PolicyGenius intake selects so the Financial Passport fields line up.
+  const BN_ACCTS = [
+    { id: 'health', t: '💪 Your overall health', o: [['Excellent', 'Excellent'], ['Good', 'Good'], ['Fair', 'Fair']] },
+    { id: 'coverage', t: '🛡️ Coverage you’d want', o: [['$250,000', '$250K'], ['$500,000', '$500K'], ['$1,000,000', '$1M']] },
+    { id: 'term', t: '📅 For how long', o: [['10 years', '10 years'], ['20 years', '20 years'], ['30 years', '30 years']] }
+  ];
   let bnAns = {};
   window.aaStartBenef = function () {
     bnAns = {};
     document.getElementById('bnRows').innerHTML = BN_ACCTS.map(function (a) {
-      return '<div class="bn-row"><div class="t">' + a.t + '</div><div class="bn-opts">' + BN_OPTS.map(function (o) { return '<button type="button" data-a="' + a.id + '" data-o="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+      return '<div class="bn-row"><div class="t">' + a.t + '</div><div class="bn-opts">' + a.o.map(function (o) { return '<button type="button" data-a="' + a.id + '" data-o="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
     document.querySelectorAll('#bnRows button').forEach(function (b) { b.addEventListener('click', function () {
       bnAns[b.dataset.a] = b.dataset.o;
@@ -5899,21 +5910,22 @@
     document.getElementById('nudgeCard').scrollTop = 0;
   };
   window.aaBenefDone = function () {
-    const unsure = BN_ACCTS.filter(function (a) { return bnAns[a.id] === 'unsure'; }).map(function (a) { return a.t.replace(/^\S+\s/, ''); });
     document.getElementById('nudgeBenef').style.display = 'none';
     const done = document.getElementById('nudgeBenefDone');
-    done.innerHTML = '<div class="inv-moment">          <div class="im-did" id="imDid">✓ You reviewed your beneficiaries.</div>          <div class="im-plus">+5 credits, <span>invested.</span></div>          <div class="im-flow"><i id="imF1">Earned</i>→<i id="imF2">Invested</i>→<i id="imF3">Growing</i></div>          <div class="im-bal"><div><div class="k">Your Align Credits</div><div class="v" id="imBal">0.00</div></div><div class="im-live" id="imLive" style="visibility:hidden">Invested</div></div>          <svg viewBox="0 0 300 46" preserveAspectRatio="none" id="imSpark"></svg>          <button type="button" class="im-share" onclick="aaShareInvested()">Tell a friend you got paid for this →</button>          <div class="im-fine">Your credits are invested, so the balance moves with the market, up or down. Movement shown is an example, not real performance.</div>        </div>' +
-      (unsure.length ? '<div class="bn-todo">📌 We’ll remind you to confirm who’s listed on your ' + unsure.join(' and ').toLowerCase() + '. Your provider can tell you in a few minutes.</div>' : '') +
+    done.innerHTML = '<div class="inv-moment">          <div class="im-did" id="imDid">✓ You checked what life insurance would cost you.</div>          <div class="im-plus">+$10, <span>earned.</span></div>          <div class="im-flow"><i id="imF1">Earned</i>→<i id="imF2">Vested</i>→<i id="imF3">Invested</i></div>          <div class="im-bal"><div><div class="k">Your rewards</div><div class="v" id="imBal">$0.00</div></div><div class="im-live" id="imLive" style="visibility:hidden">Invested</div></div>          <svg viewBox="0 0 300 46" preserveAspectRatio="none" id="imSpark"></svg>          <button type="button" class="im-share" onclick="aaShareInvested()">Tell a friend you got paid for this →</button>          <div class="im-fine">Your rewards vest when you complete your yearly Financial Checkup, then they\'re invested, so the balance moves with the market, up or down. Movement shown is an example, not real performance.</div>        </div>' +
+      '<div class="bn-todo">🛑 This is where it goes live. In the real product, PolicyGenius shows your real rates right here, with these answers already filled in.</div>' +
       '<button type="button" class="calc-back-link" onclick="aaBenefClose()">Back to my dashboard</button>';
     done.style.display = 'block';
     document.getElementById('nudgeCard').scrollTop = 0;
-    if (!dashboardProgress.beneficiaryAuditDone) {
-      dashboardProgress.beneficiaryAuditDone = true;
-      aaSaveSession({ beneficiaryAuditDone: true, beneficiaryUnsure: unsure });
-      addLiveCredits(5);  // same value as the vault's beneficiary audit (credit economics, 2026-09-13)
+    aaSaveSession({ healthRating: bnAns.health, coverageAmount: bnAns.coverage, termLength: bnAns.term });
+    // lifeQuoteDone is the same one-time flag the Marketplace's submitLifeQuote() checks, so the
+    // life insurance estimate pays once whichever page it's done on.
+    if (!aaLoadSession().lifeQuoteDone) {
+      aaSaveSession({ lifeQuoteDone: true });
+      addLiveCredits(10);
     }
-    aaShareText = 'I just got credits for reviewing my beneficiaries, and they get invested. Rewards for financial decisions, finally.';
-    aaRunInvestedMoment(5);
+    aaShareText = 'I just earned $10 for checking what life insurance would cost me, and my rewards get invested. Rewards for financial decisions, finally.';
+    aaRunInvestedMoment(10);
   };
   window.aaBenefClose = function () {
     const done = document.getElementById('nudgeBenefDone'); done.style.display = 'none'; done.innerHTML = '';
@@ -5922,7 +5934,7 @@
     renderProgressChecklist(true);
     aaMaybeShowFavStep();
   };
-  let aaShareText = 'I just got 10 credits for requoting my car insurance, and they get invested. Rewards for financial decisions, finally.';
+  let aaShareText = 'I just earned $10 for requoting my car insurance, and my rewards get invested. Rewards for financial decisions, finally.';
   window.aaShareInvested = function () {
     const text = aaShareText;
     if (navigator.share) { navigator.share({ title: 'AssetAlign', text: text }).catch(function () {}); return; }
@@ -6009,7 +6021,7 @@
   // "covered" or "given".
   // 2026-12-09: the calculator's way in, right above the plan offer.
   function calcTeaserHtml() {
-    const lead = dashboardProgress.autoInsuranceDone ? 'That check just earned you 10 Align Credits. ' : '';
+    const lead = dashboardProgress.autoInsuranceDone ? 'That check just earned you $10. ' : '';
     return '<button type="button" class="nudge-calc-teaser" onclick="openCalc()"><span class="nct-text">' + lead + '<b>See what decisions like this could grow to over time →</b></span>' + calcPeekHtml(true) + '</button>';
   }
   // 2026-12-10, per Alex: "tease the calculator with a graph... people should think, wow, if I
@@ -6034,8 +6046,8 @@
       + '</svg>';
     if (compact) return svg;
     return '<div class="calc-peek">'
-      + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>credits</span></div>'
-      + '<div class="calc-peek-cap">' + (cap || 'What decisions like this one could add up to, with your credits invested for potential growth. Tap below to see what a financial plan could add.') + '</div>'
+      + '<div class="calc-peek-num">~' + L.fmt(L.dec) + ' <span>in rewards</span></div>'
+      + '<div class="calc-peek-cap">' + (cap || 'What decisions like this one could add up to, with your rewards invested for potential growth. Tap below to see what a financial plan could add.') + '</div>'
       + svg + '</div>';
   }
   function openCalcWithAdvisor() {
@@ -6080,13 +6092,12 @@
     { id: 'car', icon: '🚗', label: 'Requote car insurance (twice a year)', pts: 20 },
     { id: 'homeins', icon: '🏠', label: 'Requote home or renters insurance', pts: 10 },
     { id: 'life', icon: '🛡️', label: 'See what life insurance would cost you', pts: 10 },
-    { id: 'benef', icon: '👨‍👩‍👧', label: 'Review your beneficiaries', pts: 10 },
-    { id: 'will', icon: '📜', label: 'Set up or update your will', pts: 25 },
+    { id: 'will', icon: '📜', label: 'Set up or update your will', pts: 10 },
     { id: 'taxes', icon: '🧾', label: 'File your taxes', pts: 10 },
     { id: 'k401', icon: '📈', label: 'Check your 401(k) contribution', pts: 10 },
     { id: 'benefits', icon: '🩺', label: 'Pick your benefits at open enrollment', pts: 10 },
     { id: 'checkup', icon: '✅', label: 'Your yearly Financial Checkup', pts: 15 },
-    { id: 'credit', icon: '💳', label: 'Check your credit report', pts: 5 },
+    { id: 'credit', icon: '💳', label: 'Check your credit report', pts: 10 },
     { id: 'emerg', icon: '🛟', label: 'Top up your emergency fund', pts: 5 },
     { id: 'subs', icon: '🔁', label: 'Cut subscriptions you don\'t use', pts: 5 },
     { id: 'loans', icon: '🎓', label: 'Review student or car loan payments', pts: 10 },
@@ -6096,7 +6107,7 @@
   function yrChip(d) {
     return '<div class="yr-chip" data-id="' + d.id + '" title="' + d.label + '">'
       + '<button type="button" class="yr-arr" aria-label="Already do" onclick="event.stopPropagation();yrPlace[\'' + d.id + '\']=\'do\';renderYear()">←</button>'
-      + '<span class="yr-ico">' + d.icon + '</span><span class="yr-lbl">' + d.label + '</span><span class="yr-pts">+' + d.pts + '/yr</span>'
+      + '<span class="yr-ico">' + d.icon + '</span><span class="yr-lbl">' + d.label + '</span><span class="yr-pts">+$' + d.pts + '/yr</span>'
       + '<button type="button" class="yr-arr" aria-label="Should do" onclick="event.stopPropagation();yrPlace[\'' + d.id + '\']=\'should\';renderYear()">→</button></div>';
   }
   function yrFuture(perYear, years) {
@@ -6118,8 +6129,8 @@
     const yrs = [10, 20, 30].map(function (y) { return '<button type="button" class="' + (y === yrYears ? 'on' : '') + '" onclick="yrYears=' + y + ';renderYear()">' + y + ' years</button>'; }).join('');
     document.getElementById('yrTotal').innerHTML = n === 0
       ? '<div class="yr-total-a">Sort a few decisions to see what they could earn you.</div>'
-      : '<div class="yr-total-a">Making these ' + n + ' decision' + (n > 1 ? 's' : '') + ' through AssetAlign could earn you about <b>' + per + ' Align Credits</b> a year.</div>'
-        + '<div class="yr-total-b">Same decisions, every year, invested for potential growth: <b>~' + yrFuture(per, yrYears) + ' credits</b> in ' + yrYears + ' years</div><div class="yr-yrs">' + yrs + '</div>';
+      : '<div class="yr-total-a">Making these ' + n + ' decision' + (n > 1 ? 's' : '') + ' through AssetAlign could earn you about <b>$' + per + ' in rewards</b> a year.</div>'
+        + '<div class="yr-total-b">Same decisions, every year, invested for potential growth: <b>~$' + yrFuture(per, yrYears) + '</b> in ' + yrYears + ' years</div><div class="yr-yrs">' + yrs + '</div>';
   }
   function yrMove(id) { // tap: pool -> already -> should -> pool
     const cur = yrPlace[id]; yrPlace[id] = !cur ? 'do' : cur === 'do' ? 'should' : undefined; renderYear();
@@ -6422,7 +6433,7 @@
   function prepareForMeeting() {
     document.getElementById('advisorBookedModal').classList.remove('show');
     const rows = earnRailRowsConfig();
-    const spotlightPriority = ['insurance', 'financiallife', 'ratewatch', 'beneficiary'];
+    const spotlightPriority = ['insurance', 'financiallife', 'ratewatch'];
     const nextUp = spotlightPriority.find(function (k) {
       const row = rows.find(function (r) { return r.key === k; });
       return row && !row.done;
@@ -6712,12 +6723,12 @@
       // that advisor matching is a later, optional nudge rather than the
       // default expectation. Swapped for the actual first milestone in
       // the new flow (connecting information -- i.e. My Financial Life).
-      title: 'Your Align Credits.',
+      title: 'Your rewards.',
       // 2026-12-09, per Alex ("is any of it redundant"): folded in the old "Earning more is
       // easy" step, which repeated this one and previewed car insurance + favorites, both
       // of which come right after the tour anyway.
       // 2026-12-09, per Alex: call out the 25 they already have so the nav pill makes sense.
-      body: "You already have 25, just for signing up. Earn more for financial decisions you already make, like checking your car insurance rate. Then they're invested for potential growth.",
+      body: "You already have $25, just for signing up. Earn more for financial decisions you already make, like checking your car insurance rate. Rewards vest at your yearly Financial Checkup, then they're invested for potential growth.",
       cta: 'See what\'s next →',
       skip: null,
       noArrow: true, // this target and the card sit almost back-to-back — no clean angle for an arrow here, dropped rather than kept fighting it
@@ -6745,8 +6756,8 @@
       // own dev note) -- dropped "schedule sessions" and the advisor-AUM
       // claim, since neither concept exists for the reader yet at this
       // point in the flow.
-      body: "Most take two minutes: check your car insurance rate, add your favorites, review your beneficiaries.",
-      bodyMobile: "Check your car insurance rate, add your financial favorites, or review your beneficiaries.",
+      body: "Most take two minutes: check your car insurance rate, add your favorites, see what life insurance would cost.",
+      bodyMobile: "Check your car insurance rate, add your financial favorites, or see what life insurance would cost.",
       cta: 'Good to know →',
       skip: null
     },
@@ -6804,8 +6815,8 @@
       // just say something like, we get credits from airlines and hotels..
       // why not while you engage with financial solutions too?" — same
       // loyalty-points analogy, no real company named.
-      body: "Car, home, life, estate, tax and more. We do the legwork. Your credits help cover the cost.",
-      bodyMobile: "Car, home, life, estate, tax and more. We do the legwork, and your Align Credits help cover the cost.",
+      body: "Car, home, life, estate, tax and more. We do the legwork. Your rewards help cover the cost.",
+      bodyMobile: "Car, home, life, estate, tax and more. We do the legwork, and your rewards help cover the cost.",
       // SKUNKWORKS V2 -- 2026-09-15, per Alex: "let's not let them
       // actually explore the marketplace" -- "See it for real" implied a
       // real interaction even though it only ever advanced the tour
@@ -6952,8 +6963,8 @@
     title: "Your financial favorites.",
     // 2026-12-09, per Alex: people think they're "doing a tutorial" and skip this, so invite
     // them to do one together. CTA opens the Bank section with its search box focused.
-    body: "No more scrambling to remember who insures your car or which site your 401(k) is on. Let's add one together, starting with your bank. No passwords, just a link, and it earns 2 Align Credits.",
-    bodyMobile: "No more hunting for who insures your car or where your 401(k) lives. Let's add one together, starting with your bank. No passwords. +2 credits.",
+    body: "No more scrambling to remember who insures your car or which site your 401(k) is on. Let's add one together, starting with your bank. No passwords, just a link, and it earns $2.",
+    bodyMobile: "No more hunting for who insures your car or where your 401(k) lives. Let's add one together, starting with your bank. No passwords. +$2.",
     // 1Rivet, per Alex: "account" made people think they had to connect one.
     cta: "Let's add one together →",
     // SKUNKWORKS V3 -- 2026-09-17, per Alex: "we prob should add a small,
