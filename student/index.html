@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a5c">
+<title>AssetAlign Student</title>
+<!--
+  2026-12-17, AssetAlign Student (Alex + Keiron): every college student 18+, not just seniors.
+  Message: the big financial decisions start now; make them here and get rewarded, rewards invested once they vest.
+  Built from ../ceo-beem-action/ (same engine). Year picker first, then one easy decision (The Zebra, signed),
+  then reward, story, and a "your next few years" decision timeline.
+  ?test=1 turns on the same feedback mode as the Beem friends test; sessions are prefixed "stu-" and the
+  Beem results page leaves them out.
+  Rules kept: rewards are for actions (comparing, checking), never for buying, applying or opening anything;
+  no home-purchase rewards (RESPA); growth hedged; examples labelled. Student loans: never steer toward
+  refinancing federal loans. Partners for renters, cards, loans, Roth and job offers are placeholders.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html, body, button { touch-action: manipulation; }
+  button, input { -webkit-tap-highlight-color: transparent; font-family: inherit; }
+  body { background: #f5f5f3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+  .app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .topbar { flex: none; padding: 14px 18px 8px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .toprow { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
+  .back { font-size: 14px; color: #1a3a5c; background: none; border: none; cursor: pointer; font-weight: 500; padding: 4px 0; visibility: hidden; }
+  .back.on { visibility: visible; }
+  .brand { font-size: 15px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.01em; }
+  .brand span { color: #c8a84b; }
+  .brand small { font-size: 11px; font-weight: 700; color: #fff; background: #1a3a5c; border-radius: 999px; padding: 2px 8px; margin-left: 4px; vertical-align: 2px; letter-spacing: .02em; }
+  .tl-k { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #888; margin: 18px 0 8px; }
+  .tl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #e6e3dc; border-radius: 14px; margin-bottom: 8px; font-size: 15px; }
+  .tl .i { font-size: 20px; }
+  .tl .t { flex: 1; }
+  .tl .t small { display: block; font-size: 12.5px; color: #888; margin-top: 2px; }
+  .tl b { color: #1a3a5c; font-size: 14px; white-space: nowrap; }
+  .tl.done { border-color: #2e7d4f; background: #f1f8f3; }
+  .tl.done b { color: #2e7d4f; }
+  .tl.heads b { color: #888; font-weight: 600; }
+  .wallet { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 11px; transition: transform .3s; }
+  .wallet.bump { transform: scale(1.12); }
+  .progress { display: flex; gap: 4px; margin-top: 10px; }
+  .progress i { flex: 1; height: 4px; border-radius: 2px; background: #e0ddd6; transition: background .3s; }
+  .progress i.done { background: #1a3a5c; }
+  .progress i.now { background: #c8a84b; }
+  #screens { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .screen { display: flex; flex: 1; min-height: 0; flex-direction: column; animation: in .3s ease; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 22px 12px; }
+  .actions { flex: none; padding: 10px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin: 8px 0; }
+  .h { font-size: 24px; font-weight: 600; color: #1a3a5c; line-height: 1.25; letter-spacing: -0.015em; }
+  .sub { font-size: 14.5px; color: #555; line-height: 1.55; margin-top: 10px; }
+  .fine { font-size: 10.5px; color: #999; line-height: 1.45; margin-top: 10px; text-align: center; }
+  .fine a, .sub a { color: inherit; }
+  sup a { color: #a07f22; text-decoration: none; font-weight: 600; }
+  .ico { font-size: 34px; line-height: 1; margin: 6px 0 10px; }
+
+  .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s, opacity .2s; }
+  .btn-p:hover { background: #14304f; }
+  .btn-p:active { transform: scale(.985); }
+  .btn-p:disabled { opacity: .35; pointer-events: none; }
+  .btn-s { display: block; width: 100%; padding: 13px; background: #fff; color: #1a3a5c; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn-s:hover { border-color: #1a3a5c; }
+  .btn-g { display: block; width: 100%; padding: 10px; background: none; border: none; color: #777; font-size: 14px; cursor: pointer; margin-top: 4px; }
+
+  /* goal picker + answers */
+  .opts { display: grid; gap: 9px; margin-top: 16px; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; background: #fff; border: 1px solid #e0ddd6; border-radius: 14px; font-size: 15.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+  .opt:hover { border-color: #1a3a5c; }
+  .opt:active { transform: scale(.99); }
+  .opt .oi { font-size: 22px; flex: none; width: 28px; text-align: center; }
+  .opt .ot { flex: 1; }
+  .opt .og { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .opt.plain { font-weight: 500; }
+  .opt.on { border-color: #3b6d11; background: #eaf3de; }
+  /* first screen: one recommended action, the rest smaller (2026-12-16, Alex + Eric) */
+  .feat { margin-top: 16px; border: 1.5px solid #1a3a5c; border-radius: 16px; padding: 14px 16px 16px; background: #fff; }
+  .feat .ft { font-size: 13px; font-weight: 700; color: #3b6d11; letter-spacing: 0; }
+  .feat .fh { display: flex; gap: 10px; align-items: center; margin-top: 6px; font-size: 17px; font-weight: 600; color: #1a1a1a; line-height: 1.3; }
+  .feat .fh span:first-child { font-size: 24px; }
+  .feat .fm { font-size: 13px; color: #666; margin: 4px 0 12px; }
+  .feat .btn-p { padding: 13px; }
+  .feat .fwhy { font-size: 13.5px; color: #333; line-height: 1.4; margin-top: 6px; }
+  .more-l { font-size: 13px; color: #777; margin: 16px 0 8px; }
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini { display: flex; align-items: center; gap: 8px; text-align: left; padding: 10px 12px; background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; line-height: 1.25; }
+  .mini:hover { border-color: #1a3a5c; }
+  .mini span:first-child { font-size: 18px; flex: none; }
+  .explore { display: block; margin: 14px auto 0; background: none; border: none; color: #1a3a5c; font-size: 14.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 560px) and (max-height: 800px) { .feat { margin-top: 12px; padding: 11px 13px 13px; } .feat .fh { font-size: 15.5px; margin-top: 4px; } .feat .fm { margin: 2px 0 9px; } .feat .btn-p { padding: 11px; font-size: 15px; } .more-l { margin: 11px 0 6px; } .minis { gap: 6px; } .mini { padding: 8px 10px; font-size: 12.5px; } .mini span:first-child { font-size: 16px; } #screens .explore { margin-top: 6px; font-size: 13.5px; } .sub { margin-top: 6px; line-height: 1.45; } .feat { margin-top: 9px; } .more-l { margin: 9px 0 5px; line-height: 1.35; } .mini { padding: 6px 9px; } .sub + .sub { margin-top: 4px; } .feat .fh { margin-top: 2px; } .feat .fm { margin: 1px 0 7px; } .feat .btn-p { padding: 10px; } .h { line-height: 1.22; } .feat .fwhy { font-size: 12.5px; margin-top: 3px; } .feat .ft { font-size: 12.5px; } }
+  .perk { margin-top: 14px; font-size: 13px; color: #555; display: flex; gap: 8px; align-items: center; }
+  .perk b { color: #1a3a5c; }
+
+  .card { margin-top: 16px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 14px; padding: 14px 16px; }
+  .card .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 0.5px solid rgba(0,0,0,0.07); font-size: 14px; }
+  .card .row:first-child { border-top: none; padding-top: 2px; }
+  .card .row span:last-child { color: #1a3a5c; font-weight: 600; text-align: right; }
+  .card .row .ok { color: #3b6d11 !important; }
+  .card .row .warn { color: #a5541b !important; }
+  .card-k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #888; font-weight: 600; margin-bottom: 6px; }
+  .quotes { display: grid; gap: 8px; margin-top: 14px; }
+  .quote { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .quote b { font-size: 17px; color: #1a3a5c; }
+  .quote .save { font-size: 12px; color: #3b6d11; font-weight: 600; }
+  .working { margin-top: 22px; display: flex; align-items: center; gap: 12px; font-size: 15px; color: #555; }
+  .spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #e0ddd6; border-top-color: #1a3a5c; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .note { margin-top: 14px; font-size: 13px; color: #555; line-height: 1.5; background: #fff; border-left: 3px solid #c8a84b; padding: 10px 12px; border-radius: 0 10px 10px 0; }
+  .plan-card { margin-top: 16px; background: linear-gradient(140deg, #1a3a5c, #0d1f33); color: #fff; border-radius: 16px; padding: 18px; }
+  .plan-card .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.65); font-weight: 600; }
+  .plan-card .t { font-size: 16px; font-weight: 600; margin-top: 6px; line-height: 1.35; }
+  .plan-card .was { margin-top: 12px; font-size: 13px; color: rgba(255,255,255,.7); }
+  .plan-card .was s { font-size: 19px; font-weight: 700; color: #fff; text-decoration-color: #e05252; text-decoration-thickness: 2px; margin-left: 4px; }
+  .plan-card .cov { display: inline-block; margin-top: 10px; background: #e8c56a; color: #1a1a1a; font-weight: 700; font-size: 13.5px; border-radius: 999px; padding: 6px 12px; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .slot { padding: 12px; background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; font-size: 14px; font-weight: 600; color: #1a3a5c; cursor: pointer; }
+  .slot.on { border-color: #3b6d11; background: #eaf3de; color: #27500a; }
+
+  /* reward */
+  .center { text-align: center; padding-top: 10px; }
+  .badge { width: 74px; height: 74px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 38px; display: flex; align-items: center; justify-content: center; margin: 8px auto 14px; box-shadow: 0 10px 26px rgba(46,125,50,.3); animation: pop .5s ease; }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .bignum { font-size: 46px; font-weight: 700; color: #1a3a5c; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .bignum small { font-size: 18px; color: #777; font-weight: 600; }
+  .ledger { text-align: left; margin: 16px auto 0; max-width: 420px; background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 14px; padding: 6px 16px; }
+  .ledger .row { display: flex; justify-content: space-between; padding: 10px 0; border-top: 0.5px solid rgba(0,0,0,0.07); font-size: 14px; }
+  .ledger .row:first-child { border-top: none; }
+  .ledger .row b { color: #1a3a5c; }
+  .vest { margin: 14px auto 0; max-width: 420px; font-size: 13px; color: #555; line-height: 1.5; }
+
+  /* details */
+  .field { margin-top: 12px; }
+  .field label { display: block; font-size: 12px; color: #777; font-weight: 600; margin-bottom: 5px; }
+  .field input { width: 100%; padding: 13px 14px; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 16px; background: #fff; color: #1a1a1a; }
+  .field input:focus { outline: none; border-color: #1a3a5c; }
+  .prefill { font-size: 12.5px; color: #3b6d11; margin-top: 10px; }
+  /* no-data arrival (?data=none), 2026-12-16 */
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 12px; border: 1px solid #d9d5cc; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .seg button.on { border-color: #3b6d11; background: #eaf3de; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* confirm sheet (Alex 12/16): all 21 Zebra details pre-filled, guesses in orange */
+  .cgrp { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 2px; }
+  .crow { background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; margin-top: 6px; overflow: hidden; }
+  .crow.guess { background: #fff6ec; border-color: #f3c99a; box-shadow: inset 4px 0 0 #e8730c; }
+  .crow.ask { border-style: dashed; border-color: #b9b3a6; background: #fbfaf7; }
+  .crow.open { border-color: #1a3a5c; }
+  .crh { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 12px; font: inherit; color: inherit; cursor: pointer; }
+  .crh:disabled { cursor: default; color: inherit; }
+  .crh .cl { font-size: 11.5px; color: #777; }
+  .crh .cv { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .crh .ct { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 11px; font-weight: 700; color: #3b6d11; white-space: nowrap; }
+  .crow.guess .ct, .og { color: #c25e05; }
+  .crow.ask .ct { color: #1a3a5c; }
+  .crow.ask .cv { color: #999; font-weight: 500; }
+  .ced { padding: 0 12px 10px; }
+  .cchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cchip { border: 1px solid #d6d1c6; background: #fff; border-radius: 99px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; color: #1a1a1a; }
+  .cchip.on { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+  .ced select { width: 100%; padding: 8px; border: 1px solid #d6d1c6; border-radius: 8px; font: inherit; font-size: 14px; margin-bottom: 6px; background: #fff; }
+  .ced .two { gap: 6px; }
+  .cdone { width: 100%; padding: 9px; border: 0; border-radius: 10px; background: #1a3a5c; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .cdone:disabled { opacity: .45; cursor: default; }
+  .zeb { margin-top: 14px; border: 1px dashed #b9b3a6; border-radius: 14px; padding: 12px 14px; background: #fbfaf7; }
+  .zeb .k { font-size: 11px; font-weight: 700; color: #8a6d1f; text-transform: uppercase; letter-spacing: .06em; }
+  .zeb ul { margin: 8px 0 0 18px; padding: 0; font-size: 13.5px; color: #444; line-height: 1.6; }
+  .meter { margin-top: 12px; font-size: 13px; color: #1a3a5c; font-weight: 600; }
+  .meter i { display: block; height: 6px; border-radius: 3px; background: #e6e2d8; margin-top: 6px; overflow: hidden; }
+  .meter i b { display: block; height: 100%; background: #3b6d11; }
+
+  /* story */
+  .steps { list-style: none; display: grid; gap: 12px; margin-top: 16px; }
+  .steps li { display: flex; gap: 12px; font-size: 14.5px; color: #333; line-height: 1.5; }
+  .steps b { color: #1a3a5c; }
+  .steps .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .grow { margin-top: 18px; background: #0d1f33; color: #fff; border-radius: 16px; padding: 16px 18px; }
+  .grow .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #e8c56a; font-weight: 700; }
+  .grow .v { font-size: 34px; font-weight: 700; color: #e8c56a; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .grow .d { font-size: 12.5px; color: rgba(255,255,255,.75); line-height: 1.5; margin-top: 4px; }
+  .more-k { font-size: 12px; font-weight: 600; color: #777; margin-top: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { padding: 8px 12px; border-radius: 999px; border: 1px solid #e0ddd6; background: #fff; font-size: 13px; color: #333; }
+  .chip b { color: #8a6d1f; }
+  .adv { margin-top: 14px; font-size: 13.5px; color: #444; line-height: 1.5; }
+  .adv b { color: #1a3a5c; }
+
+  @media (max-width: 560px) and (max-height: 720px) {
+    .h { font-size: 21px; } .sub { font-size: 13.5px; } .ico { font-size: 28px; margin: 2px 0 6px; }
+    .opt { padding: 11px 14px; font-size: 14.5px; } .opts { gap: 7px; margin-top: 12px; }
+    .bignum { font-size: 38px; } .badge { width: 60px; height: 60px; font-size: 30px; margin: 2px auto 8px; }
+    .grow .v { font-size: 28px; }
+  }
+
+  /* Desktop: same pattern as ../ceo-beem/ (top bar, centered column, footer bar). */
+  @media (min-width: 561px) {
+    .content, .actions, .topbar { padding-left: max(24px, calc((100% - 600px) / 2)); padding-right: max(24px, calc((100% - 600px) / 2)); }
+  }
+  @media (min-width: 900px) {
+    .topbar { display: grid; grid-template-columns: 1fr minmax(0, 560px) 1fr; align-items: center; column-gap: 24px; padding: 18px 40px; border-bottom: 1px solid #e6e3dc; background: #fff; }
+    .toprow { display: contents; }
+    .back { grid-column: 1; grid-row: 1; justify-self: start; font-size: 15px; }
+    .brand { display: none; }
+    .progress { grid-column: 2; grid-row: 1; margin: 0; }
+    .progress i { height: 6px; border-radius: 3px; }
+    .wallet { grid-column: 3; grid-row: 1; justify-self: end; font-size: 13px; }
+    .content { padding: max(28px, 5vh) max(48px, calc((100% - 680px) / 2)) 24px; }
+    .h { font-size: 36px; line-height: 1.18; letter-spacing: -0.02em; }
+    .sub { font-size: 17px; }
+    .opts.grid2 { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; padding: 16px max(40px, calc((100% - 1080px) / 2)); border-top: 1px solid #e6e3dc; background: #fff; }
+    .actions .btn-p, .actions .btn-s { width: auto; min-width: 220px; padding: 14px 26px; margin: 0; }
+    .actions .btn-g { width: auto; margin: 0; }
+    .actions .fine { margin: 0 auto 0 0; text-align: left; max-width: 520px; }
+    .actions:empty { display: none; }
+  }
+  /* friends test mode (?test=1) */
+  .stopbtn { display: none; position: fixed; right: 12px; bottom: 12px; z-index: 50; padding: 8px 13px; border-radius: 999px; border: 1px solid #d9d5cc; background: #fff; color: #555; font-size: 12.5px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); cursor: pointer; }
+  body.testing .stopbtn { display: block; }
+  body.testing.nofb .stopbtn { display: none; }
+  .fbq { margin-top: 16px; }
+  .fbq label { display: block; font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 7px; }
+  .fbq textarea, .fbq input { width: 100%; padding: 11px 13px; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 16px; font-family: inherit; background: #fff; color: #1a1a1a; resize: none; }
+  .fbq textarea { min-height: 64px; }
+  .scale { display: flex; gap: 4px; }
+  .scale button { flex: 1; padding: 10px 0; border: 1px solid #d9d5cc; border-radius: 9px; background: #fff; font-size: 14px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .scale button.on { border-color: #1a3a5c; background: #1a3a5c; color: #fff; }
+  .scale-k { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="toprow">
+      <button class="back" id="back" onclick="back()">‹ Back</button>
+      <div class="brand">Asset<span>Align</span><small>Student</small></div>
+      <div class="wallet" id="wallet">$0 earned</div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+  <div id="screens"></div>
+</div>
+<button class="stopbtn" onclick="stopHere()">✋ I’d stop here</button>
+
+<script>
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search);
+  // ?data=none: the member arrives cold from the Beem email, nothing passed over. We ask the minimum ourselves
+  // and The Zebra asks the rest; we're paid once all 21 Zebra fields are filled, by us or by them.
+  var NODATA = true;   // students arrive cold: we ask the minimum, The Zebra asks the rest
+  var TEST = qs.get('test') === '1';
+  var SB = 'https://wopxffmfsensimvfocck.supabase.co', SBK = 'sb_publishable_f0E07Rc6WPgAWowMGHJFqQ_RGPh78Hc';
+  var TSID = TEST ? ('stu-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)) : '';
+  if (TEST) document.body.classList.add('testing');
+  var NAME = NODATA ? '' : (qs.get('name') || 'Sarah').slice(0, 30), LAST = '';
+  var EMAIL = NODATA ? '' : (qs.get('email') || NAME.toLowerCase().replace(/[^a-z]/g, '') + '@email.com').slice(0, 80);
+  var STATE = NODATA ? '' : (qs.get('state') || 'MA').slice(0, 2).toUpperCase();
+  var ZIP = '', DOB = '', INSURED = '';
+  var AGE = parseInt(qs.get('age'), 10); if (!(AGE >= 18 && AGE <= 80)) AGE = 20;
+  var EMPLOYER = 'AssetAlign Student';
+  var YEARS_IN = ['Freshman', 'Sophomore', 'Junior', 'Senior', 'Grad student'];
+  var WELCOME = 25, ACTION_REWARD = 10;   // examples; dollars, earned now, vest at the first checkup
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function money(n) { return '$' + Math.round(n).toLocaleString(); }
+  var SRC = function (n) { return '<sup><a href="../sources/#src-' + n + '" target="_blank" rel="noopener">' + n + '</a></sup>'; };
+
+  // Student decisions. Only car (The Zebra) has a signed partner today; the rest are placeholders.
+  var GOALS = {
+    car:     { topic: 'Car insurance', icon: '🚗', label: 'See if I’m overpaying for car insurance', short: 'Car insurance quotes' },
+    renters: { topic: 'Renters insurance', icon: '🛋️', label: 'Protect my stuff with renters insurance', short: 'Renters insurance quotes' },
+    card:    { topic: 'First credit card', icon: '💳', label: 'Find the right first credit card', short: 'Credit card comparison' },
+    loans:   { topic: 'Student loans', icon: '🎓', label: 'Get my student loans organized', short: 'Student loan checkup' },
+    roth:    { topic: 'Investing', icon: '📈', label: 'Start investing for later', short: 'Roth IRA comparison' },
+    job:     { topic: 'First job offer', icon: '💼', label: 'Understand my job offer and benefits', short: 'Job offer review' }
+  };
+  // what shows first depends on the year they're in
+  var YORDER = [
+    ['car', 'renters', 'card', 'loans', 'roth'],
+    ['car', 'renters', 'card', 'loans', 'roth'],
+    ['car', 'roth', 'card', 'loans', 'renters', 'job'],
+    ['car', 'job', 'loans', 'roth', 'renters', 'card'],
+    ['car', 'job', 'loans', 'roth', 'renters', 'card']
+  ];
+  var ORDER = YORDER[0];
+  var FEATURED = 'car';
+  GOALS.car.pitch = 'See if you’re overpaying for car insurance';
+  var MINI = { renters: 'Protect my stuff', card: 'Find the right first credit card', loans: 'Get my student loans organized', roth: 'Start investing for later', job: 'Understand my job offer' };
+
+  var S = { goal: null, answers: {}, earned: false, hist: [], screen: null, step: 0, slot: null, year: null };
+
+  // ---- journeys: a few quick questions, then the goal's own action screen ----
+  var Q = {
+    car: [
+      { k: 'policy', t: 'Whose car insurance are you on?', o: ['My parents’ policy', 'My own policy', 'Not sure'] },
+      { k: 'pay', t: 'About how much does it cost a month?', o: ['Under $100', '$100 to $150', '$150 to $200', 'Over $200', 'Not sure'] },
+      { k: 'record', t: 'Any accidents or tickets in the last 3 years?', o: ['No', 'Yes'] }
+    ],
+    renters: [
+      { k: 'live', t: 'Where do you live during the school year?', o: ['A dorm', 'An apartment off campus', 'At home', 'Somewhere else'] },
+      { k: 'covered', t: 'Is your stuff covered by any insurance today?', o: ['Yes', 'No', 'Not sure'] }
+    ],
+    card: [
+      { k: 'have', t: 'Do you have a credit card today?', o: ['No, this would be my first', 'Yes, one', 'Yes, more than one'] },
+      { k: 'want', t: 'What matters most to you in a card?', o: ['Building credit', 'Cash back', 'No annual fee', 'Not sure'] }
+    ],
+    loans: [
+      { k: 'types', t: 'What kind of student loans do you have?', o: ['Federal', 'Private', 'Both', 'Not sure'] },
+      { k: 'know', t: 'Do you know what you’ll owe each month after school?', o: ['Yes', 'Roughly', 'No idea'] }
+    ],
+    roth: [
+      { k: 'income', t: 'Are you earning money from work this year?', o: ['Yes, a part time job', 'Yes, summer or an internship', 'Not right now'] },
+      { k: 'invest', t: 'Have you invested before?', o: ['Never', 'A little', 'Yes'] }
+    ],
+    job: [
+      { k: 'stage', t: 'Where are you with your job search?', o: ['Just starting', 'Interviewing', 'I have an offer', 'I’ve accepted one'] },
+      { k: 'confuse', t: 'What’s most confusing about job benefits?', o: ['The 401(k)', 'Health insurance', 'All of it', 'Haven’t looked yet'] }
+    ]
+  };
+
+  var screens = document.getElementById('screens');
+  function totalEarned() { return WELCOME + (S.earned ? ACTION_REWARD : 0); }
+  function wallet(bump) {
+    var w = document.getElementById('wallet');
+    w.textContent = (S.screen === 'pick' || S.screen === 'year') ? '$' + WELCOME + ' welcome reward' : money(totalEarned()) + ' earned';
+    if (bump) { w.classList.add('bump'); setTimeout(function () { w.classList.remove('bump'); }, 350); }
+  }
+  function progress() {
+    // pick, questions, action, reward/details, story
+    var n = 5, at = { year: 0, timeline: 4, done: 5, pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4, feedback: 4, thanks: 5 }[S.screen] || 0;
+    document.getElementById('progress').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></i>'; }).join('');
+    document.getElementById('back').classList.toggle('on', S.hist.length > 0 && S.screen !== 'reward' && S.screen !== 'work');
+  }
+  function show(name, html, noHist) {
+    if (!noHist && S.screen && S.screen !== 'work') S.hist.push({ screen: S.screen, step: S.step });
+    S.screen = name;
+    screens.innerHTML = '<section class="screen">' + html + '</section>';
+    if (TEST) tLog('step', name, null);
+    progress(); wallet(name === 'reward');
+    var c = screens.querySelector('.content'); if (c) c.scrollTop = 0;
+  }
+  window.back = function () {
+    var h = S.hist.pop(); if (!h) return;
+    S.step = h.step; var fn = RENDER[h.screen]; S.screen = null; fn(true);
+  };
+
+  // ---- 0. what year are you ----
+  function year(noHist) {
+    show('year', '<div class="content">' +
+      '<div class="eyebrow">AssetAlign Student</div>' +
+      '<div class="h">The big financial decisions start now.</div>' +
+      '<div class="sub">Car insurance. Your first credit card. Student loans. Your first job offer. Make them here, and get rewarded for every one. Your rewards are invested for potential growth.</div>' +
+      '<div class="more-l" style="margin-top:18px">What year are you in?</div>' +
+      '<div class="opts">' + YEARS_IN.map(function (y, i) { return '<button class="opt plain' + (S.year === i ? ' on' : '') + '" data-y="' + i + '">' + y + '</button>'; }).join('') + '</div>' +
+      '</div><div class="actions"><div class="fine">For college and grad students 18 and older.</div></div>', noHist);
+    [].forEach.call(document.querySelectorAll('[data-y]'), function (b) {
+      b.onclick = function () { S.year = +b.dataset.y; ORDER = YORDER[S.year]; b.classList.add('on'); setTimeout(function () { pick(); }, 180); };
+    });
+  }
+
+  // ---- 1. one easy decision, the rest smaller ----
+  function pick(noHist) {
+    var F = GOALS[FEATURED];
+    var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + '</span></button>'; }).join('');
+    show('pick', '<div class="content">' +
+      '<div class="eyebrow">' + (S.year != null ? YEARS_IN[S.year] + ' · ' : '') + 'Your decisions, one place</div>' +
+      '<div class="h">Meet AssetAlign: rewards for your financial decisions.</div>' +
+      '<div class="sub">You earn rewards when you fly or swipe a card. Now you can earn them for the financial decisions you make.</div>' +
+      '<div class="sub"><b>Join and get a $' + WELCOME + ' welcome reward.</b></div>' +
+      '<div class="feat"><div class="ft">Let’s start with an easy decision most people skip</div>' +
+        '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
+        '<div class="fwhy">On your parents’ policy or your own, it’s worth a check.</div>' +
+        '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + ' each time, twice a year</div>' +
+        '<button class="btn-p" data-g="' + FEATURED + '">Let’s get started</button></div>' +
+      '<div class="more-l">What else is on your radar? Each one earns $' + ACTION_REWARD + '.</div>' +
+      '<div class="minis">' + minis + '</div>' +
+      '<button class="explore" onclick="explore()">I’ll explore on my own</button>' +
+      '</div><div class="actions"><div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying, applying for or opening a product. See program terms.</div></div>', noHist);
+    [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { S.goal = b.dataset.g; S.answers = {}; S.step = 0; question(); }; });
+  }
+
+  // ---- 2. a few quick questions ----
+  function question(noHist) {
+    var list = Q[S.goal]; if (S.step >= list.length) S.step = list.length - 1;   // back from the screen after the last question
+    var q = list[S.step], g = GOALS[S.goal];
+    var opts = q.o.map(function (o, i) { var on = S.answers[q.k] === o; return '<button class="opt plain' + (on ? ' on' : '') + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('');
+    show('q', '<div class="content">' +
+      '<div class="eyebrow">' + g.icon + ' ' + esc(g.topic) + ' · ' + (S.step + 1) + ' of ' + (list.length + 1) + '</div>' +
+      '<div class="h">' + esc(q.t) + '</div>' +
+      '<div class="opts">' + opts + '</div>' +
+      '</div><div class="actions"></div>', noHist);
+    [].forEach.call(document.querySelectorAll('[data-i]'), function (b) {
+      b.onclick = function () {
+        S.answers[q.k] = q.o[+b.dataset.i];
+        b.classList.add('on');
+        setTimeout(function () { if (S.step < list.length - 1) { S.step++; question(); } else { S.step = list.length; afterQs(); } }, 180);
+      };
+    });
+  }
+
+  // ---- 3. the goal's own action (take action, or learn more / not now) ----
+  var PAY_MID = { 'Under $100': 85, '$100 to $150': 125, '$150 to $200': 175, 'Over $200': 230, 'Not sure': 148 };
+  function act(noHist) {
+    var g = GOALS[S.goal], a = S.answers, html = '<div class="content"><div class="eyebrow">' + g.icon + ' Last step</div>';
+    var foot = '';
+    if (S.goal === 'car' && NODATA) { confirmSheet(noHist); return; }   // Alex 12/16: confirm sheet replaces the short "What we'll send" card
+    if (S.goal === 'car') {
+      if (NODATA) {
+        html += '<div class="h">Ready for your quotes.</div>' +
+          '<div class="sub">Our partner The Zebra compares rates for you. They’ll ask a few questions about your car, about 2 minutes.</div>' +
+          '<div class="card"><div class="card-k">What we’ll send</div>' +
+          '<div class="row"><span>Name</span><span>' + esc(NAME + ' ' + LAST) + '</span></div><div class="row"><span>Email</span><span>' + esc(EMAIL) + '</span></div>' +
+          '<div class="row"><span>ZIP</span><span>' + esc(ZIP) + '</span></div><div class="row"><span>Age</span><span>' + AGE + '</span></div>' +
+          '<div class="row"><span>Insured now</span><span>' + esc(INSURED) + '</span></div><div class="row"><span>Tickets or accidents</span><span>' + esc(a.record) + '</span></div></div>';
+        foot = '<button class="btn-p" onclick="doAction()">Get my quotes · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now, just show me an example</button>' +
+          '<div class="fine">By tapping Get my quotes, you agree we can share these details with The Zebra. Your $' + ACTION_REWARD + ' lands when your quotes are ready. Getting quotes is free and switching is up to you.</div>';
+      } else {
+      html += '<div class="h">Let’s get your quotes.</div>' +
+        '<div class="sub">We already have most of what we need from ' + esc(EMPLOYER) + '. Our partner The Zebra compares rates for you.</div>' +
+        '<div class="card"><div class="card-k">What we’ll use</div>' +
+        '<div class="row"><span>Name</span><span>' + esc(NAME) + '</span></div><div class="row"><span>State</span><span>' + esc(STATE) + '</span></div>' +
+        '<div class="row"><span>Age</span><span>' + AGE + '</span></div><div class="row"><span>Cars</span><span>' + esc(a.cars) + '</span></div>' +
+        '<div class="row"><span>Pays now</span><span>' + esc(a.pay) + (a.pay === 'Not sure' ? '' : ' a month') + '</span></div></div>';
+      foot = '<button class="btn-p" onclick="doAction()">Get my quotes · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now, just show me an example</button>' +
+        '<div class="fine">By tapping Get my quotes, you agree we can share these details with The Zebra to get your quotes. Getting quotes is free and switching is up to you.</div>';
+      }
+    } else if (S.goal === 'renters') {
+      var dorm = a.live === 'A dorm';
+      html += '<div class="h">Let’s get your renters quotes.</div>' +
+        '<div class="sub">A renters policy can cover your laptop, phone and the rest of your stuff if it’s stolen or damaged. Our renters insurance partner compares rates for you.</div>' +
+        (dorm ? '<div class="note">Some parents’ home policies already cover a student’s stuff in a dorm. Your quotes will show you what a policy of your own would add.</div>' : '');
+      foot = '<button class="btn-p" onclick="doAction()">Get my renters quotes · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">By continuing, you agree we can share your basic details with our renters insurance partner. Getting quotes is free and buying is up to you.</div>';
+    } else if (S.goal === 'card') {
+      var want = a.want && a.want !== 'Not sure' ? a.want.toLowerCase() : 'what fits you';
+      html += '<div class="h">Let’s find a card that fits you.</div>' +
+        '<div class="sub">We’ll compare cards for someone at your stage, focused on ' + esc(want) + '.</div>' +
+        '<div class="note">Comparing is free and doesn’t touch your credit. Your $' + ACTION_REWARD + ' is for comparing, not for applying.</div>';
+      foot = '<button class="btn-p" onclick="doAction()">Compare cards for me · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">Rewards are for comparing, never for applying for or opening a card.</div>';
+    } else if (S.goal === 'loans') {
+      var fed = a.types === 'Federal' || a.types === 'Both';
+      html += '<div class="h">Let’s get your loans in one place.</div>' +
+        '<div class="sub">We’ll help you list every loan, what you owe, and what your monthly payment could look like after school.</div>' +
+        (fed ? '<div class="note">Federal loans come with protections, like payment plans based on your income. Your checkup shows what you have before you decide anything.</div>' : '');
+      foot = '<button class="btn-p" onclick="doAction()">Start my loan checkup · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">A checkup is free and doesn’t change your loans.</div>';
+    } else if (S.goal === 'roth') {
+      var earning = a.income && a.income !== 'Not right now';
+      html += '<div class="h">' + (earning ? 'Your earnings can start growing now.' : 'Good to know before you start earning.') + '</div>' +
+        '<div class="sub">A Roth IRA lets money you earn from work grow for later. We’ll compare a few places to open one, side by side.</div>' +
+        '<div class="note">' + (earning ? '' : 'You need income from work to put money in a Roth IRA. ') + 'Comparing is free. Your $' + ACTION_REWARD + ' is for comparing, not for opening an account.</div>';
+      foot = '<button class="btn-p" onclick="doAction()">Compare Roth IRA options · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">Rewards are for comparing, never for opening an account or investing. Investments can lose value.</div>';
+    } else if (S.goal === 'job') {
+      html += '<div class="h">Let’s make sense of your offer.</div>' +
+        '<div class="sub">Salary is only part of it. We’ll walk you through the 401(k) match, the health plan and the other benefits, so you know what you’re really getting.</div>';
+      foot = '<button class="btn-p" onclick="doAction()">Review my offer · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">Prototype. The job offer review is coming soon.</div>';
+    } else if (S.goal === 'life') {
+      var deps = a.who && a.who !== 'No one right now';
+      html += '<div class="h">' + (deps ? 'Let’s see what would keep them covered.' : 'Good time to look, while it’s simple.') + '</div>' +
+        '<div class="sub">A common rule of thumb is coverage of about 10 times your income' + (a.work === 'Yes' ? ', and coverage through work is often only 1 to 2 times your pay.' : '.') + ' Our partner PolicyGenius can show you an estimate for your situation.</div>' +
+        '<div class="note">No application and no commitment. It’s just an estimate.</div>';
+      foot = '<button class="btn-p" onclick="doAction()">See my coverage estimate · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">By continuing, you agree we can share your basic details with PolicyGenius to prepare your estimate.</div>';
+    } else if (S.goal === 'estate') {
+      // 2026-12-16, per Alex: no beneficiary review (no partner behind it). The action is starting the plan with our estate partner.
+      var w = a.will || '', hasWill = w.indexOf('up to date') > -1;
+      var st = function (ok, t) { return '<span class="' + (ok ? 'ok' : 'warn') + '">' + t + '</span>'; };
+      html += '<div class="h">' + (hasWill ? 'Your will is done. Let’s finish the rest.' : 'Let’s get your estate plan started.') + '</div>' +
+        '<div class="sub">Our estate planning partner walks you through it online. Starting is free, and you decide later whether to finish.</div>' +
+        '<div class="card"><div class="card-k">A complete plan covers</div>' +
+        '<div class="row"><span>Will</span>' + (hasWill ? st(true, '✓ In place') : st(false, w === 'No' ? 'Not yet' : 'Worth updating')) + '</div>' +
+        '<div class="row"><span>Power of attorney</span>' + st(false, 'Not yet') + '</div>' +
+        '<div class="row"><span>Healthcare directive</span>' + st(false, 'Not yet') + '</div></div>';
+      foot = '<button class="btn-p" onclick="doAction()">Start my estate plan · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">By continuing, you agree we can share your basic details with our estate planning partner to start your plan.</div>';
+    } else if (S.goal === 'taxes') {
+      var filed = a.where === 'Already filed';
+      html += '<div class="h">' + (filed ? 'Nice. Let’s make next year easier.' : 'Let’s take this off your plate.') + '</div>' +
+        '<div class="sub">We’ll match you with a tax pro who fits how you file. You decide if and when to use them.</div>' +
+        '<div class="note">Matching is free. No commitment.</div>';
+      foot = '<button class="btn-p" onclick="doAction()">Match me with a tax pro · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>';
+    } else if (S.goal === 'plan') {
+      html += '<div class="h">Your plan is included with ' + esc(EMPLOYER) + '.</div>' +
+        '<div class="plan-card"><div class="k">Your financial plan</div><div class="t">From a vetted, independent advisor. Built around ' + esc((a.help || 'your goals').toLowerCase().replace('all of it, in one plan', 'everything, in one plan')) + '.</div>' +
+        '<div class="was">Normally <s>$2,500 to $3,500</s>' + SRC(2) + '</div><div class="cov">✓ Covered by your ' + esc(EMPLOYER) + ' membership</div></div>' +
+        '<div class="sub">Start with a free 20 minute intro call. No sales pitch.</div>' +
+        '<div class="slots">' + ['Tue 12:00 pm', 'Tue 6:30 pm', 'Wed 8:00 am', 'Thu 7:00 pm'].map(function (t) { return '<button class="slot" data-t="' + t + '">' + t + '</button>'; }).join('') + '</div>';
+      foot = '<button class="btn-p" id="bookBtn" disabled onclick="doAction()">Book my intro call · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
+        '<div class="fine">Example times. Advisors in our network are independent. Booking a call doesn’t commit you to anything.</div>';
+    }
+    show('act', html + '</div><div class="actions">' + foot + '</div>', noHist);
+    [].forEach.call(document.querySelectorAll('.slot'), function (b) {
+      b.onclick = function () { [].forEach.call(document.querySelectorAll('.slot'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); S.slot = b.dataset.t; document.getElementById('bookBtn').disabled = false; };
+    });
+  }
+
+  // the qualifying action: a short "working" moment where there's something to fetch, then the result
+  window.doAction = function (needsUpdate) {
+    S.needsUpdate = !!needsUpdate;
+    var fetch = { renters: 'Comparing renters insurance rates…', card: 'Comparing cards for your stage…', loans: 'Organizing your loans…', roth: 'Comparing Roth IRA options…', job: 'Breaking down your offer…', car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…', estate: 'Setting up your plan…' }[S.goal];
+    if (!fetch) { S.earned = true; reward(); return; }
+    if (NODATA && S.goal === 'car') fetch = cMissing().length ? 'Taking you to The Zebra…' : 'Sending your details to The Zebra…';
+    show('work', '<div class="content"><div class="eyebrow">' + GOALS[S.goal].icon + ' Working on it</div><div class="h">One moment.</div><div class="working"><span class="spin"></span>' + fetch + '</div></div><div class="actions"></div>');
+    setTimeout(function () { if (NODATA && S.goal === 'car' && cMissing().length) { zebra(); return; } S.earned = true; result(); }, 1600);
+  };
+
+  function carQuotes() {
+    var mid = PAY_MID[S.answers.pay] || 148;
+    return [0.82, 0.88, 0.95].map(function (f, i) { var m = Math.round(mid * f); return { name: 'Carrier ' + 'ABC'[i], m: m, save: Math.round((mid - m) * 12) }; });
+  }
+  function result(noHist) {
+    var g = GOALS[S.goal], html = '<div class="content"><div class="eyebrow">' + g.icon + ' Done</div>';
+    if (S.goal === 'car') {
+      var qs2 = carQuotes();
+      html += '<div class="h">Your quotes are ready.</div><div class="sub">You could save up to about <b>' + money(qs2[0].save) + ' a year</b>. Switching is up to you, and you’ve earned your reward either way.</div>' +
+        '<div class="quotes">' + qs2.map(function (q) { return '<div class="quote"><span>' + q.name + '<br><span class="save">Save ~' + money(q.save) + '/yr</span></span><span><b>$' + q.m + '</b>/mo</span></div>'; }).join('') + '</div>';
+    } else if (S.goal === 'renters') {
+      html += '<div class="h">Your quotes are ready.</div><div class="sub">They’re saved to your dashboard. Buying is up to you, and you’ve earned your reward either way.</div>';
+    } else if (S.goal === 'card') {
+      html += '<div class="h">Your comparison is ready.</div><div class="sub">Cards that fit someone at your stage are on your dashboard. Applying is up to you, and your reward doesn’t depend on it.</div>';
+    } else if (S.goal === 'loans') {
+      html += '<div class="h">Your loans are organized.</div><div class="sub">Your loan summary is on your dashboard, with what your payment could look like after school.</div>';
+    } else if (S.goal === 'roth') {
+      html += '<div class="h">Your comparison is ready.</div><div class="sub">Roth IRA options, side by side, are on your dashboard. Opening one is up to you.</div>';
+    } else if (S.goal === 'job') {
+      html += '<div class="h">Your offer, explained.</div><div class="sub">A plain English breakdown of your benefits is on your dashboard.</div>';
+    } else if (S.goal === 'life') {
+      html += '<div class="h">Your estimate is ready.</div><div class="sub">It’s saved to your dashboard. Look it over whenever you want. No application, no commitment.</div>';
+    } else if (S.goal === 'estate') {
+      html += '<div class="h">Your plan is started.</div><div class="sub">It’s saved to your dashboard. Pick up where you left off whenever you’re ready. You decide if and when to finish.</div>';
+    } else if (S.goal === 'taxes') {
+      html += '<div class="h">You’ve got a match.</div><div class="sub">A tax pro who fits how you file is waiting on your dashboard. Reach out when you’re ready.</div>';
+    }
+    show('result', html + '</div><div class="actions"><button class="btn-p" onclick="reward()">Continue →</button>' +
+      '<div class="fine">Example results for this prototype. Actual quotes and savings vary.</div></div>', noHist);
+  }
+
+  // "learn more / not now": no reward, no pressure, keep the welcome reward
+  window.learn = function () {
+    var g = GOALS[S.goal], body;
+    if (S.goal === 'car') {
+      var q = carQuotes()[0];
+      body = '<div class="h">Here’s an example.</div><div class="sub">Drivers with a profile like yours who shop around could save about <b>' + money(q.save) + ' a year</b>. Get your real quotes any time from your dashboard and earn $' + ACTION_REWARD + ' when you do.</div>';
+    } else {
+      body = '<div class="h">No problem. It’ll be waiting.</div><div class="sub">You can pick this up any time from your dashboard, and earn $' + ACTION_REWARD + ' when you do.</div>';
+    }
+    show('result', '<div class="content"><div class="eyebrow">' + g.icon + ' ' + esc(g.short) + '</div>' + body + '</div>' +
+      '<div class="actions"><button class="btn-p" onclick="details()">Continue →</button><button class="btn-g" onclick="back()">Actually, let’s do it</button>' +
+      '<div class="fine">Example only. Actual savings vary.</div></div>');
+  };
+
+  // ---- 4. reward moment: the story starts here ----
+  window.reward = function (noHist) {
+    var g = GOALS[S.goal];
+    show('reward', '<div class="content"><div class="center">' +
+      '<div class="badge">✓</div><div class="h">Look how easy that was.</div>' +
+      '<div class="sub">You took a real step for your financial life, and you got rewarded for it.</div>' +
+      '<div class="bignum">' + money(totalEarned()) + ' <small>earned</small></div>' +
+      '<div class="ledger"><div class="row"><span>' + g.icon + ' ' + esc(g.short) + (S.slot ? ' · ' + esc(S.slot) : '') + '</span><b>+$' + ACTION_REWARD + '</b></div>' +
+      '<div class="row"><span>👋 Welcome reward</span><b>+$' + WELCOME + '</b></div></div>' +
+      '<div class="vest">Your rewards vest at your first yearly Financial Checkup. Then they’re invested for potential growth.</div>' +
+      '</div></div><div class="actions"><button class="btn-p" onclick="' + (S.detailsDone ? 'story()' : 'details()') + '">' + (S.detailsDone ? 'Continue →' : 'Save my rewards →') + '</button>' +
+      '<div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying a product. Investment growth is not guaranteed. See program terms.</div></div>', noHist);
+  };
+
+  // ---- 5. confirm details (prefilled from the partner) ----
+  window.details = function (noHist) {
+    show('details', '<div class="content"><div class="eyebrow">Your account</div>' +
+      '<div class="h">' + (S.earned ? 'Where should we keep your ' + money(totalEarned()) + '?' : 'Let’s save your $' + WELCOME + ' welcome reward.') + '</div>' +
+      '<div class="field"><label>Name</label><input id="fName" value="' + esc(NAME) + '"></div>' +
+      '<div class="field"><label>Email</label><input id="fEmail" type="email" value="' + esc(EMAIL) + '"></div>' +
+      '<div class="field"><label>State</label><input id="fState" value="' + esc(STATE) + '" maxlength="2"></div>' +
+      '</div><div class="actions"><button class="btn-p" onclick="story()">Looks good →</button>' +
+      '<div class="fine">By continuing, you agree to the program terms and privacy policy.</div></div>', noHist);
+  };
+
+  // ---- 6. the story, now that they've felt it ----
+  function future(start, per, years) { var v = start; for (var y = 0; y < years; y++) v = v * 1.07 + per; return v; }
+  window.story = function (noHist) {
+    var f = document.getElementById('fName'); if (f) { NAME = f.value.trim() || NAME; EMAIL = document.getElementById('fEmail').value.trim() || EMAIL; STATE = (document.getElementById('fState').value.trim() || STATE).toUpperCase(); }
+    var years = Math.max(1, Math.min(30, 65 - AGE)), per = 60;   // example, same as ceo-beem: car $20 (twice a year) + four $10 decisions
+    var proj = Math.round(future(totalEarned(), per, years) / 100) * 100;
+    var others = ORDER.filter(function (id) { return !(S.earned && id === S.goal); });
+    show('story', '<div class="content"><div class="eyebrow">How it works</div>' +
+      '<div class="h">' + (S.earned ? 'That’s AssetAlign.' : 'Here’s the idea.') + ' Your financial decisions create value. Now you share in it.</div>' +
+      '<ul class="steps">' +
+      '<li><span class="n">1</span><span>Financial companies spend <b>billions</b> every year to earn your business.' + SRC(10) + '</span></li>' +
+      '<li><span class="n">2</span><span>When you make financial decisions through AssetAlign, <b>our partners pay us</b> for connecting you.</span></li>' +
+      '<li><span class="n">3</span><span>We share a portion with you as <b>rewards, invested once they vest</b> for potential long term growth.</span></li></ul>' +
+      '<div class="grow"><div class="k">Keep going and it adds up</div><div class="v">~' + money(proj) + '</div>' +
+      '<div class="d">Example: about five decisions a year like the one ' + (S.earned ? 'you just made' : 'above') + ', invested from age ' + AGE + ' until 65.</div></div>' +
+      '<div class="more-k">More ways to earn on your dashboard</div><div class="chips">' +
+      others.map(function (id) { return '<span class="chip">' + GOALS[id].icon + ' ' + esc(GOALS[id].short) + ' <b>$' + ACTION_REWARD + '</b></span>'; }).join('') + '</div>' +
+      '</div><div class="actions"><button class="btn-p" onclick="timeline()">See what’s coming up →</button>' +
+      '<div class="fine">Illustration only, not a guarantee. Assumes $' + per + ' in rewards a year, 7% a year, ' + years + ' years. Rewards vest at your yearly Financial Checkup. Investments can lose value. See program terms.</div></div>', noHist);
+  };
+
+  // just exploring: skip the journey, keep the welcome reward
+  // ---- no-data mode: the few things we ask ourselves ----
+  function afterQs() {
+    if (!NODATA) { act(); return; }
+    if (S.goal === 'car') about(); else preDetails();
+  }
+  function about(noHist) {
+    show('about', '<div class="content"><div class="eyebrow">🚗 Car insurance · a little about you</div>' +
+      '<div class="h">Just three quick ones.</div>' +
+      '<div class="field"><label>Are you insured right now?</label><div class="seg"><button data-ins="Yes"' + (INSURED === 'Yes' ? ' class="on"' : '') + '>Yes</button><button data-ins="No"' + (INSURED === 'No' ? ' class="on"' : '') + '>No</button></div></div>' +
+      '<div class="two"><div class="field"><label>ZIP code</label><input id="fZip" inputmode="numeric" maxlength="5" placeholder="02110" value="' + esc(ZIP) + '"></div>' +
+      '<div class="field"><label>Date of birth</label><input id="fDob" type="date" value="' + esc(DOB) + '"></div></div>' +
+      '</div><div class="actions"><button class="btn-p" id="aboutGo" disabled onclick="aboutDone()">Continue →</button>' +
+      '<div class="fine">Insurers use these to price your quotes.</div></div>', noHist);
+    var chk = function () { var z = document.getElementById('fZip').value, d = document.getElementById('fDob').value; document.getElementById('aboutGo').disabled = !(INSURED && /^\d{5}$/.test(z) && d); };
+    [].forEach.call(document.querySelectorAll('[data-ins]'), function (b) { b.onclick = function () { INSURED = b.dataset.ins; [].forEach.call(document.querySelectorAll('[data-ins]'), function (x) { x.classList.toggle('on', x === b); }); chk(); }; });
+    document.getElementById('fZip').oninput = chk; document.getElementById('fDob').oninput = chk; chk();
+  }
+  window.aboutDone = function () {
+    ZIP = document.getElementById('fZip').value; DOB = document.getElementById('fDob').value;
+    var b = new Date(DOB + 'T00:00:00'), n = new Date(), age = n.getFullYear() - b.getFullYear() - ((n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) ? 1 : 0);
+    if (age >= 16 && age <= 100) AGE = age;
+    preDetails();
+  };
+  function preDetails(noHist) {
+    var car = S.goal === 'car';
+    // Alex 12/16 (ChatGPT wording)
+    show('pre', '<div class="content">' +
+      '<div class="h">A little about you</div>' +
+      '<div class="sub">We just need a few details to set up your account and keep track of the rewards you earn.</div>' +
+      '<div class="two"><div class="field"><label>First name</label><input id="pFirst" autocomplete="given-name" value="' + esc(NAME) + '"></div>' +
+      '<div class="field"><label>Last name</label><input id="pLast" autocomplete="family-name" value="' + esc(LAST) + '"></div></div>' +
+      '<div class="field"><label>Email</label><input id="pEmail" type="email" autocomplete="email" value="' + esc(EMAIL) + '"></div>' +
+      (car ? '' : '<div class="field"><label>State</label><input id="pState" maxlength="2" autocomplete="address-level1" value="' + esc(STATE) + '"></div>') +
+      '</div><div class="actions"><button class="btn-p" id="preGo" disabled onclick="preDone()">Continue →</button>' +
+      '<div class="fine">By continuing, you agree to the program terms and privacy policy.</div></div>', noHist);
+    var ids = ['pFirst', 'pLast', 'pEmail'].concat(car ? [] : ['pState']);
+    var chk = function () { document.getElementById('preGo').disabled = !ids.every(function (id) { var v = document.getElementById(id).value.trim(); return id === 'pEmail' ? /.+@.+\..+/.test(v) : v.length > 0; }); };
+    ids.forEach(function (id) { document.getElementById(id).oninput = chk; }); chk();
+  }
+  window.preDone = function () {
+    NAME = document.getElementById('pFirst').value.trim(); LAST = document.getElementById('pLast').value.trim(); EMAIL = document.getElementById('pEmail').value.trim();
+    var st = document.getElementById('pState'); if (st) STATE = st.value.trim().toUpperCase();
+    S.detailsDone = true; C = null; act();
+  };
+  // ---- confirm sheet (Alex 12/16, from the 11/20 zebra-revenue-lab/confirm concept) ----
+  // Every one of The Zebra's 21 required details is pre-filled: what they told us, plus labeled best guesses.
+  // They skim, fix anything wrong, and tap once. Only the car (and gender) can't be sensibly guessed; left blank, The Zebra asks.
+  var ZIP3 = [[5,5,'NY'],[6,9,'PR'],[10,27,'MA'],[28,29,'RI'],[30,38,'NH'],[39,49,'ME'],[50,54,'VT'],[55,55,'MA'],[56,59,'VT'],[60,69,'CT'],[70,89,'NJ'],[100,149,'NY'],[150,196,'PA'],[197,199,'DE'],[200,205,'DC'],[206,219,'MD'],[220,246,'VA'],[247,268,'WV'],[270,289,'NC'],[290,299,'SC'],[300,319,'GA'],[320,349,'FL'],[350,369,'AL'],[370,385,'TN'],[386,397,'MS'],[398,399,'GA'],[400,427,'KY'],[430,459,'OH'],[460,479,'IN'],[480,499,'MI'],[500,528,'IA'],[530,549,'WI'],[550,567,'MN'],[570,577,'SD'],[580,588,'ND'],[590,599,'MT'],[600,629,'IL'],[630,658,'MO'],[660,679,'KS'],[680,693,'NE'],[700,714,'LA'],[716,729,'AR'],[730,749,'OK'],[750,799,'TX'],[800,816,'CO'],[820,831,'WY'],[832,838,'ID'],[840,847,'UT'],[850,865,'AZ'],[870,884,'NM'],[885,885,'TX'],[889,898,'NV'],[900,961,'CA'],[967,968,'HI'],[970,979,'OR'],[980,994,'WA'],[995,999,'AK']];
+  function zipState(z) { var n = parseInt(String(z).slice(0, 3), 10); for (var i = 0; i < ZIP3.length; i++) if (n >= ZIP3[i][0] && n <= ZIP3[i][1]) return ZIP3[i][2]; return ''; }
+  var CARS = {
+    Honda: { Civic: ['LX','Sport','EX','Touring'], Accord: ['LX','Sport','EX-L','Touring'], 'CR-V': ['LX','EX','EX-L','Touring'] },
+    Toyota: { Camry: ['LE','SE','XLE','XSE'], Corolla: ['L','LE','SE','XSE'], RAV4: ['LE','XLE','XLE Premium','Limited'] },
+    Ford: { 'F-150': ['XL','XLT','Lariat','Platinum'], Escape: ['S','SE','SEL','Titanium'], Explorer: ['Base','XLT','Limited','ST'] },
+    Chevrolet: { Equinox: ['LS','LT','RS','Premier'], Silverado: ['WT','LT','RST','LTZ'], Malibu: ['LS','RS','LT','Premier'] },
+    Subaru: { Outback: ['Base','Premium','Limited','Touring'], Forester: ['Base','Premium','Sport','Limited'] }
+  };   // prototype list; production uses The Zebra's own vehicle lookup
+  var YEARS = []; for (var yy = 2026; yy >= 2011; yy--) YEARS.push(String(yy));
+  // n = how many of The Zebra's 21 fields the row covers
+  var CROWS = [
+    { g: 'About you', k: 'name', label: 'Name', n: 2 },
+    { g: 'About you', k: 'dob', label: 'Date of birth', n: 1 },
+    { g: 'About you', k: 'gender', label: 'Gender (as on your license)', n: 1, opts: ['Female', 'Male', 'Non-binary'] },
+    { g: 'About you', k: 'marital', label: 'Marital status', n: 1, opts: ['Single', 'Married', 'Divorced', 'Widowed'] },
+    { g: 'About you', k: 'education', label: 'Highest education', n: 1, opts: ['High school', 'Some college', 'Associate’s degree', 'Bachelor’s degree', 'Master’s or higher'] },
+    { g: 'About you', k: 'email', label: 'Email for your quotes', n: 1 },
+    { g: 'Where you live', k: 'home', label: 'Home', n: 2 },
+    { g: 'Where you live', k: 'garage', label: 'Where the car is parked overnight', n: 1, opts: ['Same as home ZIP', 'Somewhere else'] },
+    { g: 'Where you live', k: 'residence', label: 'Do you own or rent?', n: 1, opts: ['Own', 'Rent', 'Live with family'] },
+    { g: 'Your driving', k: 'insured', label: 'Insured right now?', n: 1, opts: ['Yes', 'No'] },
+    { g: 'Your driving', k: 'violations', label: 'Tickets or accidents (3 years)', n: 1, opts: ['None in the last 3 years', '1 ticket', '1 accident', '2 or more'] },
+    { g: 'Your driving', k: 'credit', label: 'Your credit, roughly', n: 1, opts: ['Excellent (740+)', 'Good (670 to 739)', 'Fair (580 to 669)', 'Poor (under 580)'] },
+    { g: 'Your car', k: 'car', label: 'Vehicle', n: 4 },
+    { g: 'Your car', k: 'ownership', label: 'Own, financed or leased?', n: 1, opts: ['Owned (paid off)', 'Financed', 'Leased'] },
+    { g: 'Your car', k: 'use', label: 'Mostly used for', n: 1, opts: ['Commute to work', 'Personal and errands', 'Business'] },
+    { g: 'Your car', k: 'miles', label: 'Miles per year', n: 1, opts: ['Under 7,500', '7,500 to 12,000', '12,000 to 15,000', 'Over 15,000'] }
+  ];
+  var C = null, cOpen = null, cDraft = null;
+  function confirmInit() {
+    var st = STATE || zipState(ZIP), a = S.answers;
+    C = {
+      name: { v: (NAME + ' ' + LAST).trim(), s: 'you' }, dob: { v: DOB, s: 'you' }, gender: { v: null },
+      marital: { v: AGE >= 30 ? 'Married' : 'Single', s: 'guess' }, education: { v: 'Some college', s: 'guess' }, email: { v: EMAIL, s: 'you' },
+      home: { v: 'ZIP ' + ZIP + (st ? ', ' + st : ''), s: 'you' }, garage: { v: 'Same as home ZIP', s: 'guess' }, residence: { v: AGE >= 35 ? 'Own' : 'Rent', s: 'guess' },
+      insured: { v: INSURED || null, s: 'you' }, violations: { v: a.record === 'No' ? 'None in the last 3 years' : null, s: 'you' },
+      credit: /^(MA|CA|HI)$/.test(st) ? { v: 'Not used in ' + st, s: 'na' } : { v: 'Good (670 to 739)', s: 'guess' },
+      car: { v: null }, ownership: { v: 'Owned (paid off)', s: 'guess' }, use: { v: 'Commute to work', s: 'guess' }, miles: { v: '12,000 to 15,000', s: 'guess' }
+    };
+  }
+  function cMissing() { if (!C) return []; return CROWS.filter(function (r) { return C[r.k].v == null; }); }
+  function carTxt(c) { return c.year + ' ' + c.make + ' ' + c.model + ' ' + c.trim; }
+  function fmtDob(d) { var p = String(d).split('-'); return p.length === 3 ? (+p[1]) + '/' + (+p[2]) + '/' + p[0] : d; }
+  function cEditor(r) {
+    if (r.k === 'car') {
+      var c = cDraft || { year: '', make: '', model: '', trim: '' };
+      var sel = function (id, list, cur, ph) { return '<select id="' + id + '" onchange="cCarChg()"><option value="">' + ph + '</option>' + list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'; };
+      var models = c.make ? Object.keys(CARS[c.make]) : [], trims = c.make && c.model ? CARS[c.make][c.model] : [];
+      return '<div class="two">' + sel('cYear', YEARS, c.year, 'Year') + sel('cMake', Object.keys(CARS), c.make, 'Make') + '</div>' +
+        '<div class="two">' + sel('cModel', models, c.model, 'Model') + sel('cTrim', trims, c.trim, 'Trim') + '</div>' +
+        '<button class="cdone" onclick="cCarDone()"' + (c.year && c.make && c.model && c.trim ? '' : ' disabled') + '>Done</button>';
+    }
+    return '<div class="cchips">' + r.opts.map(function (o, i) { return '<button class="cchip' + (o === C[r.k].v ? ' on' : '') + '" onclick="cSet(\'' + r.k + '\',' + i + ')">' + esc(o) + '</button>'; }).join('') + '</div>';
+  }
+  function confirmSheet(noHist) {
+    if (!C) confirmInit();
+    var filled = 0, html = '', grp = '';
+    CROWS.forEach(function (r) {
+      var c = C[r.k], missing = c.v == null; if (!missing) filled += r.n;
+      if (r.g !== grp) { grp = r.g; html += '<div class="cgrp">' + r.g + '</div>'; }
+      var cls = missing ? 'ask' : (c.s === 'guess' ? 'guess' : '');
+      var tag = missing ? 'Tap to add' : ({ guess: 'Best guess', edited: 'Updated', na: 'Not needed' }[c.s] || 'You told us');
+      var val = missing ? (r.k === 'car' ? 'Year, make and model' : 'Tap to pick, or The Zebra asks') : (r.k === 'car' ? carTxt(c.v) : r.k === 'dob' ? fmtDob(c.v) : c.v);
+      var editable = (r.opts || r.k === 'car') && c.s !== 'na';
+      html += '<div class="crow ' + cls + (cOpen === r.k ? ' open' : '') + '"><button class="crh"' + (editable ? ' onclick="cTap(\'' + r.k + '\')"' : ' disabled') + '>' +
+        '<span class="cl">' + r.label + '</span><span class="ct">' + tag + '</span><span class="cv">' + esc(val) + '</span></button>' +
+        (cOpen === r.k ? '<div class="ced">' + cEditor(r) + '</div>' : '') + '</div>';
+    });
+    var all = filled === 21;
+    show('confirm', '<div class="content"><div class="eyebrow">🚗 Last step</div>' +
+      '<div class="h">Here’s what we’ll send The Zebra.</div>' +
+      '<div class="sub">We filled in everything we could. Give the <b class="og">orange</b> best guesses a quick look and tap anything that’s wrong.</div>' +
+      '<div class="meter">' + filled + ' of 21 details filled in<i><b style="width:' + Math.round(filled / 21 * 100) + '%"></b></i></div>' + html + '</div>' +
+      '<div class="actions"><button class="btn-p" onclick="doAction()">' + (all ? 'Looks right, get my quotes' : 'Get my quotes') + ' · earn $' + ACTION_REWARD + '</button>' +
+      '<div class="fine">' + (all ? '' : 'The Zebra will ask for anything left blank. ') + 'By tapping, you agree we can share these details with The Zebra. Your $' + ACTION_REWARD + ' lands when your quotes are ready. Getting quotes is free and switching is up to you.</div></div>', noHist);
+  }
+  function cRedraw() { var c = screens.querySelector('.content'), y = c ? c.scrollTop : 0; confirmSheet(true); c = screens.querySelector('.content'); if (c) c.scrollTop = y; }
+  window.cTap = function (k) { cOpen = cOpen === k ? null : k; if (k === 'car') cDraft = C.car.v ? JSON.parse(JSON.stringify(C.car.v)) : null; cRedraw(); };
+  window.cSet = function (k, i) {
+    var r = CROWS.filter(function (x) { return x.k === k; })[0], v = r.opts[i];
+    C[k] = (k === 'garage' && v === 'Somewhere else') ? { v: null } : { v: v, s: 'edited' };
+    cOpen = null; cRedraw();
+  };
+  window.cCarChg = function () {
+    var c = { year: document.getElementById('cYear').value, make: document.getElementById('cMake').value, model: document.getElementById('cModel').value, trim: document.getElementById('cTrim').value };
+    var p = cDraft || {};
+    if (c.make !== p.make) { c.model = ''; c.trim = ''; } else if (c.model !== p.model) c.trim = '';
+    cDraft = c; cRedraw();
+  };
+  window.cCarDone = function () { if (cDraft && cDraft.year && cDraft.make && cDraft.model && cDraft.trim) { C.car = { v: cDraft, s: 'edited' }; cOpen = null; cRedraw(); } };
+
+  // stand-in for The Zebra's own pages (prototype only): shows what they ask and where we get paid
+  function zebra(noHist) {
+    var miss = cMissing(), total = 21, sent = total - miss.reduce(function (t, r) { return t + r.n; }, 0);
+    show('zebra', '<div class="content"><div class="eyebrow">On The Zebra’s site</div>' +
+      '<div class="h">The Zebra asks the rest.</div>' +
+      '<div class="sub">You’re on The Zebra now, with everything else already filled in.</div>' +
+      '<div class="meter">' + sent + ' of ' + total + ' details filled in by AssetAlign<i><b style="width:' + Math.round(sent / total * 100) + '%"></b></i></div>' +
+      '<div class="zeb"><div class="k">The Zebra will ask</div><ul>' + miss.map(function (r) { return '<li>' + r.label + '</li>'; }).join('') + '</ul></div>' +
+      '</div><div class="actions"><button class="btn-p" onclick="zebraDone()">I finished my quotes →</button>' +
+      '<button class="btn-g" onclick="zebraLeft()">I left before finishing</button>' +
+      '<div class="fine">Prototype stand-in for The Zebra’s own pages. AssetAlign is paid once all 21 details are filled in, by us or by The Zebra.</div></div>', noHist);
+  }
+  window.zebraDone = function () { S.earned = true; result(); };
+  window.zebraLeft = function () {
+    show('result', '<div class="content"><div class="eyebrow">🚗 Car insurance quotes</div><div class="h">Your quotes aren’t finished yet.</div>' +
+      '<div class="sub">No problem. Pick up where you left off any time from your dashboard. Your $' + ACTION_REWARD + ' lands when your quotes are ready.</div></div>' +
+      '<div class="actions"><button class="btn-p" onclick="story()">Continue →</button><button class="btn-g" onclick="back()">Actually, let’s finish</button></div>');
+  };
+
+  // ---- 7. the decisions coming up: "centralize your decisions here" ----
+  window.timeline = function (noHist) {
+    var yr = S.year == null ? 0 : S.year, now = YORDER[yr].slice(0, 3), later = YORDER[yr].slice(3);
+    if (later.indexOf('job') < 0 && now.indexOf('job') < 0) later.push('job');
+    var row = function (id) {
+      var g = GOALS[id], did = S.earned && S.goal === id;
+      var when = id === 'car' ? 'Every six months' : id === 'job' ? 'When you get an offer' : id === 'loans' ? 'Once a year, and before you graduate' : '';
+      return '<div class="tl' + (did ? ' done' : '') + '"><span class="i">' + g.icon + '</span><span class="t">' + esc(MINI[id] || g.pitch || g.label) + (when ? '<small>' + when + '</small>' : '') + '</span><b>' + (did ? '✓ Done' : '+$' + ACTION_REWARD) + '</b></div>';
+    };
+    show('timeline', '<div class="content"><div class="eyebrow">Your next few years</div>' +
+      '<div class="h">Every big financial decision, in one place.</div>' +
+      '<div class="sub">These are the decisions coming your way. We’ll remind you when each one matters, and every one you make earns a reward.</div>' +
+      '<div class="tl-k">Right now</div>' + now.map(row).join('') +
+      '<div class="tl-k">Coming up</div>' + later.map(row).join('') +
+      '<div class="tl-k">Down the road</div>' +
+      '<div class="tl heads"><span class="i">🩺</span><span class="t">Choosing your own health insurance<small>Most people come off a parent’s plan at 26</small></span><b>Heads up</b></div>' +
+      '</div><div class="actions"><button class="btn-p" onclick="' + (TEST ? 'feedback()' : 'allSet()') + '">Go to my dashboard →</button>' +
+      '<div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying, applying for or opening a product.</div></div>', noHist);
+  };
+  window.allSet = function () {
+    show('done', '<div class="content"><div class="center"><div class="badge">✓</div><div class="h">You’re all set.</div>' +
+      '<div class="sub">This is a prototype. In the real app, your dashboard opens here with ' + money(totalEarned()) + ' earned and your decisions lined up.</div></div></div>', true);
+    document.getElementById('back').classList.remove('on');
+  };
+
+  window.explore = function () { S.goal = null; S.earned = false; details(); };
+
+  // ---- 7. hand off to the existing dashboard ----
+  window.toDash = function () {
+    var p = new URLSearchParams(), g = S.goal ? GOALS[S.goal] : null;
+    p.set('name', NAME || 'there'); p.set('email', EMAIL); p.set('state', STATE); p.set('age', String(AGE));
+    p.set('per', '60'); p.set('employer_name', EMPLOYER);
+    p.set('goal', g ? g.dash : 'own');
+    if (g) { p.set('goal_label', g.label); p.set('goal_icon', g.icon); }
+    p.set('credits', String(totalEarned()));
+    if (!(S.goal === 'plan' && S.earned)) p.set('advisor_skipped', '1'); else p.set('plan', '1');
+    location.href = '../dashboard-replica/?' + p.toString();
+  };
+
+  // ---- friends test (?test=1): log how far people get, ask four questions at the end ----
+  function tLog(kind, screen, answers) {
+    try {
+      fetch(SB + '/rest/v1/beem_test', { method: 'POST', keepalive: true, headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ session: TSID, kind: kind, screen: screen, goal: S.goal, answers: answers }) }).catch(function () {});
+    } catch (e) {}
+  }
+  var FB = { stopped: null, real: '', trust: 0 };
+  window.stopHere = function () { FB.stopped = S.screen; window.feedback(); };
+  window.feedback = function (noHist) {
+    document.body.classList.add('nofb');
+    var stop = !!FB.stopped;
+    show('feedback', '<div class="content"><div class="eyebrow">Thanks for testing</div>' +
+      '<div class="h">' + (stop ? 'Got it. Where you stopped is the most useful thing we can learn.' : 'That’s the whole thing. A few quick questions.') + '</div>' +
+      '<div class="fbq"><label>In one sentence, what is AssetAlign?</label><textarea id="q1" placeholder="No wrong answers"></textarea></div>' +
+      (stop ? '<div class="fbq"><label>What made you stop here?</label><textarea id="q2"></textarea></div>' :
+        '<div class="fbq"><label>Would you have done this for real?</label><div class="seg" id="qReal"><button data-r="Yes">Yes</button><button data-r="Maybe">Maybe</button><button data-r="No">No</button></div>' +
+        '<textarea id="q2" style="margin-top:8px" placeholder="Why? (optional)"></textarea></div>') +
+      '<div class="fbq"><label>How much did you trust it?</label><div class="scale" id="qTrust">' +
+      [1,2,3,4,5,6,7,8,9,10].map(function (n) { return '<button data-t="' + n + '">' + n + '</button>'; }).join('') +
+      '</div><div class="scale-k"><span>Not at all</span><span>Completely</span></div></div>' +
+      '<div class="fbq"><label>Anything confusing or off? (optional)</label><textarea id="q4"></textarea></div>' +
+      '<div class="fbq"><label>Your name (optional, so Alex knows who said it)</label><input id="q5" autocomplete="off"></div>' +
+      '</div><div class="actions"><button class="btn-p" id="fbGo" onclick="fbSend()">Send to Alex →</button>' +
+      '<div class="fine">Only these answers and how far you got are saved. Nothing you typed into the test screens is kept.</div></div>', noHist);
+    [].forEach.call(document.querySelectorAll('[data-r]'), function (b) { b.onclick = function () { FB.real = b.dataset.r; [].forEach.call(document.querySelectorAll('[data-r]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { FB.trust = +b.dataset.t; [].forEach.call(document.querySelectorAll('[data-t]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+  };
+  window.fbSend = function () {
+    var v = function (id) { var e = document.getElementById(id); return e ? e.value.trim().slice(0, 1000) : ''; };
+    tLog('feedback', FB.stopped || 'finished', { what: v('q1'), real: FB.stopped ? 'Stopped' : FB.real, why: v('q2'), trust: FB.trust || null, confusing: v('q4'), name: v('q5').slice(0, 60) });
+    show('thanks', '<div class="content"><div class="center"><div class="badge">✓</div><div class="h">Thank you!</div>' +
+      '<div class="sub">Your answers went straight to Alex. You can close this page.</div></div></div>', true);
+    document.getElementById('back').classList.remove('on');
+  };
+
+  var RENDER = { year: year, timeline: window.timeline, feedback: window.feedback, pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+
+  // start: ?year=0..4 skips the year question
+  var y0 = parseInt(qs.get('year'), 10);
+  if (y0 >= 0 && y0 <= 4) { S.year = y0; ORDER = YORDER[y0]; S.screen = 'year'; S.hist.push({ screen: 'year', step: 0 }); pick(true); }
+  else year(true);
+})();
+</script>
+</body>
+</html>
