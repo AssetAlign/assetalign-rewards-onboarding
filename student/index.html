@@ -180,6 +180,10 @@
   .steps li { display: flex; gap: 12px; font-size: 14.5px; color: #333; line-height: 1.5; }
   .steps b { color: #1a3a5c; }
   .steps .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .mk { margin-top: 12px; background: #fff; border: 1px solid #e0ddd6; border-radius: 14px; padding: 13px 15px; display: flex; gap: 12px; align-items: flex-start; }
+  .mk .i { font-size: 22px; line-height: 1; margin-top: 2px; }
+  .mk b { display: block; font-size: 14.5px; color: #0d1f33; margin-bottom: 2px; }
+  .mk span.t { font-size: 13.5px; color: #555; line-height: 1.5; }
   .grow { margin-top: 18px; background: #0d1f33; color: #fff; border-radius: 16px; padding: 16px 18px; }
   .grow .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #e8c56a; font-weight: 700; }
   .grow .v { font-size: 34px; font-weight: 700; color: #e8c56a; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -338,7 +342,7 @@
   }
   function progress() {
     // pick, questions, action, reward/details, story
-    var n = 5, at = { year: 0, timeline: 4, done: 5, pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4, feedback: 4, thanks: 5 }[S.screen] || 0;
+    var n = 5, at = { year: 0, timeline: 4, market: 4, done: 5, pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4, feedback: 4, thanks: 5 }[S.screen] || 0;
     document.getElementById('progress').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></i>'; }).join('');
     document.getElementById('back').classList.toggle('on', S.hist.length > 0 && S.screen !== 'reward' && S.screen !== 'work');
   }
@@ -643,7 +647,7 @@
       '<div class="d">Example: about five decisions a year like the one ' + (S.earned ? 'you just made' : 'above') + ', invested from age ' + AGE + ' until 65.</div></div>' +
       '<div class="more-k">More ways to earn on your dashboard</div><div class="chips">' +
       others.map(function (id) { return '<span class="chip">' + GOALS[id].icon + ' ' + esc(GOALS[id].short) + ' <b>$' + ACTION_REWARD + '</b></span>'; }).join('') + '</div>' +
-      '</div><div class="actions"><button class="btn-p" onclick="decisions()">See what’s coming up →</button>' +
+      '</div><div class="actions"><button class="btn-p" onclick="learnMarket()">See how your rewards are invested →</button>' +
       '<div class="fine">Illustration only, not a guarantee. Assumes $' + per + ' in rewards a year, 7% a year, ' + years + ' years. Rewards vest at your yearly Financial Checkup. Investments can lose value. See program terms.</div></div>', noHist);
   };
 
@@ -806,6 +810,22 @@
       '<div class="actions"><button class="btn-p" onclick="story()">Continue →</button><button class="btn-g" onclick="back()">Actually, let’s finish</button></div>');
   };
 
+  // ---- 6b. how the rewards are invested: get to know the stock market (Alex 12/17) ----
+  // Fund choice is illustrative ("like an S&P 500 index fund"), same framing as the rest of the site; confirm the real portfolio.
+  window.learnMarket = function (noHist) {
+    var have = totalEarned(), yrs = Math.max(1, 65 - AGE), grown = Math.round(have * Math.pow(1.07, yrs) / 10) * 10;
+    show('market', '<div class="content"><div class="eyebrow">Your rewards, invested</div>' +
+      '<div class="h">Get to know the stock market, with money you didn’t have to save.</div>' +
+      '<div class="sub">Your rewards are real dollars. Once they vest, they’re invested in a broad index fund, like one that tracks the S&amp;P 500. Here’s what that means.</div>' +
+      '<div class="mk"><span class="i">🧺</span><span class="t"><b>You own a slice of hundreds of companies</b>An index fund holds small pieces of many big companies, including the ones behind your phone, your coffee and what you stream. One fund, lots of companies.</span></div>' +
+      '<div class="mk"><span class="i">📉📈</span><span class="t"><b>It goes up and down</b>Some years the market falls. Over long stretches it has grown, but nothing is guaranteed. You’ll see yours move, with a short explainer when it does.</span></div>' +
+      '<div class="mk"><span class="i">⏳</span><span class="t"><b>Starting young is your advantage</b>Growth builds on growth. That’s compounding, and time is what makes it work.</span></div>' +
+      '<div class="grow"><div class="k">Just your ' + money(have) + ', left alone</div><div class="v">~' + money(grown) + '</div>' +
+      '<div class="d">Example: ' + money(have) + ' growing 7% a year from age ' + AGE + ' to 65, with nothing added.</div></div>' +
+      '</div><div class="actions"><button class="btn-p" onclick="decisions()">See what’s coming up →</button>' +
+      '<div class="fine">Illustration only, not a prediction or a guarantee. 7% a year is a hypothetical rate. Investments can lose value, including your invested rewards. Past performance doesn’t guarantee future results. Rewards vest at your yearly Financial Checkup. This is general education, not investment advice. See program terms.</div></div>', noHist);
+  };
+
   // ---- 7. the decisions coming up: "centralize your decisions here" ----
   window.decisions = function (noHist) {
     var yr = S.year == null ? 0 : S.year, now = YORDER[yr].slice(0, 3), later = YORDER[yr].slice(3);
@@ -881,7 +901,7 @@
     document.getElementById('back').classList.remove('on');
   };
 
-  var RENDER = { year: year, timeline: window.decisions, feedback: window.feedback, pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+  var RENDER = { year: year, timeline: window.decisions, market: window.learnMarket, feedback: window.feedback, pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
 
   // start: ?year=0..4 skips the year question
   var y0 = parseInt(qs.get('year'), 10);
