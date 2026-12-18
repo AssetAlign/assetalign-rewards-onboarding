@@ -347,7 +347,7 @@
   }
   function progress() {
     // pick, questions, action, reward/details, story
-    var n = 5, at = { year: 0, timeline: 4, market: 4, done: 5, pick: 0, q: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4, feedback: 4, thanks: 5 }[S.screen] || 0;
+    var n = 5, at = { year: 0, timeline: 4, market: 4, done: 5, pick: 0, q: 1, noloans: 1, about: 1, pre: 2, confirm: 2, act: 2, work: 2, zebra: 2, result: 2, reward: 3, details: 3, story: 4, feedback: 4, thanks: 5 }[S.screen] || 0;
     document.getElementById('progress').innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i < at ? 'done' : i === at ? 'now' : '') + '"></i>'; }).join('');
     document.getElementById('back').classList.toggle('on', S.hist.length > 0 && S.screen !== 'reward' && S.screen !== 'work');
   }
@@ -415,10 +415,27 @@
         S.answers[q.k] = q.o[+b.dataset.i];
         if (q.k === 'grad') { S.year = [3, 2, 1, 0, 4][+b.dataset.i]; ORDER = YORDER[S.year]; }   // class of 2027 = senior (as of Dec 2026)
         b.classList.add('on');
-        setTimeout(function () { if (S.step < list.length - 1) { S.step++; question(); } else { S.step = list.length; afterQs(); } }, 180);
+        setTimeout(function () {
+          // no loans yet: no checkup to do. Not borrowing either means nothing to reward here, so point them at the next decision.
+          if (S.goal === 'loans' && q.k === 'more' && S.answers.types === 'None yet') { S.step = list.length; if (S.answers.more === 'No') noLoans(); else afterQs(); return; }
+          if (S.step < list.length - 1) { S.step++; question(); } else { S.step = list.length; afterQs(); }
+        }, 180);
       };
     });
   }
+
+  // ---- no student loans and no plans to borrow (Alex 12/18) ----
+  window.noLoans = function (noHist) {
+    var next = ORDER.filter(function (id) { return id !== 'loans'; }).slice(0, 3);
+    show('noloans', '<div class="content"><div class="eyebrow">🎓 Student loans</div>' +
+      '<div class="h">No student loans. That’s a real head start.</div>' +
+      '<div class="sub">Nothing to check here, so let’s put your welcome reward to work somewhere else. Pick what’s on your mind.</div>' +
+      '<div class="minis" style="margin-top:16px">' + next.map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + ' · $' + ACTION_REWARD + '</span></button>'; }).join('') + '</div>' +
+      '<div class="note">If that changes and you need to borrow, come back first. We’ll show you how federal loans work and compare lenders before you decide.</div>' +
+      '</div><div class="actions"><button class="btn-g" onclick="details()">I’ll explore on my own</button>' +
+      '<div class="fine">Rewards are for completing actions, never for buying, applying for or opening a product.</div></div>', noHist);
+    [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { S.goal = b.dataset.g; S.answers = {}; S.step = 0; question(); }; });
+  };
 
   // ---- 3. the goal's own action (take action, or learn more / not now) ----
   var PAY_MID = { 'Under $100': 85, '$100 to $150': 125, '$150 to $200': 175, 'Over $200': 230, 'Not sure': 148 };
@@ -592,6 +609,7 @@
       return '<div class="note"><b>Next: before you borrow for next year.</b> Use federal loans first. If you still need a private loan, rates run from about 2% to 18%, and the same student can get very different quotes. On $10,000 over 10 years, 4% costs about ' + money(lo) + ' and 12% about ' + money(hi) + '. That’s ' + money(hi - lo) + ' for the same loan. Compare lenders here first and earn $' + ACTION_REWARD + '.</div>';
     }
     if (priv && yr >= 3) return '<div class="note"><b>Next: after you graduate.</b> Once you have income, check whether a lower rate is available on your private loan. Compare here and earn $' + ACTION_REWARD + '. We’ll remind you.</div>';
+    if (t === 'None yet') return '';
     if (t === 'Not sure') return '<div class="note"><b>Next: find every loan.</b> Your federal loans are listed at StudentAid.gov. Add them here and we’ll keep them all in one place.</div>';
     return '<div class="note"><b>Next: before you graduate.</b> Pick the repayment plan that fits your first salary. We’ll walk you through your options and remind you before payments start.</div>';
   }
@@ -908,7 +926,7 @@
     document.getElementById('back').classList.remove('on');
   };
 
-  var RENDER = { year: year, timeline: window.decisions, market: window.learnMarket, feedback: window.feedback, pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
+  var RENDER = { year: year, timeline: window.decisions, market: window.learnMarket, noloans: window.noLoans, feedback: window.feedback, pick: pick, q: question, about: about, pre: preDetails, confirm: confirmSheet, zebra: zebra, act: act, result: result, reward: window.reward, details: window.details, story: window.story };
 
   // start: ?year=0..4 skips the year question
   var y0 = parseInt(qs.get('year'), 10);
