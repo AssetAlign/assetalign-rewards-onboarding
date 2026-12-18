@@ -301,7 +301,7 @@
   GOALS.car.pitch = 'See if you’re overpaying for car insurance';
   GOALS.loans.pitch = 'Know exactly what your student loans will cost you';
   // about half of borrowers don't know their rate: Credible survey 47%, Bipartisan Policy Center 2020 55%
-  GOALS.loans.why = 'About half of student loan borrowers don’t know their own interest rate. Know yours, and what you’ll owe after school.';
+  GOALS.loans.why = 'About half of student loan borrowers don’t know their own interest rate. See yours, and what you’ll owe after school, all in one place.';
   GOALS.loans.freq = 'Earn $' + 10 + ' each year you do it';
   var MINI = { car: 'See if I’m overpaying for car insurance', renters: 'Protect my stuff', card: 'Find the right first credit card', loans: 'Get my student loans organized', roth: 'Start investing for later', job: 'Understand my job offer' };
 
@@ -384,11 +384,11 @@
     var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + '</span></button>'; }).join('');
     show('pick', '<div class="content">' +
       '<div class="eyebrow">AssetAlign Student</div>' +
-      '<div class="h">Same financial decisions. Now you get rewarded, and it’s invested for you.</div>' +
+      '<div class="h">It’s a good time to start thinking about your future.</div>' +
+      '<div class="sub">More of life’s financial decisions are becoming yours. AssetAlign gives you a way to earn rewards for making those decisions and invests your rewards so they have the opportunity to grow with you.</div>' +
       '<div class="flow"><span class="p">🎓 Student loans</span><span class="p">💳 Credit cards</span><span class="p">🚗 Car insurance</span><span style="flex-basis:100%;height:0"></span><span class="a">→</span><span class="p g">💵 Rewards</span><span class="a">→</span><span class="p g">📈 Invested</span></div>' +
-      '<div class="sub" style="margin-top:14px">Your coffee app rewards you for every latte. AssetAlign rewards you for the financial decisions you’re already making, like checking your student loans or comparing car insurance, and invests your rewards so they can grow.</div>' +
-      '<div class="sub"><b>Join and get a $' + WELCOME + ' welcome reward.</b></div>' +
-      '<div class="feat"><div class="ft">Let’s start with an easy decision most people skip</div>' +
+      '<div class="sub" style="margin-top:14px"><b>And it all starts with a $' + WELCOME + ' welcome reward.</b></div>' +
+      '<div class="feat"><div class="ft">A good place to start</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
         '<div class="fwhy">' + F.why + '</div>' +
         '<div class="fm">About 2 minutes · ' + F.freq + '</div>' +
@@ -616,8 +616,8 @@
   window.reward = function (noHist) {
     var g = GOALS[S.goal];
     show('reward', '<div class="content"><div class="center">' +
-      '<div class="badge">✓</div><div class="h">Look how easy that was.</div>' +
-      '<div class="sub">You took a real step for your financial life, and you got rewarded for it.</div>' +
+      '<div class="badge">✓</div><div class="h">Your first one’s done.</div>' +
+      '<div class="sub">A financial decision, made on your terms, with a reward to show for it.</div>' +
       '<div class="bignum">' + money(totalEarned()) + ' <small>earned</small></div>' +
       '<div class="ledger"><div class="row"><span>' + g.icon + ' ' + esc(g.short) + (S.slot ? ' · ' + esc(S.slot) : '') + '</span><b>+$' + ACTION_REWARD + '</b></div>' +
       '<div class="row"><span>👋 Welcome reward</span><b>+$' + WELCOME + '</b></div></div>' +
@@ -650,7 +650,7 @@
       '<li><span class="n">1</span><span>Financial companies spend <b>billions</b> every year to earn your business.' + SRC(10) + '</span></li>' +
       '<li><span class="n">2</span><span>When you make financial decisions through AssetAlign, <b>our partners pay us</b> for connecting you.</span></li>' +
       '<li><span class="n">3</span><span>We share a portion with you as <b>rewards, invested once they vest</b> for potential long term growth.</span></li></ul>' +
-      '<div class="grow"><div class="k">Keep going and it adds up</div><div class="v">~' + money(proj) + '</div>' +
+      '<div class="grow"><div class="k">Where it could go</div><div class="v">~' + money(proj) + '</div>' +
       '<div class="d">Example: about five decisions a year like the one ' + (S.earned ? 'you just made' : 'above') + ', invested from age ' + AGE + ' until 65.</div></div>' +
       '<div class="more-k">More ways to earn on your dashboard</div><div class="chips">' +
       others.map(function (id) { return '<span class="chip">' + GOALS[id].icon + ' ' + esc(GOALS[id].short) + ' <b>$' + ACTION_REWARD + '</b></span>'; }).join('') + '</div>' +
@@ -822,11 +822,11 @@
   window.learnMarket = function (noHist) {
     var have = totalEarned(), yrs = Math.max(1, 65 - AGE), grown = Math.round(have * Math.pow(1.07, yrs) / 10) * 10;
     show('market', '<div class="content"><div class="eyebrow">Your rewards, invested</div>' +
-      '<div class="h">Get to know the stock market, with money you didn’t have to save.</div>' +
+      '<div class="h">Your first step into the stock market, with money you didn’t have to set aside.</div>' +
       '<div class="sub">Your rewards are real dollars. Once they vest, they’re invested in a broad index fund, like one that tracks the S&amp;P 500. Here’s what that means.</div>' +
       '<div class="mk"><span class="i">🧺</span><span class="t"><b>You own a slice of hundreds of companies</b>An index fund holds small pieces of many big companies, including the ones behind your phone, your coffee and what you stream. One fund, lots of companies.</span></div>' +
       '<div class="mk"><span class="i">📈</span><span class="t"><b>It goes up and down</b>Some years the market falls. Over long stretches it has grown, but nothing is guaranteed. You’ll see yours move, with a short explainer when it does.</span></div>' +
-      '<div class="mk"><span class="i">⏳</span><span class="t"><b>Starting young is your advantage</b>Growth builds on growth. That’s compounding, and time is what makes it work.</span></div>' +
+      '<div class="mk"><span class="i">⏳</span><span class="t"><b>Time is on your side</b>Growth can build on growth. That’s compounding, and starting early gives it more time to work.</span></div>' +
       '<div class="grow"><div class="k">Just your ' + money(have) + ', left alone</div><div class="v">~' + money(grown) + '</div>' +
       '<div class="d">Example: ' + money(have) + ' growing 7% a year from age ' + AGE + ' to 65, with nothing added.</div></div>' +
       '</div><div class="actions"><button class="btn-p" onclick="decisions()">See what’s coming up →</button>' +
@@ -844,7 +844,7 @@
     };
     show('timeline', '<div class="content"><div class="eyebrow">Your next few years</div>' +
       '<div class="h">Every big financial decision, in one place.</div>' +
-      '<div class="sub">These are the decisions coming your way. We’ll remind you when each one matters, and every one you make earns a reward.</div>' +
+      '<div class="sub">Here’s what’s ahead, all in one place. We’ll let you know when each one matters, and every one you make earns a reward.</div>' +
       '<div class="tl-k">Right now</div>' + now.map(row).join('') +
       '<div class="tl-k">Coming up</div>' + later.map(row).join('') +
       '<div class="tl-k">Down the road</div>' +
