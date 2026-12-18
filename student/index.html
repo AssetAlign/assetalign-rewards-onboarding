@@ -430,7 +430,7 @@
     var next = ORDER.filter(function (id) { return id !== 'loans'; }).slice(0, 3);
     show('noloans', '<div class="content"><div class="eyebrow">🎓 Student loans</div>' +
       '<div class="h">No student loans. That’s a real head start.</div>' +
-      '<div class="sub">Nothing to check here, so let’s put your welcome reward to work somewhere else. Pick what’s on your mind.</div>' +
+      '<div class="sub">Nothing to check here, so let’s start somewhere else. Pick what’s on your mind.</div>' +
       '<div class="minis" style="margin-top:16px">' + next.map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + ' · $' + ACTION_REWARD + '</span></button>'; }).join('') + '</div>' +
       '<div class="note">If that changes and you need to borrow, come back first. We’ll show you how federal loans work and compare lenders before you decide.</div>' +
       '</div><div class="actions"><button class="btn-g" onclick="details()">I’ll explore on my own</button>' +
@@ -484,7 +484,7 @@
         '<div class="sub">Your free student loan checkup shows you:</div>' +
         '<div class="card"><div class="card-k">Your checkup</div>' +
         (none ? '' : '<div class="row"><span>📋 Every loan, in one list</span><span>✓</span></div><div class="row"><span>📊 Your rate and servicer for each</span><span>✓</span></div>') +
-        '<div class="row"><span>📅 What you’d pay a month after school</span><span>✓</span></div>' +
+        '<div class="row"><span>📅 ' + (none ? 'What a loan could cost you a month after school' : 'What you’d pay a month after school') + '</span><span>✓</span></div>' +
         (borrowing() ? '<div class="row"><span>🔍 Lenders compared, if you need more than federal loans</span><span>✓</span></div>' : '') + '</div>' +
         '<div class="note">' + (a.types === 'Federal' ? 'Federal loans come with protections, like payments based on your income. We’ll help you use them, never trade them away.' : 'Federal loans come first. They have protections private loans don’t, like payments based on your income.') + '</div>';
       foot = '<button class="btn-p" onclick="doAction()">Start my loan checkup · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
