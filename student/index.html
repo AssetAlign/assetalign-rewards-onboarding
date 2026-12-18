@@ -403,6 +403,7 @@
   // ---- 2. a few quick questions ----
   function question(noHist) {
     var list = Q[S.goal]; if (S.step >= list.length) S.step = list.length - 1;   // back from the screen after the last question
+    if (S.goal === 'loans' && S.answers.types === 'None yet' && list[S.step].k === 'know') S.step--;   // that question is skipped when there are no loans
     var q = list[S.step], g = GOALS[S.goal];
     var opts = q.o.map(function (o, i) { var on = S.answers[q.k] === o; return '<button class="opt plain' + (on ? ' on' : '') + '" data-i="' + i + '">' + esc(o) + '</button>'; }).join('');
     show('q', '<div class="content">' +
