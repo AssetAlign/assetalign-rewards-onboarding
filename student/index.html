@@ -15,7 +15,9 @@
   Beem results page leaves them out.
   Rules kept: rewards are for actions (comparing, checking), never for buying, applying or opening anything;
   no home-purchase rewards (RESPA); growth hedged; examples labelled. Student loans: never steer toward
-  refinancing federal loans. Partners for renters, cards, loans, Roth and job offers are placeholders.
+  refinancing federal loans; federal first before any private loan; the reward is for the checkup or for
+  comparing lenders, never for borrowing or refinancing. Lead decision is the student loan checkup (Alex 12/17).
+  Only The Zebra (car) is signed; loans, renters, cards, Roth and job offers are placeholders.
 -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -278,18 +280,22 @@
     roth:    { topic: 'Investing', icon: '📈', label: 'Start investing for later', short: 'Roth IRA comparison' },
     job:     { topic: 'First job offer', icon: '💼', label: 'Understand my job offer and benefits', short: 'Job offer review' }
   };
-  // what shows first depends on the year they're in
+  // what shows first depends on the year they're in. Student loans lead for everyone (Alex 12/17).
   var YORDER = [
-    ['car', 'renters', 'card', 'loans', 'roth'],
-    ['car', 'renters', 'card', 'loans', 'roth'],
-    ['car', 'roth', 'card', 'loans', 'renters', 'job'],
-    ['car', 'job', 'loans', 'roth', 'renters', 'card'],
-    ['car', 'job', 'loans', 'roth', 'renters', 'card']
+    ['loans', 'card', 'car', 'renters', 'roth'],
+    ['loans', 'card', 'car', 'renters', 'roth'],
+    ['loans', 'card', 'roth', 'car', 'renters', 'job'],
+    ['loans', 'job', 'roth', 'car', 'renters', 'card'],
+    ['loans', 'job', 'roth', 'car', 'renters', 'card']
   ];
   var ORDER = YORDER[0];
-  var FEATURED = 'car';
+  var FEATURED = 'loans';
   GOALS.car.pitch = 'See if you’re overpaying for car insurance';
-  var MINI = { renters: 'Protect my stuff', card: 'Find the right first credit card', loans: 'Get my student loans organized', roth: 'Start investing for later', job: 'Understand my job offer' };
+  GOALS.loans.pitch = 'Know exactly what your student loans will cost you';
+  // about half of borrowers don't know their rate: Credible survey 47%, Bipartisan Policy Center 2020 55%
+  GOALS.loans.why = 'About half of student loan borrowers don’t know their own interest rate. Know yours, and what you’ll owe after school.';
+  GOALS.loans.freq = 'Earn $' + 10 + ' each year you do it';
+  var MINI = { car: 'See if I’m overpaying for car insurance', renters: 'Protect my stuff', card: 'Find the right first credit card', loans: 'Get my student loans organized', roth: 'Start investing for later', job: 'Understand my job offer' };
 
   var S = { goal: null, answers: {}, earned: false, hist: [], screen: null, step: 0, slot: null, year: null };
 
@@ -309,7 +315,8 @@
       { k: 'want', t: 'What matters most to you in a card?', o: ['Building credit', 'Cash back', 'No annual fee', 'Not sure'] }
     ],
     loans: [
-      { k: 'types', t: 'What kind of student loans do you have?', o: ['Federal', 'Private', 'Both', 'Not sure'] },
+      { k: 'types', t: 'What kind of student loans do you have?', o: ['Federal', 'Private', 'Both', 'None yet', 'Not sure'] },
+      { k: 'more', t: 'Will you need to borrow for next year?', o: ['Yes, probably', 'Maybe', 'No'] },
       { k: 'know', t: 'Do you know what you’ll owe each month after school?', o: ['Yes', 'Roughly', 'No idea'] }
     ],
     roth: [
@@ -353,7 +360,7 @@
     show('year', '<div class="content">' +
       '<div class="eyebrow">AssetAlign Student</div>' +
       '<div class="h">The big financial decisions start now.</div>' +
-      '<div class="sub">Car insurance. Your first credit card. Student loans. Your first job offer. Make them here, and get rewarded for every one. Your rewards are invested for potential growth.</div>' +
+      '<div class="sub">Student loans. Your first credit card. Car insurance. Your first job offer. Make them here, and get rewarded for every one. Your rewards are invested for potential growth.</div>' +
       '<div class="more-l" style="margin-top:18px">What year are you in?</div>' +
       '<div class="opts">' + YEARS_IN.map(function (y, i) { return '<button class="opt plain' + (S.year === i ? ' on' : '') + '" data-y="' + i + '">' + y + '</button>'; }).join('') + '</div>' +
       '</div><div class="actions"><div class="fine">For college and grad students 18 and older.</div></div>', noHist);
@@ -373,8 +380,8 @@
       '<div class="sub"><b>Join and get a $' + WELCOME + ' welcome reward.</b></div>' +
       '<div class="feat"><div class="ft">Let’s start with an easy decision most people skip</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
-        '<div class="fwhy">On your parents’ policy or your own, it’s worth a check.</div>' +
-        '<div class="fm">About 2 minutes · Earn $' + ACTION_REWARD + ' each time, twice a year</div>' +
+        '<div class="fwhy">' + F.why + '</div>' +
+        '<div class="fm">About 2 minutes · ' + F.freq + '</div>' +
         '<button class="btn-p" data-g="' + FEATURED + '">Let’s get started</button></div>' +
       '<div class="more-l">What else is on your radar? Each one earns $' + ACTION_REWARD + '.</div>' +
       '<div class="minis">' + minis + '</div>' +
@@ -443,12 +450,16 @@
       foot = '<button class="btn-p" onclick="doAction()">Compare cards for me · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
         '<div class="fine">Rewards are for comparing, never for applying for or opening a card.</div>';
     } else if (S.goal === 'loans') {
-      var fed = a.types === 'Federal' || a.types === 'Both';
-      html += '<div class="h">Let’s get your loans in one place.</div>' +
-        '<div class="sub">We’ll help you list every loan, what you owe, and what your monthly payment could look like after school.</div>' +
-        (fed ? '<div class="note">Federal loans come with protections, like payment plans based on your income. Your checkup shows what you have before you decide anything.</div>' : '');
+      var none = a.types === 'None yet';
+      html += '<div class="h">' + (none ? 'Let’s get you ready before you borrow.' : 'Let’s get your loans in one place.') + '</div>' +
+        '<div class="sub">Your free student loan checkup shows you:</div>' +
+        '<div class="card"><div class="card-k">Your checkup</div>' +
+        (none ? '' : '<div class="row"><span>📋 Every loan, in one list</span><span>✓</span></div><div class="row"><span>📊 Your rate and servicer for each</span><span>✓</span></div>') +
+        '<div class="row"><span>📅 What you’d pay a month after school</span><span>✓</span></div>' +
+        (borrowing() ? '<div class="row"><span>🔍 Lenders compared, if you need more than federal loans</span><span>✓</span></div>' : '') + '</div>' +
+        '<div class="note">' + (a.types === 'Federal' ? 'Federal loans come with protections, like payments based on your income. We’ll help you use them, never trade them away.' : 'Federal loans come first. They have protections private loans don’t, like payments based on your income.') + '</div>';
       foot = '<button class="btn-p" onclick="doAction()">Start my loan checkup · earn $' + ACTION_REWARD + '</button><button class="btn-g" onclick="learn()">Not now</button>' +
-        '<div class="fine">A checkup is free and doesn’t change your loans.</div>';
+        '<div class="fine">The checkup is free and doesn’t change your loans. Your $' + ACTION_REWARD + ' is for the checkup, never for taking out or refinancing a loan.</div>';
     } else if (S.goal === 'roth') {
       var earning = a.income && a.income !== 'Not right now';
       html += '<div class="h">' + (earning ? 'Your earnings can start growing now.' : 'Good to know before you start earning.') + '</div>' +
@@ -504,7 +515,7 @@
   // the qualifying action: a short "working" moment where there's something to fetch, then the result
   window.doAction = function (needsUpdate) {
     S.needsUpdate = !!needsUpdate;
-    var fetch = { renters: 'Comparing renters insurance rates…', card: 'Comparing cards for your stage…', loans: 'Organizing your loans…', roth: 'Comparing Roth IRA options…', job: 'Breaking down your offer…', car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…', estate: 'Setting up your plan…' }[S.goal];
+    var fetch = { renters: 'Comparing renters insurance rates…', card: 'Comparing cards for your stage…', loans: 'Putting your loans in one place…', roth: 'Comparing Roth IRA options…', job: 'Breaking down your offer…', car: 'Comparing rates from 100+ carriers…', life: 'Preparing your coverage estimate…', taxes: 'Finding tax pros who fit…', estate: 'Setting up your plan…' }[S.goal];
     if (!fetch) { S.earned = true; reward(); return; }
     if (NODATA && S.goal === 'car') fetch = cMissing().length ? 'Taking you to The Zebra…' : 'Sending your details to The Zebra…';
     show('work', '<div class="content"><div class="eyebrow">' + GOALS[S.goal].icon + ' Working on it</div><div class="h">One moment.</div><div class="working"><span class="spin"></span>' + fetch + '</div></div><div class="actions"></div>');
@@ -526,7 +537,13 @@
     } else if (S.goal === 'card') {
       html += '<div class="h">Your comparison is ready.</div><div class="sub">Cards that fit someone at your stage are on your dashboard. Applying is up to you, and your reward doesn’t depend on it.</div>';
     } else if (S.goal === 'loans') {
-      html += '<div class="h">Your loans are organized.</div><div class="sub">Your loan summary is on your dashboard, with what your payment could look like after school.</div>';
+      var L = loanRows(), tot = 0, pay = 0;
+      L.forEach(function (l) { tot += l.amt; pay += pmt(l.amt, l.rate, 10); });
+      html += '<div class="h">' + (L.length ? 'Your loans, in one place.' : 'You’re ready before you borrow.') + '</div>' +
+        (L.length ? '<div class="card"><div class="card-k">Example summary</div>' + L.map(function (l) { return '<div class="row"><span>' + l.name + '</span><span>' + money(l.amt) + ' · ' + l.rate.toFixed(2) + '%</span></div>'; }).join('') +
+          '<div class="row"><span><b>Total</b></span><span><b>' + money(tot) + '</b></span></div>' +
+          '<div class="row"><span>Monthly after school</span><span><b>about ' + money(Math.round(pay)) + '</b></span></div></div>' : '') +
+        nextLoanStep();
     } else if (S.goal === 'roth') {
       html += '<div class="h">Your comparison is ready.</div><div class="sub">Roth IRA options, side by side, are on your dashboard. Opening one is up to you.</div>';
     } else if (S.goal === 'job') {
@@ -539,7 +556,32 @@
       html += '<div class="h">You’ve got a match.</div><div class="sub">A tax pro who fits how you file is waiting on your dashboard. Reach out when you’re ready.</div>';
     }
     show('result', html + '</div><div class="actions"><button class="btn-p" onclick="reward()">Continue →</button>' +
-      '<div class="fine">Example results for this prototype. Actual quotes and savings vary.</div></div>', noHist);
+      '<div class="fine">Example results for this prototype' + (S.goal === 'loans' ? ', using real federal rates. Monthly payment assumes a 10 year standard plan' : '') + '. Actual quotes and savings vary.</div></div>', noHist);
+  }
+
+  // ---- student loans: example rows, payment math, next step ----
+  // Real federal undergrad rates: 2023-24 5.50%, 2024-25 6.53%, 2025-26 6.39%, 2026-27 6.52%; grad 2026-27 8.07% (FSA).
+  // Dependent undergrad annual limits $5,500 / $6,500 / $7,500 / $7,500. Private row is an example rate.
+  function borrowing() { var m = S.answers.more; return m === 'Yes, probably' || m === 'Maybe'; }
+  function pmt(p, ratePct, yrs) { var r = ratePct / 1200, n = yrs * 12; return p * r / (1 - Math.pow(1 + r, -n)); }
+  function loanRows() {
+    var t = S.answers.types, yr = S.year == null ? 0 : S.year, out = [];
+    if (t === 'None yet') return out;
+    var fed = [['2026-27', 5500, 6.52], ['2025-26', 6500, 6.39], ['2024-25', 7500, 6.53], ['2023-24', 7500, 5.50]];
+    if (t !== 'Private') fed.slice(0, Math.min(yr + 1, 4)).reverse().forEach(function (x) { out.push({ name: 'Federal Direct, ' + x[0], amt: x[1], rate: x[2] }); });
+    if (yr === 4 && t !== 'Private') out.push({ name: 'Federal grad loan, 2026-27', amt: 20500, rate: 8.07 });
+    if (t === 'Private' || t === 'Both') out.push({ name: 'Private loan', amt: 10000, rate: 9.5 });
+    return out;
+  }
+  function nextLoanStep() {
+    var t = S.answers.types, yr = S.year == null ? 0 : S.year, priv = t === 'Private' || t === 'Both';
+    if (borrowing()) {
+      var lo = Math.round(pmt(10000, 4, 10) * 120), hi = Math.round(pmt(10000, 12, 10) * 120);
+      return '<div class="note"><b>Next: before you borrow for next year.</b> Use federal loans first. If you still need a private loan, rates run from about 2% to 18%, and the same student can get very different quotes. On $10,000 over 10 years, 4% costs about ' + money(lo) + ' and 12% about ' + money(hi) + '. That’s ' + money(hi - lo) + ' for the same loan. Compare lenders here first and earn $' + ACTION_REWARD + '.</div>';
+    }
+    if (priv && yr >= 3) return '<div class="note"><b>Next: after you graduate.</b> Once you have income, check whether a lower rate is available on your private loan. Compare here and earn $' + ACTION_REWARD + '. We’ll remind you.</div>';
+    if (t === 'Not sure') return '<div class="note"><b>Next: find every loan.</b> Your federal loans are listed at StudentAid.gov. Add them here and we’ll keep them all in one place.</div>';
+    return '<div class="note"><b>Next: before you graduate.</b> Pick the repayment plan that fits your first salary. We’ll walk you through your options and remind you before payments start.</div>';
   }
 
   // "learn more / not now": no reward, no pressure, keep the welcome reward
@@ -548,6 +590,8 @@
     if (S.goal === 'car') {
       var q = carQuotes()[0];
       body = '<div class="h">Here’s an example.</div><div class="sub">Drivers with a profile like yours who shop around could save about <b>' + money(q.save) + ' a year</b>. Get your real quotes any time from your dashboard and earn $' + ACTION_REWARD + ' when you do.</div>';
+    } else if (S.goal === 'loans') {
+      body = '<div class="h">No problem. It’ll be waiting.</div><div class="sub">About half of student loan borrowers don’t know their own interest rate. Your checkup takes about 2 minutes, any time from your dashboard, and earns $' + ACTION_REWARD + '.</div>';
     } else {
       body = '<div class="h">No problem. It’ll be waiting.</div><div class="sub">You can pick this up any time from your dashboard, and earn $' + ACTION_REWARD + ' when you do.</div>';
     }
@@ -767,7 +811,7 @@
     if (later.indexOf('job') < 0 && now.indexOf('job') < 0) later.push('job');
     var row = function (id) {
       var g = GOALS[id], did = S.earned && S.goal === id;
-      var when = id === 'car' ? 'Every six months' : id === 'job' ? 'When you get an offer' : id === 'loans' ? 'Once a year, and before you graduate' : '';
+      var when = id === 'car' ? 'Every six months' : id === 'job' ? 'When you get an offer' : id === 'loans' ? 'Every year before you borrow, and before you graduate' : '';
       return '<div class="tl' + (did ? ' done' : '') + '"><span class="i">' + g.icon + '</span><span class="t">' + esc(MINI[id] || g.pitch || g.label) + (when ? '<small>' + when + '</small>' : '') + '</span><b>' + (did ? '✓ Done' : '+$' + ACTION_REWARD) + '</b></div>';
     };
     show('timeline', '<div class="content"><div class="eyebrow">Your next few years</div>' +
