@@ -180,6 +180,10 @@
   .steps li { display: flex; gap: 12px; font-size: 14.5px; color: #333; line-height: 1.5; }
   .steps b { color: #1a3a5c; }
   .steps .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .flow { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13.5px; }
+  .flow .p { background: #fff; border: 1px solid #e0ddd6; border-radius: 999px; padding: 6px 11px; white-space: nowrap; }
+  .flow .p.g { background: #0d1f33; color: #e8c56a; border-color: #0d1f33; font-weight: 600; }
+  .flow .a { color: #c8a84b; font-weight: 700; }
   .mk { margin-top: 12px; background: #fff; border: 1px solid #e0ddd6; border-radius: 14px; padding: 13px 15px; display: flex; gap: 12px; align-items: flex-start; }
   .mk .i { font-size: 22px; line-height: 1; margin-top: 2px; }
   .mk b { display: block; font-size: 14.5px; color: #0d1f33; margin-bottom: 2px; }
@@ -380,8 +384,9 @@
     var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + '</span></button>'; }).join('');
     show('pick', '<div class="content">' +
       '<div class="eyebrow">AssetAlign Student</div>' +
-      '<div class="h">Build credit. Save money. Get rewards invested for you.</div>' +
-      '<div class="sub">Your coffee app rewards you for every latte. Now you can earn rewards for the financial decisions you make.</div>' +
+      '<div class="h">Same financial decisions. Now you get rewarded, and it’s invested for you.</div>' +
+      '<div class="flow"><span class="p">🎓 Student loans</span><span class="p">💳 Credit cards</span><span class="p">🚗 Car insurance</span><span class="a">→</span><span class="p g">💵 Rewards</span><span class="a">→</span><span class="p g">📈 Invested</span></div>' +
+      '<div class="sub" style="margin-top:14px">AssetAlign rewards you for the financial decisions you’re already making, like checking your student loans or comparing car insurance. Your coffee app rewards you for every latte. We reward you for building credit and saving money, and invest your rewards so they can grow.</div>' +
       '<div class="sub"><b>Join and get a $' + WELCOME + ' welcome reward.</b></div>' +
       '<div class="feat"><div class="ft">Let’s start with an easy decision most people skip</div>' +
         '<div class="fh"><span>' + F.icon + '</span><span>' + F.pitch + '</span></div>' +
