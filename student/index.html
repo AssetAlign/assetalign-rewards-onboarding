@@ -319,6 +319,7 @@
       { k: 'want', t: 'What matters most to you in a card?', o: ['Building credit', 'Cash back', 'No annual fee', 'Not sure'] }
     ],
     loans: [
+      { k: 'grad', t: 'When do you finish school?', o: ['2027', '2028', '2029', '2030 or later', 'I’m in grad school'] },
       { k: 'types', t: 'What kind of student loans do you have?', o: ['Federal', 'Private', 'Both', 'None yet', 'Not sure'] },
       { k: 'more', t: 'Will you need to borrow for next year?', o: ['Yes, probably', 'Maybe', 'No'] },
       { k: 'know', t: 'Do you know what you’ll owe each month after school?', o: ['Yes', 'Roughly', 'No idea'] }
@@ -378,8 +379,8 @@
     var F = GOALS[FEATURED];
     var minis = ORDER.filter(function (id) { return id !== FEATURED; }).map(function (id) { var g = GOALS[id]; return '<button class="mini" data-g="' + id + '"><span>' + g.icon + '</span><span>' + (MINI[id] || g.label) + '</span></button>'; }).join('');
     show('pick', '<div class="content">' +
-      '<div class="eyebrow">' + (S.year != null ? YEARS_IN[S.year] + ' · ' : '') + 'Your decisions, one place</div>' +
-      '<div class="h">Meet AssetAlign: rewards for your financial decisions.</div>' +
+      '<div class="eyebrow">AssetAlign Student</div>' +
+      '<div class="h">Build credit. Save money. Get rewards invested for you.</div>' +
       '<div class="sub">Your coffee app rewards you for every latte. Now you can earn rewards for the financial decisions you make.</div>' +
       '<div class="sub"><b>Join and get a $' + WELCOME + ' welcome reward.</b></div>' +
       '<div class="feat"><div class="ft">Let’s start with an easy decision most people skip</div>' +
@@ -390,7 +391,7 @@
       '<div class="more-l">What else is on your radar? Each one earns $' + ACTION_REWARD + '.</div>' +
       '<div class="minis">' + minis + '</div>' +
       '<button class="explore" onclick="explore()">I’ll explore on my own</button>' +
-      '</div><div class="actions"><div class="fine">Reward amounts are examples. Rewards are for completing actions, never for buying, applying for or opening a product. See program terms.</div></div>', noHist);
+      '</div><div class="actions"><div class="fine">For students 18 and older. Reward amounts are examples. Rewards are for completing actions, never for buying, applying for or opening a product. See program terms.</div></div>', noHist);
     [].forEach.call(document.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { S.goal = b.dataset.g; S.answers = {}; S.step = 0; question(); }; });
   }
 
@@ -407,6 +408,7 @@
     [].forEach.call(document.querySelectorAll('[data-i]'), function (b) {
       b.onclick = function () {
         S.answers[q.k] = q.o[+b.dataset.i];
+        if (q.k === 'grad') { S.year = [3, 2, 1, 0, 4][+b.dataset.i]; ORDER = YORDER[S.year]; }   // class of 2027 = senior (as of Dec 2026)
         b.classList.add('on');
         setTimeout(function () { if (S.step < list.length - 1) { S.step++; question(); } else { S.step = list.length; afterQs(); } }, 180);
       };
@@ -906,7 +908,7 @@
   // start: ?year=0..4 skips the year question
   var y0 = parseInt(qs.get('year'), 10);
   if (y0 >= 0 && y0 <= 4) { S.year = y0; ORDER = YORDER[y0]; S.screen = 'year'; S.hist.push({ screen: 'year', step: 0 }); pick(true); }
-  else year(true);
+  else pick(true);   // Alex 12/17: no "what year are you in" opener; the loan questions ask when they finish
 })();
 </script>
 </body>
