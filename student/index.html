@@ -560,15 +560,16 @@
   }
 
   // ---- student loans: example rows, payment math, next step ----
-  // Real federal undergrad rates: 2023-24 5.50%, 2024-25 6.53%, 2025-26 6.39%, 2026-27 6.52%; grad 2026-27 8.07% (FSA).
+  // Real federal undergrad rates: 2022-23 4.99%, 2023-24 5.50%, 2024-25 6.53%, 2025-26 6.39%, 2026-27 6.52%; grad 2026-27 8.07% (FSA).
   // Dependent undergrad annual limits $5,500 / $6,500 / $7,500 / $7,500. Private row is an example rate.
   function borrowing() { var m = S.answers.more; return m === 'Yes, probably' || m === 'Maybe'; }
   function pmt(p, ratePct, yrs) { var r = ratePct / 1200, n = yrs * 12; return p * r / (1 - Math.pow(1 + r, -n)); }
   function loanRows() {
     var t = S.answers.types, yr = S.year == null ? 0 : S.year, out = [];
     if (t === 'None yet') return out;
-    var fed = [['2026-27', 5500, 6.52], ['2025-26', 6500, 6.39], ['2024-25', 7500, 6.53], ['2023-24', 7500, 5.50]];
-    if (t !== 'Private') fed.slice(0, Math.min(yr + 1, 4)).reverse().forEach(function (x) { out.push({ name: 'Federal Direct, ' + x[0], amt: x[1], rate: x[2] }); });
+    var LIM = [5500, 6500, 7500, 7500], YRS = ['2026-27', '2025-26', '2024-25', '2023-24', '2022-23'], RATE = { '2026-27': 6.52, '2025-26': 6.39, '2024-25': 6.53, '2023-24': 5.50, '2022-23': 4.99 };
+    var last = Math.min(yr, 3);   // class year index of the most recent undergrad loan; a grad student's last undergrad year was 2025-26
+    if (t !== 'Private') for (var k = 0; k <= last; k++) { var lab = YRS[(yr === 4 ? 1 : 0) + last - k]; out.push({ name: 'Federal Direct, ' + lab, amt: LIM[k], rate: RATE[lab] }); }
     if (yr === 4 && t !== 'Private') out.push({ name: 'Federal grad loan, 2026-27', amt: 20500, rate: 8.07 });
     if (t === 'Private' || t === 'Both') out.push({ name: 'Private loan', amt: 10000, rate: 9.5 });
     return out;
