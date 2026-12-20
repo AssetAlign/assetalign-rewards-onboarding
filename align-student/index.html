@@ -257,10 +257,11 @@ A.landed = () => {
 
 /* 4. Home: the account */
 const MOVES = [
-  { id: 'car', i: '🚗', t: 'Check your car insurance', s: 'See what drivers like you typically pay', r: CAR, live: true },
-  { id: 'loans', i: '🎓', t: 'Student loan checkup', s: 'See every loan, rate and payment in one place', r: 10 },
-  { id: 'credit', i: '💳', t: 'Build your credit', s: 'Know your score and what moves it', r: 10 },
-  { id: 'renters', i: '🏠', t: 'Renters insurance check', s: 'For your first apartment off campus', r: 10 },
+  { id: 'card', i: '💳', t: 'Get a card that pays you back', s: 'Points on stuff you already buy', r: 10, live: true, go: 'card1' },
+  { id: 'bank', i: '🏦', t: 'Stop paying your bank to hold your money', s: 'Accounts with perks for people your age', r: 10, live: true, go: 'bank1' },
+  { id: 'car', i: '🚗', t: 'Are you overpaying for car insurance?', s: 'See what drivers like you typically pay', r: CAR, live: true, go: 'car1' },
+  { id: 'loans', i: '🎓', t: 'Know what you actually owe', s: 'Every student loan in one place', r: 10 },
+  { id: 'renters', i: '🏠', t: 'Moving off campus? Cover your stuff', s: 'Renters insurance, explained', r: 10 },
 ];
 R.home = () => {
   const yrs = Math.max(1, RETIRE - S.age), proj = fv(S.bal, PER_YEAR / 12, yrs, .07);
@@ -275,10 +276,10 @@ R.home = () => {
     </div>
     <div class="k">See what time can do</div>
     <button class="play" onclick="show('calc')"><b>📈 The growth playground</b><span>Slide the numbers around and see how much of a difference starting now could make.</span><i>Try it →</i></button>
-    <div class="k">Moves that add to it</div>
+    <div class="k">Your next moves</div>
     ${MOVES.map(m => {
       const d = S.done[m.id], soon = !m.live;
-      return `<button class="move${soon ? ' soon' : ''}${d ? ' done' : ''}" onclick="${soon ? `show('soon','${m.id}')` : `show('car1')`}">
+      return `<button class="move${soon ? ' soon' : ''}${d ? ' done' : ''}" onclick="${soon ? `show('soon','${m.id}')` : `show('${m.go}')`}">
         <span class="mi">${m.i}</span><span class="mt">${m.t}<small>${d ? 'Done. Reward added.' : soon ? (S.notify[m.id] ? 'We’ll let you know' : 'Coming soon') : m.s}</small></span>
         <span class="mr">${d ? '✓ $' + m.r : soon ? 'Soon' : '+$' + m.r}</span></button>`;
     }).join('')}
@@ -302,9 +303,8 @@ window.shareIt = async () => {
 
 /* coming-soon moves */
 const SOON = {
-  loans: ['🎓', 'Student loan checkup', 'See every loan you have, its rate and what you’ll pay after school, all in one place. Federal loans come first, always.'],
-  credit: ['💳', 'Build your credit', 'Your credit score follows you to your first apartment, your first car and beyond. Learn what moves it, and earn a reward for checking in on it.'],
-  renters: ['🏠', 'Renters insurance check', 'Moving off campus? See what renters insurance typically costs before you sign a lease.'],
+  loans: ['🎓', 'Know what you actually owe', 'Every loan you have, its rate and what you’ll pay after graduation, in one place. Federal loans come first, always.'],
+  renters: ['🏠', 'Moving off campus? Cover your stuff', 'Laptop, bike, everything in your room. See what renters insurance typically costs before you sign a lease.'],
 };
 R.soon = id => { const [i, t, s] = SOON[id]; return `
   <div class="content">
@@ -371,7 +371,7 @@ window.calc = () => {
 R.car1 = () => `
   <div class="content">
     <div style="font-size:40px;margin:10px 0">🚗</div>
-    <div class="h md">Check your car insurance</div>
+    <div class="h md">Are you overpaying for car insurance?</div>
     <div class="sub">See what drivers like you typically pay, then compare if you want. Add $${CAR} to your account when you compare.</div>
     <div class="opts">
       <button class="opt" onclick="S.car.has='own';save();show('car2')"><span class="oi">🔑</span>I have my own policy</button>
@@ -447,6 +447,112 @@ R.carDone = () => `
   </div>
   <div class="actions"><button class="btn-p" onclick="home()">See my account</button></div>`;
 A.carDone = () => bump();
+
+/* 7. Credit card + bank account moves. Reward is for comparing, never for applying or opening.
+   CARD Act: card issuers can't give under 21s a card without independent income or a cosigner,
+   and can't hand out gifts on campus for applying. Our reward is tied to comparing only. */
+const MV = 10;
+if (!S.card) S.card = {};
+if (!S.bank) S.bank = {};
+const pick = (obj, k, v, next) => `${obj}.${k}='${v}';save();show('${next}')`;
+
+R.card1 = () => `
+  <div class="content">
+    <div style="font-size:40px;margin:10px 0">💳</div>
+    <div class="h md">Get a card that pays you back</div>
+    <div class="sub">You’re buying food, gas and Spotify anyway. The right card turns that into points, and builds your credit while you’re at it. Compare cards and add $${MV} to your account.</div>
+    <label class="f">Ever had a credit card?</label>
+    <div class="opts" style="margin-top:0">
+      <button class="opt" onclick="${pick('S.card', 'had', 'first', 'card2')}"><span class="oi">🌱</span>Nope, this would be my first</button>
+      <button class="opt" onclick="${pick('S.card', 'had', 'auth', 'card2')}"><span class="oi">👨‍👩‍👧</span>I’m on a parent’s card</button>
+      <button class="opt" onclick="${pick('S.card', 'had', 'own', 'card2')}"><span class="oi">✅</span>I have my own already</button>
+    </div>
+  </div>`;
+const SPEND = { food: ['🍕', 'Food and takeout', 'dining and takeout'], gas: ['⛽', 'Gas and rides', 'gas and rideshare'], subs: ['🎧', 'Streaming and subscriptions', 'streaming and subscriptions'], travel: ['✈️', 'Trips home', 'travel'], mix: ['🛒', 'A bit of everything', 'everything, at a flat rate'] };
+R.card2 = () => `
+  <div class="content">
+    <div class="h md">Be honest. Where does your money actually go?</div>
+    <div class="opts">${Object.entries(SPEND).map(([k, [i, t]]) => `<button class="opt" onclick="${pick('S.card', 'spend', k, 'card3')}"><span class="oi">${i}</span>${t}</button>`).join('')}</div>
+  </div>`;
+R.card3 = () => {
+  const c = S.card, sp = SPEND[c.spend] || SPEND.mix;
+  const list = [
+    ['No annual fee', 'You shouldn’t pay just to have a card.'],
+    [`Points on ${sp[2]}`, 'That’s where your money goes, so that’s where the points should come from.'],
+    c.had === 'own' ? ['A better fit than what you have', 'If your current card has a fee or weak points, it might be time to look.']
+      : ['Made for building credit', c.had === 'auth' ? 'Being on a parent’s card helps, but a card in your own name builds your own history.' : 'Student cards are built for a first card, so you don’t need a credit history yet.'],
+    ['Pay it off in full every month', 'Interest wipes out points fast. Treat it like a debit card and it works for you.'],
+  ];
+  return `
+  <div class="content">
+    <div class="h md">Here’s what to look for.</div>
+    <div class="est" style="padding:6px 16px">
+      ${list.map(([b, s]) => `<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #efece6"><span style="color:#2e7d4f;font-weight:700">✓</span><span><b style="color:#1a3a5c">${b}</b><small style="display:block;color:#666;font-size:13px;margin-top:2px;line-height:1.45">${s}</small></span></div>`).join('')}
+    </div>
+    ${S.age < 21 ? `<div class="fine">Under 21? By law you’ll need your own income or a cosigner to get a card.</div>` : ''}
+    <div class="note">Compare cards that match and we’ll add <b>$${MV}</b> to your account. You don’t have to apply for anything.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="finish('card')">Compare cards</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+};
+
+R.bank1 = () => `
+  <div class="content">
+    <div style="font-size:40px;margin:10px 0">🏦</div>
+    <div class="h md">Stop paying your bank to hold your money</div>
+    <div class="sub">Monthly fees, minimums, $35 overdrafts. Plenty of accounts skip all that, and some even pay you interest. Compare accounts and add $${MV} to your account.</div>
+    <label class="f">What are you working with now?</label>
+    <div class="opts" style="margin-top:0">
+      <button class="opt" onclick="${pick('S.bank', 'now', 'parents', 'bank2')}"><span class="oi">👨‍👩‍👧</span>Still on my parents’ account</button>
+      <button class="opt" onclick="${pick('S.bank', 'now', 'home', 'bank2')}"><span class="oi">🏡</span>My own, from back home</button>
+      <button class="opt" onclick="${pick('S.bank', 'now', 'fees', 'bank2')}"><span class="oi">😤</span>My own, and I’m getting hit with fees</button>
+      <button class="opt" onclick="${pick('S.bank', 'now', 'none', 'bank2')}"><span class="oi">🤷</span>Nothing yet</button>
+    </div>
+  </div>`;
+const WANT = { nofee: ['🚫', 'No fees, ever', ''], interest: ['📈', 'Getting paid interest on savings', ''], app: ['📱', 'A great app that works with Venmo', ''], atm: ['🏧', 'Free ATMs near campus', ''] };
+R.bank2 = () => `
+  <div class="content">
+    <div class="h md">What matters most to you?</div>
+    <div class="opts">${Object.entries(WANT).map(([k, [i, t]]) => `<button class="opt" onclick="${pick('S.bank', 'want', k, 'bank3')}"><span class="oi">${i}</span>${t}</button>`).join('')}</div>
+  </div>`;
+R.bank3 = () => {
+  const b = S.bank;
+  const top = {
+    nofee: ['No monthly fee, no minimum balance', 'Your top priority. Plenty of checking accounts charge nothing at all.'],
+    interest: ['A high yield savings account', 'Keep savings separate from spending, somewhere that actually pays interest.'],
+    app: ['An app you’ll actually use', 'Instant transfers, alerts and easy links to Venmo and Cash App.'],
+    atm: ['A big free ATM network', 'Or ATM fee refunds, so cash near campus doesn’t cost you.'],
+  }[b.want] || ['No monthly fee, no minimum balance', ''];
+  const list = [top,
+    ['No overdraft fees', 'Look for accounts that decline the charge or skip the fee instead of charging you $35.'],
+    ['Student or under 25 perks', 'Many banks waive fees for students or people under 25. Ask before you settle.'],
+  ];
+  if (b.want !== 'nofee') list.splice(1, 0, ['No monthly fee, no minimum balance', 'Your money should stay your money.']);
+  if (b.now === 'parents') list.push(['An account in your own name', 'You can keep the family account too. Your own gives you your own banking history.']);
+  return `
+  <div class="content">
+    <div class="h md">Here’s what to look for.</div>
+    <div class="est" style="padding:6px 16px">
+      ${list.map(([t, s]) => `<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #efece6"><span style="color:#2e7d4f;font-weight:700">✓</span><span><b style="color:#1a3a5c">${t}</b><small style="display:block;color:#666;font-size:13px;margin-top:2px;line-height:1.45">${s}</small></span></div>`).join('')}
+    </div>
+    <div class="note">Compare accounts that match and we’ll add <b>$${MV}</b> to your account. You don’t have to open anything.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="finish('bank')">Compare accounts</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+};
+
+window.finish = id => {
+  if (!S.done[id]) { S.done[id] = 1; S.bal += MV; save(); }
+  show('mvDone', id);
+};
+R.mvDone = id => `
+  <div class="content">
+    <div class="coin">🎉</div>
+    <div class="big">+$${MV}</div>
+    <div class="h md center">Nice move, ${esc(S.name)}.</div>
+    <div class="sub center">That’s one more financial decision made on your terms. Your account is now ${money(S.bal, 1)}.</div>
+    <div class="note">In the real app, this is where you compare ${id === 'card' ? 'cards' : 'accounts'} that match what you told us. Your reward is for comparing, not for ${id === 'card' ? 'applying' : 'opening an account'}.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="home()">What’s next?</button></div>`;
+A.mvDone = () => bump();
 
 /* start */
 if (S.done.welcome) home(); else show('hero');
