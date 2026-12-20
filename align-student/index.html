@@ -211,7 +211,7 @@ R.hero = () => `
       <div><span class="n">2</span><span><b>Earn a reward</b><small>Real dollars, added to your account.</small></span></div>
       <div><span class="n">3</span><span><b>Watch it grow</b><small>Your rewards are invested, so time can do the heavy lifting.</small></span></div>
     </div>
-    <div class="welcome">Your account starts with a $${WELCOME} welcome reward.</div>
+    <div class="welcome">You start with a $${WELCOME} welcome reward.</div>
     <div class="fine center">For students 18 and older. Free to use. No purchase required.</div>
   </div>
   <div class="actions"><button class="btn-p" onclick="show('open')">Let’s go</button></div>`;
@@ -244,8 +244,8 @@ R.landed = () => `
   <div class="content">
     <div class="coin">🪙</div>
     <div class="big" id="cnt">$0</div>
-    <div class="h md center">Welcome, ${esc(S.name)}. Your account is open.</div>
-    <div class="sub center">Your $${WELCOME} welcome reward just landed. Here’s what happens to it.</div>
+    <div class="h md center">Nice, ${esc(S.name)}. That $${WELCOME} is yours.</div>
+    <div class="sub center">Here’s what happens to it next.</div>
     <div class="steps3">
       <div class="on"><b>🎉</b>Reward lands</div>
       <div><b>⏳</b>It vests</div>
@@ -253,7 +253,7 @@ R.landed = () => `
     </div>
     <div class="note">Once it vests, your reward is invested in a broad market index fund, a single investment that holds hundreds of companies at once. You don’t have to pick anything.</div>
   </div>
-  <div class="actions"><button class="btn-p" onclick="home()">See my account</button></div>`;
+  <div class="actions"><button class="btn-p" onclick="home()">Show me around</button></div>`;
 A.landed = () => {
   let v = 0; const el = $('cnt'), t0 = performance.now();
   const step = t => { v = Math.min(1, (t - t0) / 900); el.textContent = '$' + Math.round(WELCOME * v); if (v < 1) requestAnimationFrame(step); };
@@ -301,7 +301,7 @@ function spark(yrs) {
 }
 window.shareIt = async () => {
   const url = location.origin + location.pathname;
-  const text = 'I just opened a Financial Growth Account on Align Student. Financial companies fund the rewards and they get invested. You start with $' + WELCOME + '.';
+  const text = 'I’m using Align Student. Banks and card companies fund the rewards, and they get invested. You start with $' + WELCOME + '.';
   try { if (navigator.share) { await navigator.share({ title: 'Align Student', text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it in a text.'); } catch (e) { toast(url); }
 };
@@ -450,7 +450,7 @@ R.carDone = () => `
     <div class="sub center">A financial decision, made on your terms, with a reward to show for it. Your account is now ${money(S.bal, 1)}.</div>
     <div class="note">In the real app, this is where The Zebra opens with your details filled in so you can compare quotes. Your reward is for comparing, not for switching.</div>
   </div>
-  <div class="actions"><button class="btn-p" onclick="home()">See my account</button></div>`;
+  <div class="actions"><button class="btn-p" onclick="home()">What’s next?</button></div>`;
 A.carDone = () => bump();
 
 /* 7. Credit card + bank account moves. Reward is for comparing, never for applying or opening.
