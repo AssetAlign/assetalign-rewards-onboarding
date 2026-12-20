@@ -267,8 +267,10 @@ R.home = () => {
       <div class="bal">${money(S.bal, 1)}</div>
       <div class="row"><span>${S.school ? esc(S.school) : 'Align Student'}</span><span class="tag">Invests once vested</span></div>
       ${spark(yrs)}
-      <div class="proj">Left invested until ${RETIRE}, this could be about <b>${money(proj)}</b>.*</div>
+      <div class="proj">Keep it invested and it could grow to about <b>${money(proj)}</b> over the long run.*</div>
     </div>
+    <div class="k">See what time can do</div>
+    <button class="play" onclick="show('calc')"><b>📈 The growth playground</b><span>Slide the numbers around and see how much of a difference starting now could make.</span><i>Try it →</i></button>
     <div class="k">Moves that add to it</div>
     ${MOVES.map(m => {
       const d = S.done[m.id], soon = !m.live;
@@ -276,10 +278,8 @@ R.home = () => {
         <span class="mi">${m.i}</span><span class="mt">${m.t}<small>${d ? 'Done. Reward added.' : soon ? (S.notify[m.id] ? 'We’ll let you know' : 'Coming soon') : m.s}</small></span>
         <span class="mr">${d ? '✓ $' + m.r : soon ? 'Soon' : '+$' + m.r}</span></button>`;
     }).join('')}
-    <div class="k">See what time can do</div>
-    <button class="play" onclick="show('calc')"><b>📈 The growth playground</b><span>Slide the numbers around and see what starting now could mean by the time you’re ${RETIRE}.</span><i>Try it →</i></button>
     <button class="share" onclick="shareIt()"><span style="font-size:22px">💬</span><span><b>Send it to a friend</b>They get their own $${WELCOME} welcome reward.</span></button>
-    <div class="fine">*Hypothetical, assuming a constant 7% yearly return with nothing added. Actual returns vary and you can lose money. Rewards vest before they are invested. Not investment advice. <a href="#" onclick="if(confirm('Start this preview over?')){localStorage.removeItem(KEY);location.reload()}return false" style="color:inherit">Start over</a></div>
+    <div class="fine">*Hypothetical, assuming a constant 7% yearly return until age 65 with nothing added. Actual returns vary and you can lose money. Rewards vest before they are invested. Not investment advice. <a href="#" onclick="if(confirm('Start this preview over?')){localStorage.removeItem(KEY);location.reload()}return false" style="color:inherit">Start over</a></div>
   </div>`;
 };
 function spark(yrs) {
