@@ -316,38 +316,39 @@ R.soon = id => { const [i, t, s] = SOON[id]; return `
     <button class="btn-g" onclick="home()">Back to my account</button>
   </div>`; };
 
-/* 5. Growth playground: investing is something to play with, not a move */
+/* 5. Growth playground: rewards only (Alex 12/20: no "invest on your own", we don't offer that) */
 let C = null;
 R.calc = () => {
-  if (!C) C = { start: Math.max(S.bal, 25), mo: 50, age: S.age, rate: .07 };
+  if (!C) C = { start: Math.max(S.bal, WELCOME), n: PER_YEAR / 10, age: S.age, rate: .07 };
   return `
   <div class="content">
     <div class="h md">The growth playground</div>
-    <div class="sub">Your rewards are a start. See what happens if you also invested a little on your own, and gave it time.</div>
+    <div class="sub">Every financial decision you make here adds to your account. Slide the numbers and see what that could become.</div>
     <div class="result"><div class="v" id="cv">$0</div><div class="l" id="cl"></div></div>
     <div class="split"><i id="sp1" style="background:#1a3a5c"></i><i id="sp2" style="background:#c8a84b"></i></div>
-    <div class="legend"><span><span class="dot" style="background:#1a3a5c"></span>You put in <b id="cin"></b></span><span><span class="dot" style="background:#c8a84b"></span>Growth <b id="cgr"></b></span></div>
+    <div class="legend"><span><span class="dot" style="background:#1a3a5c"></span>Your rewards <b id="cin"></b></span><span><span class="dot" style="background:#c8a84b"></span>Growth <b id="cgr"></b></span></div>
     <svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
-    <div class="sl"><div class="top2"><span>Invest each month</span><b id="lmo"></b></div><small>$25 a month is about two coffees a week.</small>
-      <input type="range" min="0" max="500" step="5" value="${C.mo}" oninput="C.mo=+this.value;calc()"></div>
+    <div class="sl"><div class="top2"><span>Financial decisions a year</span><b id="lmo"></b></div><small>Each one adds $10 to your account.</small>
+      <input type="range" min="1" max="12" step="1" value="${C.n}" oninput="C.n=+this.value;calc()"></div>
     <div class="sl"><div class="top2"><span>Start at age</span><b id="lage"></b></div>
       <input type="range" min="18" max="45" step="1" value="${C.age}" oninput="C.age=+this.value;calc()"></div>
     <div class="sl"><div class="top2"><span>Yearly return (hypothetical)</span></div>
       <div class="seg" id="seg">${[[.04, '4%'], [.07, '7%'], [.10, '10%']].map(([r, l]) => `<button class="${C.rate === r ? 'on' : ''}" onclick="C.rate=${r};calc()">${l}</button>`).join('')}</div>
       <small style="margin-top:6px">Over long periods the broad US stock market has averaged roughly 10% a year before inflation, with plenty of bad years along the way. 7% is a common middle guess.</small></div>
     <div class="wait" id="wait"></div>
-    <div class="fine">Hypothetical illustration for education only. Assumes a constant yearly return, compounded monthly, with no fees, taxes or withdrawals, until age ${RETIRE}. Real returns vary, and you can lose money. Not investment advice. Money you invest on your own is separate from your Align Student rewards.</div>
+    <div class="fine">Hypothetical illustration for education only. Assumes a constant yearly return, compounded monthly, with no fees, taxes or withdrawals, until age ${RETIRE}. Real returns vary, and you can lose money. Not investment advice. Starts with your current balance. Actual rewards depend on the decisions you make and when they vest.</div>
   </div>
   <div class="actions"><button class="btn-p" onclick="home()">Back to my account</button></div>`;
 };
 A.calc = () => calc();
 window.calc = () => {
+  C.mo = C.n * 10 / 12;
   const yrs = Math.max(1, RETIRE - C.age), tot = fv(C.start, C.mo, yrs, C.rate), put = C.start + C.mo * 12 * yrs, gr = Math.max(0, tot - put);
   $('cv').textContent = money(tot);
-  $('cl').textContent = 'by age ' + RETIRE + ', starting at ' + C.age;
+  $('cl').textContent = 'over the long run, if you start at ' + C.age + ' and keep going';
   $('cin').textContent = money(put); $('cgr').textContent = money(gr);
   $('sp1').style.width = (put / tot * 100) + '%'; $('sp2').style.width = (gr / tot * 100) + '%';
-  $('lmo').textContent = money(C.mo); $('lage').textContent = C.age;
+  $('lmo').textContent = C.n + ' (' + money(C.n * 10) + ' a year)'; $('lage').textContent = C.age;
   document.querySelectorAll('#seg button').forEach((b, i) => b.classList.toggle('on', [.04, .07, .10][i] === C.rate));
   // chart
   const W = 320, H = 150, N = 40, tp = [], pp = [];
@@ -358,9 +359,9 @@ window.calc = () => {
   // the "wait ten years" moment
   const later = C.age + 10;
   if (later < RETIRE && C.mo > 0) {
-    const t2 = fv(C.start, C.mo, RETIRE - later, C.rate), diff = tot - t2, extra = C.mo * 12 * 10;
+    const t2 = fv(C.start, C.mo, RETIRE - later, C.rate), diff = tot - t2, extra = C.n * 10;
     $('wait').style.display = '';
-    $('wait').innerHTML = `<div class="w1">If you waited until ${later} to start</div><div class="w2">${money(diff)} less</div><div class="w3">Starting at ${C.age} means putting in only ${money(extra)} more, but it could end up about ${money(diff)} ahead. That’s growth building on growth.</div>`;
+    $('wait').innerHTML = `<div class="w1">If you waited until ${later} to start</div><div class="w2">${money(diff)} less</div><div class="w3">Those ten extra years are only ${C.n * 10} more decisions (${money(extra * 10)} in rewards), but they could add up to about ${money(diff)} more. That’s growth building on growth.</div>`;
   } else $('wait').style.display = 'none';
 };
 
