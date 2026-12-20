@@ -534,7 +534,7 @@ R.rent3 = () => {
     <div class="fine">Some landlords require renters insurance in the lease, so check yours before you sign.</div>
     <div class="note">Compare renters quotes and we’ll add <b>$${MV}</b> to your account. You don’t have to buy anything.</div>
   </div>
-  <div class="actions"><button class="btn-p" onclick="finish('rent')">Compare renters quotes</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+  <div class="actions"><button class="btn-p" onclick="finish('renters')">Compare renters quotes</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
 };
 
 /* Student loans. Federal loans first, always. Never steer toward refinancing. Reward is for checking. */
@@ -587,7 +587,7 @@ R.loan3 = () => {
     <div class="est" style="padding:6px 16px">${list.map(row).join('')}</div>
     <div class="note">Check your loans and we’ll add <b>$${MV}</b> to your account. Nothing here changes your loans.</div>
   </div>
-  <div class="actions"><button class="btn-p" onclick="finish('loan')">Check my loans</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+  <div class="actions"><button class="btn-p" onclick="finish('loans')">Check my loans</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
 };
 const pick = (obj, k, v, next) => `${obj}.${k}='${v}';save();show('${next}')`;
 
@@ -679,8 +679,8 @@ R.bank3 = () => {
 const DONE_NOTE = {
   card: 'In the real app, this is where you compare cards that match what you told us. Your reward is for comparing, not for applying.',
   bank: 'In the real app, this is where you compare accounts that match what you told us. Your reward is for comparing, not for opening an account.',
-  rent: 'In the real app, this is where you compare renters quotes with your details filled in. Your reward is for comparing, not for buying a policy.',
-  loan: 'In the real app, this is where you see every loan you have in one place. Your reward is for checking, and nothing here changes your loans.',
+  renters: 'In the real app, this is where you compare renters quotes with your details filled in. Your reward is for comparing, not for buying a policy.',
+  loans: 'In the real app, this is where you see every loan you have in one place. Your reward is for checking, and nothing here changes your loans.',
 };
 window.finish = id => {
   if (!S.done[id]) { S.done[id] = 1; S.bal += MV; save(); }
