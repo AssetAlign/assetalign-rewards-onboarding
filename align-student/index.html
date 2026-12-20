@@ -142,6 +142,11 @@
   .bar .you::after { content: ''; position: absolute; left: 50%; top: 17px; width: 2px; height: 16px; background: #1a3a5c; transform: translateX(-50%); }
   .verdict { font-size: 14px; color: #444; line-height: 1.5; margin-top: 14px; background: #f7f6f2; border-radius: 10px; padding: 11px 12px; }
   .note { font-size: 13.5px; color: #555; line-height: 1.5; background: #fff; border: 1px solid #e6e3dc; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+  .offer { position: relative; background: #fff; border: 1px solid #e6e3dc; border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+  .offer b { display: block; font-size: 15.5px; color: #1a3a5c; }
+  .offer span { display: block; font-size: 13.5px; color: #555; line-height: 1.45; margin-top: 4px; }
+  .offer a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: #a07f22; text-decoration: none; }
+  .offer .fit { display: inline-block; margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #2e7d4f; background: #dff0e5; border-radius: 999px; padding: 3px 8px; }
   .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1a1a1a; color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; }
   .toast.on { opacity: .92; }
 </style>
@@ -452,6 +457,26 @@ A.carDone = () => bump();
    CARD Act: card issuers can't give under 21s a card without independent income or a cosigner,
    and can't hand out gifts on campus for applying. Our reward is tied to comparing only. */
 const MV = 10;
+/* Real offers, terms read on each issuer's own page 12/20/2026. Not sponsored. Re-check before any real use. */
+const CHECKED = 'Dec 20, 2026';
+const CARDS = {
+  savor: ['Capital One Savor Student', '$0 annual fee. 3% back on dining, groceries, entertainment and popular streaming. 1% on everything else. No credit score needed to apply.', 'https://www.capitalone.com/credit-cards/savor-student/'],
+  qs: ['Capital One Quicksilver Student', '$0 annual fee. 1.5% back on every purchase. No credit score needed to apply.', 'https://www.capitalone.com/credit-cards/quicksilver-student/'],
+  rise: ['Chase Freedom Rise', '$0 annual fee. 1.5% back on everything. Built for students and people new to credit.', 'https://creditcards.chase.com/cash-back-credit-cards/freedom/rise'],
+  dcb: ['Discover it Student Cash Back', '$0 annual fee. 5% back in categories that rotate each quarter (once you activate, up to a quarterly max), 1% on the rest. Discover matches the cash back you earn your first year.', 'https://www.discover.com/credit-cards/student-credit-card/'],
+  dchrome: ['Discover it Student Chrome', '$0 annual fee. 2% back at gas stations and restaurants (up to $1,000 a quarter), 1% on the rest. Discover matches the cash back you earn your first year.', 'https://www.discover.com/credit-cards/student-credit-card/'],
+};
+const CARD_RANK = { food: ['savor', 'dcb', 'rise'], subs: ['savor', 'dcb', 'rise'], gas: ['dchrome', 'dcb', 'rise'], travel: ['qs', 'savor', 'dcb'], mix: ['qs', 'rise', 'dcb'] };
+const BANKS = {
+  c1: ['Capital One 360 Checking', 'No monthly fees, no minimum balance, no overdraft fees. 70,000+ fee-free ATMs.', 'https://www.capitalone.com/bank/checking-accounts/online-checking-account/'],
+  ally: ['Ally Spending Account', 'No monthly fees, no minimum to open, no overdraft fees, and it earns interest. Free at Allpoint and MoneyPass ATMs, plus up to $10 back each statement for other ATM fees.', 'https://www.ally.com/bank/interest-checking-account/'],
+  chase: ['Chase Secure Banking', '$4.95 a month, waived when you’re 17 to 24. No overdraft fees. No minimum deposit to open. Branches if you like a real person.', 'https://personal.chase.com/personal/secure-banking'],
+};
+const BANK_RANK = { nofee: ['c1', 'ally', 'chase'], interest: ['ally', 'c1', 'chase'], app: ['c1', 'chase', 'ally'], atm: ['c1', 'ally', 'chase'] };
+const offers = (ids, pool, noun) => `
+    <div class="k" style="margin-top:22px">${noun} that match</div>
+    ${ids.map((k, i) => { const [n, d, u] = pool[k]; return `<div class="offer">${i === 0 ? '<span class="fit">Best match for you</span>' : ''}<b>${n}</b><span>${d}</span><a href="${u}" target="_blank" rel="noopener">See full terms ↗</a></div>`; }).join('')}
+    <div class="fine">Terms checked on each company’s own site ${CHECKED} and can change. Not sponsored in this preview. Align Student doesn’t decide if you’re approved.</div>`;
 if (!S.card) S.card = {};
 if (!S.bank) S.bank = {};
 const pick = (obj, k, v, next) => `${obj}.${k}='${v}';save();show('${next}')`;
@@ -490,7 +515,8 @@ R.card3 = () => {
       ${list.map(([b, s]) => `<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #efece6"><span style="color:#2e7d4f;font-weight:700">✓</span><span><b style="color:#1a3a5c">${b}</b><small style="display:block;color:#666;font-size:13px;margin-top:2px;line-height:1.45">${s}</small></span></div>`).join('')}
     </div>
     ${S.age < 21 ? `<div class="fine">Under 21? By law you’ll need your own income or a cosigner to get a card.</div>` : ''}
-    <div class="note">Compare cards that match and we’ll add <b>$${MV}</b> to your account. You don’t have to apply for anything.</div>
+    ${offers(CARD_RANK[c.spend] || CARD_RANK.mix, CARDS, 'Cards')}
+    <div class="note">Compare these and we’ll add <b>$${MV}</b> to your account. You don’t have to apply for anything.</div>
   </div>
   <div class="actions"><button class="btn-p" onclick="finish('card')">Compare cards</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
 };
@@ -534,7 +560,8 @@ R.bank3 = () => {
     <div class="est" style="padding:6px 16px">
       ${list.map(([t, s]) => `<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #efece6"><span style="color:#2e7d4f;font-weight:700">✓</span><span><b style="color:#1a3a5c">${t}</b><small style="display:block;color:#666;font-size:13px;margin-top:2px;line-height:1.45">${s}</small></span></div>`).join('')}
     </div>
-    <div class="note">Compare accounts that match and we’ll add <b>$${MV}</b> to your account. You don’t have to open anything.</div>
+    ${offers(BANK_RANK[b.want] || BANK_RANK.nofee, BANKS, 'Accounts')}
+    <div class="note">Compare these and we’ll add <b>$${MV}</b> to your account. You don’t have to open anything.</div>
   </div>
   <div class="actions"><button class="btn-p" onclick="finish('bank')">Compare accounts</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
 };
