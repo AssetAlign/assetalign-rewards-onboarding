@@ -60,6 +60,7 @@
   .how .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
   .how b { display: block; font-size: 15px; color: #1a3a5c; }
   .how small { display: block; font-size: 13px; color: #666; line-height: 1.45; margin-top: 2px; }
+  .perk { margin-top: 18px; font-size: 13.5px; line-height: 1.5; color: #1a3a5c; background: #eaf0f6; border-radius: 12px; padding: 11px 13px; }
   .welcome { margin-top: 16px; text-align: center; font-size: 15px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 12px; padding: 12px; }
 
   /* form */
@@ -157,7 +158,7 @@
 
 <script>
 const KEY = 'alignStudent.v2';
-const WELCOME = 25, CAR = 10;
+const WELCOME = 25, CAR = 10, PER_YEAR = 40;
 if (/[?&]reset=1/.test(location.search)) { localStorage.removeItem(KEY); history.replaceState(null, '', location.pathname); }
 let S = JSON.parse(localStorage.getItem(KEY) || 'null') || { name: '', age: 20, school: '', bal: 0, done: {}, notify: {}, car: {} };
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -197,6 +198,7 @@ R.hero = () => `
     <div class="eyebrow">A Financial Growth Account for students</div>
     <div class="h">It’s a good time to start thinking about your future.</div>
     <div class="sub">More of life’s financial decisions are becoming yours. Align Student rewards you for making them, and invests your rewards so they have the opportunity to grow with you. Financial companies fund the rewards, not you.</div>
+    <div class="perk">🏢 Financial Growth Accounts are offered to employees as a workplace benefit. Align Student brings one to you while you’re still in school.</div>
     <div class="how">
       <div><span class="n">1</span><span><b>Make a financial decision</b><small>Things you’re already figuring out, like checking what you pay for car insurance.</small></span></div>
       <div><span class="n">2</span><span><b>Earn a reward</b><small>Real dollars, added to your account.</small></span></div>
@@ -259,7 +261,7 @@ const MOVES = [
   { id: 'renters', i: '🏠', t: 'Renters insurance check', s: 'For your first apartment off campus', r: 10 },
 ];
 R.home = () => {
-  const yrs = Math.max(1, RETIRE - S.age), proj = fv(S.bal, 0, yrs, .07);
+  const yrs = Math.max(1, RETIRE - S.age), proj = fv(S.bal, PER_YEAR / 12, yrs, .07);
   return `
   <div class="content">
     <div class="acct">
@@ -267,7 +269,7 @@ R.home = () => {
       <div class="bal">${money(S.bal, 1)}</div>
       <div class="row"><span>${S.school ? esc(S.school) : 'Align Student'}</span><span class="tag">Invests once vested</span></div>
       ${spark(yrs)}
-      <div class="proj">Keep it invested and it could grow to about <b>${money(proj)}</b> over the long run.*</div>
+      <div class="proj">Make a few financial decisions a year here, and your rewards could grow to about <b>${money(proj)}</b> over the long run.*</div>
     </div>
     <div class="k">See what time can do</div>
     <button class="play" onclick="show('calc')"><b>📈 The growth playground</b><span>Slide the numbers around and see how much of a difference starting now could make.</span><i>Try it →</i></button>
@@ -279,7 +281,7 @@ R.home = () => {
         <span class="mr">${d ? '✓ $' + m.r : soon ? 'Soon' : '+$' + m.r}</span></button>`;
     }).join('')}
     <button class="share" onclick="shareIt()"><span style="font-size:22px">💬</span><span><b>Send it to a friend</b>They get their own $${WELCOME} welcome reward.</span></button>
-    <div class="fine">*Hypothetical, assuming a constant 7% yearly return until age 65 with nothing added. Actual returns vary and you can lose money. Rewards vest before they are invested. Not investment advice. <a href="#" onclick="if(confirm('Start this preview over?')){localStorage.removeItem(KEY);location.reload()}return false" style="color:inherit">Start over</a></div>
+    <div class="fine">*Hypothetical. Assumes your current balance plus about four $10 rewards a year, invested at a constant 7% yearly return until age 65. Actual rewards depend on the decisions you make. Actual returns vary and you can lose money. Rewards vest before they are invested. Not investment advice. <a href="#" onclick="if(confirm('Start this preview over?')){localStorage.removeItem(KEY);location.reload()}return false" style="color:inherit">Start over</a></div>
   </div>`;
 };
 function spark(yrs) {
