@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a3a5c">
+<title>Align Student</title>
+<!--
+  2026-12-20, Align Student v2: a fresh start (Alex: "start over.. lets get this right").
+  Built around the ACCOUNT (a Financial Growth Account for students), not a questionnaire.
+  Flow: cold-start hero (works from a school link or a friend's text) > open account (name, age, school)
+  > $25 welcome lands > home = balance + moves + growth playground + share.
+  Investing is NOT a move: it is a playground calculator so students can see how fast it adds up.
+  Only The Zebra (car insurance) is signed, so it is the only live move; the others are "coming soon".
+  Rules: rewards are for actions (checking, comparing), never for buying, applying, opening or borrowing;
+  "financial decisions"; growth hedged; no dashes in copy; Zebra rules: "estimated"/"typically pay",
+  attribute once, no savings promise, no carrier names, no Zebra logo; example numbers labelled.
+  Prototype only: nothing leaves the browser. State lives in localStorage; ?reset=1 starts over.
+  TO CONFIRM: the real fund rewards are invested in (copy says "a broad market index fund").
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  button, input, select { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  body { background: #eceae4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+  .app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; background: #f5f5f3; }
+  @media (min-width: 520px) { .app { box-shadow: 0 0 0 1px #dedbd3, 0 10px 40px rgba(0,0,0,.08); } }
+  .top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; padding-top: max(14px, env(safe-area-inset-top)); min-height: 48px; }
+  .back { font-size: 14px; color: #1a3a5c; background: none; border: none; cursor: pointer; font-weight: 500; visibility: hidden; padding: 4px 0; }
+  .back.on { visibility: visible; }
+  .brand { font-size: 15px; font-weight: 700; color: #1a3a5c; letter-spacing: -.01em; }
+  .brand span { color: #c8a84b; }
+  .pill { font-size: 12px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 11px; visibility: hidden; transition: transform .3s; }
+  .pill.on { visibility: visible; }
+  .pill.bump { transform: scale(1.15); }
+  #screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .scr { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: in .3s ease; }
+  @keyframes in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 22px 14px; }
+  .actions { flex: none; padding: 10px 22px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a07f22; margin: 6px 0 8px; }
+  .h { font-size: 26px; font-weight: 650; color: #1a3a5c; line-height: 1.22; letter-spacing: -.02em; }
+  .h.md { font-size: 22px; }
+  .sub { font-size: 15px; color: #555; line-height: 1.55; margin-top: 10px; }
+  .fine { font-size: 10.5px; color: #999; line-height: 1.45; margin-top: 12px; }
+  .center { text-align: center; }
+  .k { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #888; margin: 22px 0 8px; }
+
+  .btn-p { display: block; width: 100%; padding: 15px; background: #1a3a5c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn-p:active { transform: scale(.985); }
+  .btn-p:disabled { opacity: .35; pointer-events: none; }
+  .btn-s { display: block; width: 100%; padding: 13px; background: #fff; color: #1a3a5c; border: 1px solid #d9d5cc; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn-g { display: block; width: 100%; padding: 10px; background: none; border: none; color: #777; font-size: 14px; cursor: pointer; margin-top: 4px; }
+
+  /* hero */
+  .how { display: grid; gap: 10px; margin-top: 22px; }
+  .how div { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #e6e3dc; border-radius: 14px; padding: 13px 14px; }
+  .how .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  .how b { display: block; font-size: 15px; color: #1a3a5c; }
+  .how small { display: block; font-size: 13px; color: #666; line-height: 1.45; margin-top: 2px; }
+  .welcome { margin-top: 16px; text-align: center; font-size: 15px; font-weight: 600; color: #8a6d1f; background: #faf3df; border-radius: 12px; padding: 12px; }
+
+  /* form */
+  label.f { display: block; font-size: 13px; font-weight: 600; color: #444; margin: 18px 0 7px; }
+  input.t, select.t { width: 100%; padding: 14px; font-size: 16px; border: 1px solid #d9d5cc; border-radius: 12px; background: #fff; color: #1a1a1a; }
+  input.t:focus, select.t:focus { outline: none; border-color: #1a3a5c; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 15px; border: 1px solid #d9d5cc; border-radius: 999px; background: #fff; font-size: 15px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .chip.on { background: #1a3a5c; border-color: #1a3a5c; color: #fff; }
+  .opts { display: grid; gap: 9px; margin-top: 18px; }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 15px 16px; background: #fff; border: 1px solid #e0ddd6; border-radius: 14px; font-size: 15.5px; font-weight: 600; color: #1a1a1a; cursor: pointer; }
+  .opt:active { transform: scale(.99); }
+  .opt .oi { font-size: 22px; width: 28px; text-align: center; }
+
+  /* landed */
+  .big { font-size: 64px; font-weight: 700; color: #1a3a5c; letter-spacing: -.03em; text-align: center; margin: 26px 0 4px; font-variant-numeric: tabular-nums; }
+  .coin { font-size: 52px; text-align: center; margin-top: 30px; animation: drop .7s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes drop { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .steps3 { display: flex; justify-content: space-between; gap: 6px; margin-top: 22px; }
+  .steps3 div { flex: 1; text-align: center; background: #fff; border: 1px solid #e6e3dc; border-radius: 12px; padding: 10px 6px; font-size: 12.5px; color: #555; line-height: 1.35; }
+  .steps3 b { display: block; font-size: 18px; margin-bottom: 3px; }
+  .steps3 .on { border-color: #c8a84b; background: #fffaf0; }
+
+  /* home */
+  .acct { background: linear-gradient(150deg, #1a3a5c, #234b75); color: #fff; border-radius: 18px; padding: 18px 18px 14px; margin-top: 6px; }
+  .acct .lbl { font-size: 12px; font-weight: 600; opacity: .75; letter-spacing: .03em; }
+  .acct .bal { font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .acct .row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; opacity: .9; margin-top: 4px; }
+  .acct .tag { background: rgba(255,255,255,.14); border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; }
+  .acct svg { display: block; width: 100%; height: 54px; margin-top: 10px; }
+  .acct .proj { font-size: 13px; margin-top: 6px; opacity: .92; }
+  .acct .proj b { color: #f0d27a; }
+  .move { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px; background: #fff; border: 1px solid #e6e3dc; border-radius: 14px; margin-bottom: 8px; cursor: pointer; font-size: 15px; color: #1a1a1a; }
+  .move .mi { font-size: 22px; width: 28px; text-align: center; }
+  .move .mt { flex: 1; font-weight: 600; }
+  .move .mt small { display: block; font-weight: 400; font-size: 12.5px; color: #888; margin-top: 2px; }
+  .move .mr { font-size: 13px; font-weight: 700; color: #8a6d1f; background: #faf3df; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .move.soon .mr { color: #888; background: #efede8; font-weight: 600; }
+  .move.done { border-color: #2e7d4f; background: #f1f8f3; }
+  .move.done .mr { color: #2e7d4f; background: #dff0e5; }
+  .play { display: block; width: 100%; text-align: left; background: #fffaf0; border: 1px solid #ecd9a0; border-radius: 16px; padding: 16px; cursor: pointer; }
+  .play b { display: block; font-size: 16px; color: #1a3a5c; }
+  .play span { display: block; font-size: 13.5px; color: #6b5a2a; margin-top: 4px; line-height: 1.45; }
+  .play i { font-style: normal; font-weight: 700; color: #a07f22; display: block; margin-top: 8px; font-size: 14px; }
+  .share { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: #fff; border: 1px dashed #c9c4b8; border-radius: 14px; padding: 14px; cursor: pointer; margin-top: 8px; font-size: 14px; color: #444; }
+  .share b { color: #1a3a5c; display: block; font-size: 15px; }
+
+  /* calculator */
+  .result { text-align: center; margin-top: 10px; }
+  .result .v { font-size: 46px; font-weight: 750; color: #1a3a5c; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .result .l { font-size: 13.5px; color: #666; }
+  .split { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin: 14px 0 6px; background: #e8e5de; }
+  .split i { display: block; height: 100%; }
+  .legend { display: flex; justify-content: space-between; font-size: 12.5px; color: #555; }
+  .legend b { color: #1a1a1a; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .chart { display: block; width: 100%; height: 150px; margin-top: 14px; }
+  .sl { margin-top: 18px; }
+  .sl .top2 { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: #333; }
+  .sl .top2 b { color: #1a3a5c; font-variant-numeric: tabular-nums; }
+  .sl small { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+  input[type=range] { width: 100%; margin-top: 10px; accent-color: #1a3a5c; height: 28px; }
+  .wait { margin-top: 20px; background: #1a3a5c; color: #fff; border-radius: 16px; padding: 16px; }
+  .wait .w1 { font-size: 13px; opacity: .8; }
+  .wait .w2 { font-size: 22px; font-weight: 700; margin-top: 4px; color: #f0d27a; }
+  .wait .w3 { font-size: 13.5px; margin-top: 6px; line-height: 1.45; opacity: .92; }
+  .seg { display: flex; gap: 6px; margin-top: 10px; }
+  .seg button { flex: 1; padding: 9px 4px; border: 1px solid #d9d5cc; border-radius: 10px; background: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; color: #333; }
+  .seg button.on { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+
+  /* car */
+  .est { background: #fff; border: 1px solid #e6e3dc; border-radius: 16px; padding: 18px; margin-top: 18px; }
+  .est .tag2 { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #a07f22; }
+  .est .rng { font-size: 32px; font-weight: 700; color: #1a3a5c; margin-top: 6px; letter-spacing: -.02em; }
+  .est .rng small { font-size: 15px; font-weight: 600; color: #888; }
+  .bar { position: relative; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #cfe3d6, #f0e3b8, #f1cdc4); margin: 22px 4px 8px; }
+  .bar .you { position: absolute; top: -20px; transform: translateX(-50%); font-size: 11.5px; font-weight: 700; color: #1a3a5c; white-space: nowrap; }
+  .bar .you::after { content: ''; position: absolute; left: 50%; top: 17px; width: 2px; height: 16px; background: #1a3a5c; transform: translateX(-50%); }
+  .verdict { font-size: 14px; color: #444; line-height: 1.5; margin-top: 14px; background: #f7f6f2; border-radius: 10px; padding: 11px 12px; }
+  .note { font-size: 13.5px; color: #555; line-height: 1.5; background: #fff; border: 1px solid #e6e3dc; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1a1a1a; color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; }
+  .toast.on { opacity: .92; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" onclick="goBack()">‹ Back</button>
+    <div class="brand">Align <span>Student</span></div>
+    <div class="pill" id="pill">$0</div>
+  </div>
+  <div id="screen"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'alignStudent.v2';
+const WELCOME = 25, CAR = 10;
+if (/[?&]reset=1/.test(location.search)) { localStorage.removeItem(KEY); history.replaceState(null, '', location.pathname); }
+let S = JSON.parse(localStorage.getItem(KEY) || 'null') || { name: '', age: 20, school: '', bal: 0, done: {}, notify: {}, car: {} };
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = id => document.getElementById(id);
+const money = (n, c) => '$' + (c ? n.toFixed(2) : Math.round(n).toLocaleString('en-US'));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let hist = [];
+
+function show(name, arg, noPush) {
+  if (!noPush && hist.length && hist[hist.length - 1].name === name) noPush = true;
+  if (!noPush) hist.push({ name, arg });
+  $('screen').innerHTML = '<div class="scr">' + R[name](arg) + '</div>';
+  $('back').classList.toggle('on', hist.length > 1 && !['landed', 'home'].includes(name));
+  $('pill').classList.toggle('on', S.bal > 0 && name !== 'home');
+  $('pill').textContent = money(S.bal);
+  const f = A[name]; if (f) f(arg);
+  window.scrollTo(0, 0);
+}
+function goBack() { hist.pop(); const p = hist[hist.length - 1]; if (p) show(p.name, p.arg, true); }
+function home() { hist = [{ name: 'home' }]; show('home', null, true); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
+function bump() { const p = $('pill'); p.classList.add('bump'); setTimeout(() => p.classList.remove('bump'), 300); }
+
+/* growth math: monthly compounding */
+function fv(start, monthly, years, rate) {
+  const r = rate / 12, n = Math.round(years * 12);
+  const g = Math.pow(1 + r, n);
+  return start * g + (r ? monthly * (g - 1) / r : monthly * n);
+}
+const RETIRE = 65;
+
+const R = {}, A = {};
+
+/* 1. Cold-start hero: has to work from a friend's text with no context */
+R.hero = () => `
+  <div class="content">
+    <div class="eyebrow">A Financial Growth Account for students</div>
+    <div class="h">It’s a good time to start thinking about your future.</div>
+    <div class="sub">More of life’s financial decisions are becoming yours. Align Student rewards you for making them, and invests your rewards so they have the opportunity to grow with you. Financial companies fund the rewards, not you.</div>
+    <div class="how">
+      <div><span class="n">1</span><span><b>Make a financial decision</b><small>Things you’re already figuring out, like checking what you pay for car insurance.</small></span></div>
+      <div><span class="n">2</span><span><b>Earn a reward</b><small>Real dollars, added to your account.</small></span></div>
+      <div><span class="n">3</span><span><b>Watch it grow</b><small>Your rewards are invested, so time can do the heavy lifting.</small></span></div>
+    </div>
+    <div class="welcome">Your account starts with a $${WELCOME} welcome reward.</div>
+    <div class="fine center">For students 18 and older. Free to use. Nothing to buy, ever.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="show('open')">Open my account</button></div>`;
+
+/* 2. Open the account */
+R.open = () => `
+  <div class="content">
+    <div class="h md">Let’s set up your account.</div>
+    <div class="sub">Takes about a minute.</div>
+    <label class="f" for="nm">First name</label>
+    <input class="t" id="nm" autocomplete="given-name" value="${esc(S.name)}" placeholder="First name" oninput="okOpen()">
+    <label class="f">How old are you?</label>
+    <div class="chips" id="ages">${[18, 19, 20, 21, 22, 23, 24, 25].map(a => `<button class="chip${S.age === a ? ' on' : ''}" onclick="pickAge(${a})">${a === 25 ? '25+' : a}</button>`).join('')}</div>
+    <label class="f" for="sc">School <span style="font-weight:400;color:#999">(optional)</span></label>
+    <input class="t" id="sc" autocomplete="organization" value="${esc(S.school)}" placeholder="Where you go to school">
+    <div class="fine">This is a preview. Nothing you enter leaves this page.</div>
+  </div>
+  <div class="actions"><button class="btn-p" id="go" onclick="openAcct()" disabled>Open my account</button></div>`;
+A.open = () => okOpen();
+window.okOpen = () => { $('go').disabled = !$('nm').value.trim(); };
+window.pickAge = a => { S.age = a; document.querySelectorAll('#ages .chip').forEach(c => c.classList.toggle('on', c.textContent.startsWith(String(a)))); };
+window.openAcct = () => {
+  S.name = $('nm').value.trim(); S.school = $('sc').value.trim();
+  if (!S.done.welcome) { S.done.welcome = 1; S.bal += WELCOME; }
+  save(); hist = []; show('landed');
+};
+
+/* 3. The welcome reward lands */
+R.landed = () => `
+  <div class="content">
+    <div class="coin">🪙</div>
+    <div class="big" id="cnt">$0</div>
+    <div class="h md center">Welcome, ${esc(S.name)}. Your account is open.</div>
+    <div class="sub center">Your $${WELCOME} welcome reward just landed. Here’s what happens to it.</div>
+    <div class="steps3">
+      <div class="on"><b>🎉</b>Reward lands</div>
+      <div><b>⏳</b>It vests</div>
+      <div><b>📈</b>It’s invested</div>
+    </div>
+    <div class="note">Once it vests, your reward is invested in a broad market index fund, a single investment that holds hundreds of companies at once. You don’t have to pick anything.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="home()">See my account</button></div>`;
+A.landed = () => {
+  let v = 0; const el = $('cnt'), t0 = performance.now();
+  const step = t => { v = Math.min(1, (t - t0) / 900); el.textContent = '$' + Math.round(WELCOME * v); if (v < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+
+/* 4. Home: the account */
+const MOVES = [
+  { id: 'car', i: '🚗', t: 'Check your car insurance', s: 'See what drivers like you typically pay', r: CAR, live: true },
+  { id: 'loans', i: '🎓', t: 'Student loan checkup', s: 'See every loan, rate and payment in one place', r: 10 },
+  { id: 'credit', i: '💳', t: 'Build your credit', s: 'Know your score and what moves it', r: 10 },
+  { id: 'renters', i: '🏠', t: 'Renters insurance check', s: 'For your first apartment off campus', r: 10 },
+];
+R.home = () => {
+  const yrs = Math.max(1, RETIRE - S.age), proj = fv(S.bal, 0, yrs, .07);
+  return `
+  <div class="content">
+    <div class="acct">
+      <div class="lbl">${esc(S.name ? S.name + '’s' : 'Your')} Financial Growth Account</div>
+      <div class="bal">${money(S.bal, 1)}</div>
+      <div class="row"><span>${S.school ? esc(S.school) : 'Align Student'}</span><span class="tag">Invests once vested</span></div>
+      ${spark(yrs)}
+      <div class="proj">Left invested until ${RETIRE}, this could be about <b>${money(proj)}</b>.*</div>
+    </div>
+    <div class="k">Moves that add to it</div>
+    ${MOVES.map(m => {
+      const d = S.done[m.id], soon = !m.live;
+      return `<button class="move${soon ? ' soon' : ''}${d ? ' done' : ''}" onclick="${soon ? `show('soon','${m.id}')` : `show('car1')`}">
+        <span class="mi">${m.i}</span><span class="mt">${m.t}<small>${d ? 'Done. Reward added.' : soon ? (S.notify[m.id] ? 'We’ll let you know' : 'Coming soon') : m.s}</small></span>
+        <span class="mr">${d ? '✓ $' + m.r : soon ? 'Soon' : '+$' + m.r}</span></button>`;
+    }).join('')}
+    <div class="k">See what time can do</div>
+    <button class="play" onclick="show('calc')"><b>📈 The growth playground</b><span>Slide the numbers around and see what starting now could mean by the time you’re ${RETIRE}.</span><i>Try it →</i></button>
+    <button class="share" onclick="shareIt()"><span style="font-size:22px">💬</span><span><b>Send it to a friend</b>They get their own $${WELCOME} welcome reward.</span></button>
+    <div class="fine">*Hypothetical, assuming a constant 7% yearly return with nothing added. Actual returns vary and you can lose money. Rewards vest before they are invested. Not investment advice. <a href="#" onclick="if(confirm('Start this preview over?')){localStorage.removeItem(KEY);location.reload()}return false" style="color:inherit">Start over</a></div>
+  </div>`;
+};
+function spark(yrs) {
+  const W = 300, H = 54, pts = [];
+  for (let i = 0; i <= 30; i++) { const y = yrs * i / 30; pts.push(Math.pow(1.07, y)); }
+  const mx = pts[pts.length - 1];
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + (i * W / 30).toFixed(1) + ',' + (H - 4 - (p - 1) / (mx - 1 || 1) * (H - 10)).toFixed(1)).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}L${W},${H}L0,${H}Z" fill="rgba(240,210,122,.18)"/><path d="${d}" fill="none" stroke="#f0d27a" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+window.shareIt = async () => {
+  const url = location.origin + location.pathname;
+  const text = 'I just opened a Financial Growth Account on Align Student. Financial companies fund the rewards and they get invested. You start with $' + WELCOME + '.';
+  try { if (navigator.share) { await navigator.share({ title: 'Align Student', text, url }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it in a text.'); } catch (e) { toast(url); }
+};
+
+/* coming-soon moves */
+const SOON = {
+  loans: ['🎓', 'Student loan checkup', 'See every loan you have, its rate and what you’ll pay after school, all in one place. Federal loans come first, always.'],
+  credit: ['💳', 'Build your credit', 'Your credit score follows you to your first apartment, your first car and beyond. Learn what moves it, and earn a reward for checking in on it.'],
+  renters: ['🏠', 'Renters insurance check', 'Moving off campus? See what renters insurance typically costs before you sign a lease.'],
+};
+R.soon = id => { const [i, t, s] = SOON[id]; return `
+  <div class="content">
+    <div style="font-size:40px;margin:10px 0">${i}</div>
+    <div class="h md">${t}</div>
+    <div class="sub">${s}</div>
+    <div class="note">This one is coming soon. Want a heads up when it’s ready? It’ll be worth $10 to your account.</div>
+  </div>
+  <div class="actions">
+    <button class="btn-p" onclick="S.notify['${id}']=1;save();toast('Got it. We’ll let you know.');home()">${S.notify[id] ? 'You’re on the list ✓' : 'Let me know'}</button>
+    <button class="btn-g" onclick="home()">Back to my account</button>
+  </div>`; };
+
+/* 5. Growth playground: investing is something to play with, not a move */
+let C = null;
+R.calc = () => {
+  if (!C) C = { start: Math.max(S.bal, 25), mo: 50, age: S.age, rate: .07 };
+  return `
+  <div class="content">
+    <div class="h md">The growth playground</div>
+    <div class="sub">Your rewards are a start. See what happens if you also invested a little on your own, and gave it time.</div>
+    <div class="result"><div class="v" id="cv">$0</div><div class="l" id="cl"></div></div>
+    <div class="split"><i id="sp1" style="background:#1a3a5c"></i><i id="sp2" style="background:#c8a84b"></i></div>
+    <div class="legend"><span><span class="dot" style="background:#1a3a5c"></span>You put in <b id="cin"></b></span><span><span class="dot" style="background:#c8a84b"></span>Growth <b id="cgr"></b></span></div>
+    <svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+    <div class="sl"><div class="top2"><span>Invest each month</span><b id="lmo"></b></div><small>About what a couple of coffees a week costs is $25.</small>
+      <input type="range" min="0" max="500" step="5" value="${C.mo}" oninput="C.mo=+this.value;calc()"></div>
+    <div class="sl"><div class="top2"><span>Start at age</span><b id="lage"></b></div>
+      <input type="range" min="18" max="45" step="1" value="${C.age}" oninput="C.age=+this.value;calc()"></div>
+    <div class="sl"><div class="top2"><span>Yearly return (hypothetical)</span></div>
+      <div class="seg" id="seg">${[[.04, '4%'], [.07, '7%'], [.10, '10%']].map(([r, l]) => `<button class="${C.rate === r ? 'on' : ''}" onclick="C.rate=${r};calc()">${l}</button>`).join('')}</div>
+      <small style="margin-top:6px">Over long periods the broad US stock market has averaged roughly 10% a year before inflation, with plenty of bad years along the way. 7% is a common middle guess.</small></div>
+    <div class="wait" id="wait"></div>
+    <div class="fine">Hypothetical illustration for education only. Assumes a constant yearly return, compounded monthly, with no fees, taxes or withdrawals, until age ${RETIRE}. Real returns vary, and you can lose money. Not investment advice. Money you invest on your own is separate from your Align Student rewards.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="home()">Back to my account</button></div>`;
+};
+A.calc = () => calc();
+window.calc = () => {
+  const yrs = Math.max(1, RETIRE - C.age), tot = fv(C.start, C.mo, yrs, C.rate), put = C.start + C.mo * 12 * yrs, gr = Math.max(0, tot - put);
+  $('cv').textContent = money(tot);
+  $('cl').textContent = 'by age ' + RETIRE + ', starting at ' + C.age;
+  $('cin').textContent = money(put); $('cgr').textContent = money(gr);
+  $('sp1').style.width = (put / tot * 100) + '%'; $('sp2').style.width = (gr / tot * 100) + '%';
+  $('lmo').textContent = money(C.mo); $('lage').textContent = C.age;
+  document.querySelectorAll('#seg button').forEach((b, i) => b.classList.toggle('on', [.04, .07, .10][i] === C.rate));
+  // chart
+  const W = 320, H = 150, N = 40, tp = [], pp = [];
+  for (let i = 0; i <= N; i++) { const y = yrs * i / N; tp.push(fv(C.start, C.mo, y, C.rate)); pp.push(C.start + C.mo * 12 * y); }
+  const mx = tp[N] || 1, X = i => (i * W / N).toFixed(1), Y = v => (H - 2 - v / mx * (H - 12)).toFixed(1);
+  const line = a => a.map((v, i) => (i ? 'L' : 'M') + X(i) + ',' + Y(v)).join('');
+  $('chart').innerHTML = `<path d="${line(tp)}L${W},${H}L0,${H}Z" fill="rgba(200,168,75,.35)"/><path d="${line(pp)}L${W},${H}L0,${H}Z" fill="rgba(26,58,92,.85)"/><path d="${line(tp)}" fill="none" stroke="#c8a84b" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  // the "wait ten years" moment
+  const later = C.age + 10;
+  if (later < RETIRE && C.mo > 0) {
+    const t2 = fv(C.start, C.mo, RETIRE - later, C.rate), diff = tot - t2, extra = C.mo * 12 * 10;
+    $('wait').style.display = '';
+    $('wait').innerHTML = `<div class="w1">If you waited until ${later} to start</div><div class="w2">${money(diff)} less</div><div class="w3">Starting at ${C.age} means putting in only ${money(extra)} more, but it could end up about ${money(diff)} ahead. That’s growth building on growth.</div>`;
+  } else $('wait').style.display = 'none';
+};
+
+/* 6. The live move: car insurance check (The Zebra) */
+R.car1 = () => `
+  <div class="content">
+    <div style="font-size:40px;margin:10px 0">🚗</div>
+    <div class="h md">Check your car insurance</div>
+    <div class="sub">See what drivers like you typically pay, then compare if you want. Add $${CAR} to your account when you compare.</div>
+    <div class="opts">
+      <button class="opt" onclick="S.car.has='own';save();show('car2')"><span class="oi">🔑</span>I have my own policy</button>
+      <button class="opt" onclick="S.car.has='parents';save();show('carParents')"><span class="oi">👨‍👩‍👧</span>I’m on my family’s policy</button>
+      <button class="opt" onclick="S.car.has='none';save();show('carNone')"><span class="oi">🚲</span>I don’t have a car</button>
+    </div>
+  </div>`;
+R.carParents = () => `
+  <div class="content">
+    <div class="h md">Being on a family policy is common, and usually a good deal.</div>
+    <div class="sub">The moment to check is when you get your own policy, like when you move out or buy your own car. We’ll keep this one ready for you, and it’ll still be worth $${CAR}.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="toast('Saved for later');home()">Sounds good</button><button class="btn-g" onclick="show('car2')">Check estimates anyway</button></div>`;
+R.carNone = () => `
+  <div class="content">
+    <div class="h md">No car, no problem.</div>
+    <div class="sub">When you get one, this check will be here, worth $${CAR}. For now, there are other ways to add to your account.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="home()">Back to my account</button></div>`;
+const STATES = 'Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming'.split(',');
+R.car2 = () => `
+  <div class="content">
+    <div class="h md">Two quick questions.</div>
+    <label class="f" for="st">What state is your car in?</label>
+    <select class="t" id="st" onchange="okCar()"><option value="">Choose a state</option>${STATES.map(s => `<option${S.car.state === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+    <label class="f" for="pay">What do you pay a month today? <span style="font-weight:400;color:#999">(optional)</span></label>
+    <input class="t" id="pay" type="number" inputmode="numeric" min="0" placeholder="$ per month" value="${S.car.pay || ''}">
+  </div>
+  <div class="actions"><button class="btn-p" id="cgo" disabled onclick="S.car.state=$('st').value;S.car.pay=+$('pay').value||0;save();show('car3')">See estimates</button></div>`;
+A.car2 = () => okCar();
+window.okCar = () => { $('cgo').disabled = !$('st').value; };
+function estFor(state, age) {
+  let h = 0; for (const c of state) h = (h * 31 + c.charCodeAt(0)) % 997;
+  const base = 150 + (h % 90) + Math.max(0, 25 - age) * 9;
+  return { min: Math.round(base * .62 / 5) * 5, max: Math.round(base * 1.45 / 5) * 5, mid: Math.round(base / 5) * 5 };
+}
+R.car3 = () => {
+  const e = estFor(S.car.state, S.age), p = S.car.pay;
+  let you = '', verdict = '';
+  if (p) {
+    const pos = Math.max(0, Math.min(100, (p - e.min) / (e.max - e.min) * 100));
+    you = `<span class="you" style="left:${pos}%">You pay ${money(p)}</span>`;
+    verdict = p > e.max ? 'You pay more than the typical range. Comparing could be worth a few minutes.'
+      : p > e.mid ? 'You pay toward the higher end of the typical range. A quick comparison could tell you more.'
+      : 'You pay at or below the middle of the typical range. Still worth a look when your policy renews.';
+  }
+  return `
+  <div class="content">
+    <div class="h md">Here’s what drivers like you typically pay.</div>
+    <div class="est">
+      <div class="tag2">Example estimate · ${esc(S.car.state)}</div>
+      <div class="rng">${money(e.min)} to ${money(e.max)} <small>/ month</small></div>
+      <div class="bar">${you}</div>
+      <div class="legend"><span>${money(e.min)}</span><span>typical ${money(e.mid)}</span><span>${money(e.max)}</span></div>
+      ${verdict ? `<div class="verdict">${verdict}</div>` : ''}
+      <div class="fine" style="margin-top:10px">Estimates by The Zebra, for drivers of a similar age in ${esc(S.car.state)}. Not a quote. Your actual price depends on your car, record and coverage. In this preview the numbers are examples.</div>
+    </div>
+    <div class="note">Compare real quotes on The Zebra and we’ll add <b>$${CAR}</b> to your account. You don’t have to switch or buy anything.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="compare()">Compare quotes on The Zebra</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+};
+window.compare = () => {
+  if (!S.done.car) { S.done.car = 1; S.bal += CAR; save(); }
+  show('carDone');
+};
+R.carDone = () => `
+  <div class="content">
+    <div class="coin">🎉</div>
+    <div class="big">+$${CAR}</div>
+    <div class="h md center">Nice move, ${esc(S.name)}.</div>
+    <div class="sub center">A financial decision, made on your terms, with a reward to show for it. Your account is now ${money(S.bal, 1)}.</div>
+    <div class="note">In the real app, this is where The Zebra opens with your details filled in so you can compare quotes. Your reward is for comparing, not for switching.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="home()">See my account</button></div>`;
+A.carDone = () => bump();
+
+/* start */
+if (S.done.welcome) home(); else show('hero');
+</script>
+</body>
+</html>
