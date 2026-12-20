@@ -265,8 +265,8 @@ const MOVES = [
   { id: 'card', i: '💳', t: 'Get a card that pays you back', s: 'Points on stuff you already buy', r: 10, live: true, go: 'card1' },
   { id: 'bank', i: '🏦', t: 'Stop paying your bank to hold your money', s: 'Accounts with perks for people your age', r: 10, live: true, go: 'bank1' },
   { id: 'car', i: '🚗', t: 'Are you overpaying for car insurance?', s: 'See what drivers like you typically pay', r: CAR, live: true, go: 'car1' },
-  { id: 'loans', i: '🎓', t: 'Know what you actually owe', s: 'Every student loan in one place', r: 10 },
-  { id: 'renters', i: '🏠', t: 'Moving off campus? Cover your stuff', s: 'Renters insurance, explained', r: 10 },
+  { id: 'loans', i: '🎓', t: 'Know what you actually owe', s: 'Every loan, every rate, what you’ll pay after graduation', r: 10 },
+  { id: 'renters', i: '🏠', t: 'Moving off campus? Cover your stuff', s: 'Your laptop, bike and stuff are probably worth more than you think', r: 10 },
 ];
 R.home = () => {
   const yrs = Math.max(1, RETIRE - S.age), proj = fv(S.bal, PER_YEAR / 12, yrs, .07);
@@ -285,7 +285,7 @@ R.home = () => {
     ${MOVES.map(m => {
       const d = S.done[m.id], soon = !m.live;
       return `<button class="move${soon ? ' soon' : ''}${d ? ' done' : ''}" onclick="${soon ? `show('soon','${m.id}')` : `show('${m.go}')`}">
-        <span class="mi">${m.i}</span><span class="mt">${m.t}<small>${d ? 'Done. Reward added.' : soon ? (S.notify[m.id] ? 'We’ll let you know' : 'Coming soon') : m.s}</small></span>
+        <span class="mi">${m.i}</span><span class="mt">${m.t}<small>${d ? 'Done. Reward added.' : soon ? (S.notify[m.id] ? 'We’ll let you know when it’s ready' : m.s) : m.s}</small></span>
         <span class="mr">${d ? '✓ $' + m.r : soon ? 'Soon' : '+$' + m.r}</span></button>`;
     }).join('')}
     <button class="share" onclick="shareIt()"><span style="font-size:22px">💬</span><span><b>Send it to a friend</b>They get their own $${WELCOME} welcome reward.</span></button>
