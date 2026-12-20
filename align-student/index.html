@@ -203,7 +203,7 @@ R.hero = () => `
       <div><span class="n">3</span><span><b>Watch it grow</b><small>Your rewards are invested, so time can do the heavy lifting.</small></span></div>
     </div>
     <div class="welcome">Your account starts with a $${WELCOME} welcome reward.</div>
-    <div class="fine center">For students 18 and older. Free to use. Nothing to buy, ever.</div>
+    <div class="fine center">For students 18 and older. Free to use. No purchase required.</div>
   </div>
   <div class="actions"><button class="btn-p" onclick="show('open')">Open my account</button></div>`;
 
@@ -326,7 +326,7 @@ R.calc = () => {
     <div class="split"><i id="sp1" style="background:#1a3a5c"></i><i id="sp2" style="background:#c8a84b"></i></div>
     <div class="legend"><span><span class="dot" style="background:#1a3a5c"></span>You put in <b id="cin"></b></span><span><span class="dot" style="background:#c8a84b"></span>Growth <b id="cgr"></b></span></div>
     <svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
-    <div class="sl"><div class="top2"><span>Invest each month</span><b id="lmo"></b></div><small>About what a couple of coffees a week costs is $25.</small>
+    <div class="sl"><div class="top2"><span>Invest each month</span><b id="lmo"></b></div><small>$25 a month is about two coffees a week.</small>
       <input type="range" min="0" max="500" step="5" value="${C.mo}" oninput="C.mo=+this.value;calc()"></div>
     <div class="sl"><div class="top2"><span>Start at age</span><b id="lage"></b></div>
       <input type="range" min="18" max="45" step="1" value="${C.age}" oninput="C.age=+this.value;calc()"></div>
