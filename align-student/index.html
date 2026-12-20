@@ -265,8 +265,8 @@ const MOVES = [
   { id: 'card', i: '💳', t: 'Get a card that pays you back', s: 'Points on stuff you already buy', r: 10, live: true, go: 'card1' },
   { id: 'bank', i: '🏦', t: 'Stop paying your bank to hold your money', s: 'Accounts with perks for people your age', r: 10, live: true, go: 'bank1' },
   { id: 'car', i: '🚗', t: 'Are you overpaying for car insurance?', s: 'See what drivers like you typically pay', r: CAR, live: true, go: 'car1' },
-  { id: 'loans', i: '🎓', t: 'Know what you actually owe', s: 'Every loan, every rate, what you’ll pay after graduation', r: 10 },
-  { id: 'renters', i: '🏠', t: 'Moving off campus? Cover your stuff', s: 'Your laptop, bike and stuff are probably worth more than you think', r: 10 },
+  { id: 'loans', i: '🎓', t: 'Know what you actually owe', s: 'Every loan, every rate, what you’ll pay after graduation', r: 10, live: true, go: 'loan1' },
+  { id: 'renters', i: '🏠', t: 'Moving off campus? Cover your stuff', s: 'Your laptop, bike and stuff are probably worth more than you think', r: 10, live: true, go: 'rent1' },
 ];
 R.home = () => {
   const yrs = Math.max(1, RETIRE - S.age), proj = fv(S.bal, PER_YEAR / 12, yrs, .07);
@@ -479,6 +479,116 @@ const offers = (ids, pool, noun) => `
     <div class="fine">Terms checked on each company’s own site ${CHECKED} and can change. Not sponsored in this preview. Align Student doesn’t decide if you’re approved.</div>`;
 if (!S.card) S.card = {};
 if (!S.bank) S.bank = {};
+if (!S.rent) S.rent = {};
+if (!S.loan) S.loan = {};
+const row = ([t, s]) => `<div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #efece6"><span style="color:#2e7d4f;font-weight:700">✓</span><span><b style="color:#1a3a5c">${t}</b><small style="display:block;color:#666;font-size:13px;margin-top:2px;line-height:1.45">${s}</small></span></div>`;
+
+/* Renters. Reward is for comparing quotes, never for buying a policy. */
+R.rent1 = () => `
+  <div class="content">
+    <div style="font-size:40px;margin:10px 0">🏠</div>
+    <div class="h md">Moving off campus? Cover your stuff</div>
+    <div class="sub">Your landlord’s insurance covers the building, not your laptop. Figure out what you’d actually need and add $${MV} to your account when you compare quotes.</div>
+    <label class="f">Where are you living next year?</label>
+    <div class="opts" style="margin-top:0">
+      <button class="opt" onclick="${pick('S.rent', 'where', 'apt', 'rent2')}"><span class="oi">🔑</span>Apartment or house off campus</button>
+      <button class="opt" onclick="${pick('S.rent', 'where', 'dorm', 'rent2')}"><span class="oi">🛏️</span>A dorm</button>
+      <button class="opt" onclick="${pick('S.rent', 'where', 'home', 'rentHome')}"><span class="oi">🏡</span>At home</button>
+    </div>
+  </div>`;
+R.rentHome = () => `
+  <div class="content">
+    <div class="h md">Living at home? You’re probably set for now.</div>
+    <div class="sub">The moment to check is when you sign your first lease. We’ll keep this one ready for you, and it’ll still be worth $${MV}.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="toast('Saved for later');home()">Sounds good</button></div>`;
+const STUFF = { laptop: ['💻', 'Laptop', 1000], phone: ['📱', 'Phone', 800], bike: ['🚲', 'Bike or scooter', 400], game: ['🎮', 'TV or console', 500], audio: ['🎧', 'Headphones and speakers', 250], clothes: ['👟', 'Clothes and shoes', 1500], furn: ['🛋️', 'Furniture', 800], books: ['📚', 'Textbooks', 300] };
+R.rent2 = () => `
+  <div class="content">
+    <div class="h md">Tap what you own.</div>
+    <div class="sub">Quick guess at what it would cost to replace your stuff if it got stolen or wrecked.</div>
+    <div class="chips" style="margin-top:16px">${Object.entries(STUFF).map(([k, [i, t]]) => `<button class="chip${(S.rent.has || []).includes(k) ? ' on' : ''}" onclick="tapStuff('${k}',this)">${i} ${t}</button>`).join('')}</div>
+    <div class="result" style="margin-top:22px"><div class="v" id="stuffv">$0</div><div class="l">rough cost to replace it all</div></div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="save();show('rent3')">What should I look for?</button></div>`;
+const stuffTotal = () => (S.rent.has || []).reduce((a, k) => a + STUFF[k][2], 0);
+A.rent2 = () => { $('stuffv').textContent = money(stuffTotal()); };
+window.tapStuff = (k, el) => { const s = S.rent.has = S.rent.has || []; const i = s.indexOf(k); i < 0 ? s.push(k) : s.splice(i, 1); el.classList.toggle('on'); $('stuffv').textContent = money(stuffTotal()); };
+R.rent3 = () => {
+  const t = stuffTotal(), r = S.rent;
+  const list = r.where === 'dorm' ? [
+    ['Check your family’s policy first', 'A parent’s homeowners policy may cover some of your stuff in a dorm, but often only up to a limit. Ask what that limit is.'],
+    [`Enough coverage for about ${money(t || 2500)}`, 'If the family limit is lower than what your stuff is worth, a renters policy can fill the gap.'],
+    ['Replacement cost, not actual cash value', 'Replacement cost buys you a new laptop. Actual cash value pays what your used one was worth.'],
+  ] : [
+    [`Coverage for about ${money(t || 2500)} of stuff`, 'That’s your rough total. Round up a little, people almost always forget things.'],
+    ['Replacement cost, not actual cash value', 'Replacement cost buys you a new laptop. Actual cash value pays what your used one was worth.'],
+    ['Liability coverage', 'If someone gets hurt at your place or you flood the apartment below, this is what pays.'],
+    ['A deductible you could actually pay', 'That’s what you cover before insurance kicks in. Lower deductible, higher monthly cost.'],
+    ['One policy per roommate', 'Roommates usually aren’t covered by your policy, so everyone needs their own.'],
+  ];
+  return `
+  <div class="content">
+    <div class="h md">Here’s what to look for.</div>
+    <div class="est" style="padding:6px 16px">${list.map(row).join('')}</div>
+    <div class="fine">Some landlords require renters insurance in the lease, so check yours before you sign.</div>
+    <div class="note">Compare renters quotes and we’ll add <b>$${MV}</b> to your account. You don’t have to buy anything.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="finish('rent')">Compare renters quotes</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+};
+
+/* Student loans. Federal loans first, always. Never steer toward refinancing. Reward is for checking. */
+R.loan1 = () => `
+  <div class="content">
+    <div style="font-size:40px;margin:10px 0">🎓</div>
+    <div class="h md">Know what you actually owe</div>
+    <div class="sub">Most people can’t name their loan balance, their rate or when payments start. Get it all in one place and add $${MV} to your account.</div>
+    <label class="f">Got student loans?</label>
+    <div class="opts" style="margin-top:0">
+      <button class="opt" onclick="${pick('S.loan', 'kind', 'fed', 'loan2')}"><span class="oi">🏛️</span>Yes, federal loans</button>
+      <button class="opt" onclick="${pick('S.loan', 'kind', 'both', 'loan2')}"><span class="oi">🏦</span>Federal and private</button>
+      <button class="opt" onclick="${pick('S.loan', 'kind', 'unsure', 'loan2')}"><span class="oi">🤔</span>Yes, but no idea what kind</button>
+      <button class="opt" onclick="${pick('S.loan', 'kind', 'none', 'loanNone')}"><span class="oi">🙌</span>No loans</button>
+    </div>
+  </div>`;
+R.loanNone = () => `
+  <div class="content">
+    <div class="h md">No loans? Love that for you.</div>
+    <div class="sub">If that changes, this checkup will be here, worth $${MV}. For now, there are other ways to add to your account.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="home()">What’s next?</button></div>`;
+R.loan2 = () => `
+  <div class="content">
+    <div class="h md">Roughly how much do you owe?</div>
+    <div class="sub">A guess is fine. You’ll see the real number when you check.</div>
+    <div class="result" style="margin-top:18px"><div class="v" id="lamt">${money(S.loan.amt || 20000)}</div></div>
+    <input type="range" min="2000" max="100000" step="1000" value="${S.loan.amt || 20000}" oninput="S.loan.amt=+this.value;$('lamt').textContent=money(+this.value)">
+  </div>
+  <div class="actions"><button class="btn-p" onclick="S.loan.amt=S.loan.amt||20000;save();show('loan3')">Show me</button></div>`;
+R.loan3 = () => {
+  const L = S.loan, amt = L.amt || 20000, r = .06 / 12, n = 120;
+  const pmt = amt * r / (1 - Math.pow(1 + r, -n));
+  const list = [
+    ['Find every federal loan in one place', 'Log in to StudentAid.gov with your FSA ID. Every federal loan, its balance, rate and servicer is there.'],
+    ['Know when payments start', 'Most federal loans give you a grace period after you graduate or drop below half time. Mark the date.'],
+    ['Know if interest is growing while you’re in school', 'Unsubsidized loans build interest even before you start paying. Even small payments now can help.'],
+    ['Federal loans come first', 'Federal loans come with options private loans don’t, like income based repayment and pauses if you hit a rough patch. Learn them before you make any changes.'],
+  ];
+  if (L.kind === 'both') list.push(['Check your private loans too', 'Look up each one’s rate, whether it’s fixed or variable, and who your lender is.']);
+  if (L.kind === 'unsure') list.unshift(['Figure out which loans you have', 'StudentAid.gov shows every federal loan. Anything not listed there is probably private.']);
+  return `
+  <div class="content">
+    <div class="h md">Here’s your checkup.</div>
+    <div class="est">
+      <div class="tag2">Example</div>
+      <div class="rng">${money(pmt)} <small>/ month</small></div>
+      <div class="fine" style="margin-top:6px">Example payment on ${money(amt)} over 10 years at 6%. Your real rate and plan may be different.</div>
+    </div>
+    <div class="est" style="padding:6px 16px">${list.map(row).join('')}</div>
+    <div class="note">Check your loans and we’ll add <b>$${MV}</b> to your account. Nothing here changes your loans.</div>
+  </div>
+  <div class="actions"><button class="btn-p" onclick="finish('loan')">Check my loans</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
+};
 const pick = (obj, k, v, next) => `${obj}.${k}='${v}';save();show('${next}')`;
 
 R.card1 = () => `
@@ -566,6 +676,12 @@ R.bank3 = () => {
   <div class="actions"><button class="btn-p" onclick="finish('bank')">Compare accounts</button><button class="btn-g" onclick="home()">Maybe later</button></div>`;
 };
 
+const DONE_NOTE = {
+  card: 'In the real app, this is where you compare cards that match what you told us. Your reward is for comparing, not for applying.',
+  bank: 'In the real app, this is where you compare accounts that match what you told us. Your reward is for comparing, not for opening an account.',
+  rent: 'In the real app, this is where you compare renters quotes with your details filled in. Your reward is for comparing, not for buying a policy.',
+  loan: 'In the real app, this is where you see every loan you have in one place. Your reward is for checking, and nothing here changes your loans.',
+};
 window.finish = id => {
   if (!S.done[id]) { S.done[id] = 1; S.bal += MV; save(); }
   show('mvDone', id);
@@ -576,7 +692,7 @@ R.mvDone = id => `
     <div class="big">+$${MV}</div>
     <div class="h md center">Nice move, ${esc(S.name)}.</div>
     <div class="sub center">That’s one more financial decision made on your terms. Your account is now ${money(S.bal, 1)}.</div>
-    <div class="note">In the real app, this is where you compare ${id === 'card' ? 'cards' : 'accounts'} that match what you told us. Your reward is for comparing, not for ${id === 'card' ? 'applying' : 'opening an account'}.</div>
+    <div class="note">${DONE_NOTE[id]}</div>
   </div>
   <div class="actions"><button class="btn-p" onclick="home()">What’s next?</button></div>`;
 A.mvDone = () => bump();
