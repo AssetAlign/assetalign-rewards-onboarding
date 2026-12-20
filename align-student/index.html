@@ -205,13 +205,13 @@ R.hero = () => `
     <div class="welcome">Your account starts with a $${WELCOME} welcome reward.</div>
     <div class="fine center">For students 18 and older. Free to use. No purchase required.</div>
   </div>
-  <div class="actions"><button class="btn-p" onclick="show('open')">Open my account</button></div>`;
+  <div class="actions"><button class="btn-p" onclick="show('open')">Let’s go</button></div>`;
 
 /* 2. Open the account */
 R.open = () => `
   <div class="content">
-    <div class="h md">Let’s set up your account.</div>
-    <div class="sub">Takes about a minute.</div>
+    <div class="h md">Nice to meet you.</div>
+    <div class="sub">Just a couple of quick things.</div>
     <label class="f" for="nm">First name</label>
     <input class="t" id="nm" autocomplete="given-name" value="${esc(S.name)}" placeholder="First name" oninput="okOpen()">
     <label class="f">How old are you?</label>
@@ -220,7 +220,7 @@ R.open = () => `
     <input class="t" id="sc" autocomplete="organization" value="${esc(S.school)}" placeholder="Where you go to school">
     <div class="fine">This is a preview. Nothing you enter leaves this page.</div>
   </div>
-  <div class="actions"><button class="btn-p" id="go" onclick="openAcct()" disabled>Open my account</button></div>`;
+  <div class="actions"><button class="btn-p" id="go" onclick="openAcct()" disabled>Show me my $25</button></div>`;
 A.open = () => okOpen();
 window.okOpen = () => { $('go').disabled = !$('nm').value.trim(); };
 window.pickAge = a => { S.age = a; document.querySelectorAll('#ages .chip').forEach(c => c.classList.toggle('on', c.textContent.startsWith(String(a)))); };
